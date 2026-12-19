@@ -3,3 +3,4 @@ module d.diagram.domain.entities;
 public import d.diagram.domain.entities.person;
 public import d.diagram.domain.entities.project;
 public import d.diagram.domain.entities.diagram;
+public import d.diagram.domain.entities.customtemplate;

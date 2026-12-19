@@ -37,6 +37,26 @@ p
 	| können Sie Eigenschaften bearbeiten, duplizieren, als SVG/JSON herunterladen oder löschen.
 	| Unter <a href="/diagrams">Diagramme</a> finden Sie alle Diagramme aller Projekte.
 
+h2#templates Vorlagen
+p
+	| Neben den mitgelieferten Vorlagen können Sie eigene anlegen – <strong>übergreifend</strong> (in jedem
+	| Projekt wählbar) oder als <strong>Projektvorlage</strong> (nur im jeweiligen Projekt).
+ul
+	li
+		| <a href="/templates">Vorlagen</a> → <em>Neue Vorlage</em>: Name, Gültigkeit und Ausgangsinhalt wählen;
+		| der Inhalt wird danach im gewohnten Editor gestaltet.
+	li
+		| Aus einem Diagramm: im Kartenmenü <i class="ti ti-dots-vertical"></i> oder im Editor unter
+		| <em>Export</em> → <em>Als Vorlage speichern</em>. Übernommen wird der gespeicherte Stand.
+	li Auf der Projektseite stehen die Projektvorlagen unter den Diagrammen.
+	li
+		| Beim Anlegen eines Diagramms erscheinen unter <em>Eigene Vorlagen</em> alle übergreifenden Vorlagen und
+		| die Vorlagen des Projekts. Alternativ: Kartenmenü einer Vorlage → <em>Diagramm daraus erstellen</em>.
+p
+	| Diagramme übernehmen eine Kopie des Inhalts; spätere Änderungen an der Vorlage wirken sich nicht auf
+	| bestehende Diagramme aus. Wird ein Projekt gelöscht, verschwinden auch seine Projektvorlagen; der
+	| Projekt-Export (JSON) enthält sie.
+
 h2#editor Editor
 p Der Editor besteht aus drei Bereichen:
 ul
@@ -192,7 +212,7 @@ p Ist <code>DIAGRAMM_API_TOKEN</code> gesetzt, brauchen schreibende Aufrufe den 
 h2#faq Häufige Fragen
 dl
 	dt Wo liegen meine Daten?
-	dd Im Datenverzeichnis als <code>persons.json</code>, <code>projects.json</code> und <code>diagrams.json</code>. Für eine Sicherung genügt es, diese Dateien zu kopieren.
+	dd Im Datenverzeichnis als <code>persons.json</code>, <code>projects.json</code>, <code>diagrams.json</code> und <code>templates.json</code>. Für eine Sicherung genügt es, diese Dateien zu kopieren.
 	dt Warum erscheint „Konflikt“ beim Speichern?
 	dd Das Diagramm wurde in einem anderen Fenster gespeichert. Laden Sie die Seite neu; Ihre Änderungen können Sie vorher als JSON exportieren.
 	dt Kann ich Formen exakt ausrichten?

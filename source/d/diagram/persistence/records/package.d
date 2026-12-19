@@ -8,4 +8,5 @@ enum Collection : string
 	persons = "persons",
 	projects = "projects",
 	diagrams = "diagrams",
+	templates = "templates",
 }

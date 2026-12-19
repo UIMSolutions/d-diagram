@@ -62,6 +62,7 @@ class ProjectUseCases : IManageProjects
 	{
 		auto p = getProject(id);
 		repos.diagrams.removeWhere((ref const Diagram d) => d.projectId == id);
+		repos.templates.removeWhere((ref const CustomTemplate t) => t.projectId == id);
 		repos.projects.remove(id);
 		events.emit("deleted", "project", id, p.name);
 	}
@@ -71,6 +72,7 @@ class ProjectUseCases : IManageProjects
 		ProjectExportDto d;
 		d.project = getProject(id);
 		d.diagrams = repos.diagrams.findAll().filter!(x => x.projectId == id).array;
+		d.templates = repos.templates.findAll().filter!(x => x.projectId == id).array;
 		string[] personIds = d.project.memberIds.dup;
 		if (d.project.leadId.length)
 			personIds ~= d.project.leadId;
@@ -128,8 +130,19 @@ class ProjectUseCases : IManageProjects
 			x.validate();
 			diagrams ~= x;
 		}
+		CustomTemplate[] templates;
+		foreach (t; d.templates)
+		{
+			t.id = newId();
+			t.projectId = pr.id;
+			t.revision = 0;
+			t.document.dropDanglingEdges();
+			t.validate();
+			templates ~= t;
+		}
 		repos.projects.save(pr);
 		repos.diagrams.saveAll(diagrams);
+		repos.templates.saveAll(templates);
 		events.emit("imported", "project", pr.id, pr.name);
 		return pr;
 	}

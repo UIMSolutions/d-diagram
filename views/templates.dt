@@ -1,0 +1,32 @@
+extends layout
+
+block actions
+	a.btn.btn-primary(href="/templates/new")
+		i.ti.ti-plus.me-1
+		| #{ctx.t("tpl.new")}
+
+block content
+	.card.mb-3
+		.card-body
+			form(method="get", action="/templates")
+				.input-icon
+					span.input-icon-addon
+						i.ti.ti-search
+					input.form-control(type="search", name="q", value=ctx.query, placeholder=ctx.t("nav.search"), autocomplete="off")
+			.form-hint.mt-2 #{ctx.t("tpl.scopeHint")}
+	- if (groups.length == 0)
+		.row.row-cards
+			- import d.diagram.domain : CustomTemplate;
+			- CustomTemplate[] tlist;
+			include templatecards
+	- foreach (g; groups)
+		h3.mt-3.mb-2
+			- if (g.projectId.length)
+				i.ti.ti-folder.me-1.text-secondary
+				a(href="/projects/#{g.projectId}") #{g.projectName}
+			- else
+				i.ti.ti-world.me-1.text-secondary
+				| #{ctx.t("tpl.global")}
+		.row.row-cards
+			- auto tlist = g.items;
+			include templatecards

@@ -34,6 +34,10 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
   Diagramm (Formen, Farben, Texte, Links, Verbindungen; keine Bilder, Drehungen, Stützpunkte)
 - **Diagramme**: Vorlagen (leer, Flussdiagramm, Organigramm, Netzplan), Vorschaubilder,
   Duplizieren, serverseitiger SVG-Export
+- **Eigene Vorlagen** (`/templates`): übergreifend oder je Projekt; neu anlegen (aus einer
+  mitgelieferten oder eigenen Vorlage) oder ein Diagramm „Als Vorlage speichern“; Inhalt im Editor
+  bearbeiten; beim Anlegen eines Diagramms wählbar. Projektvorlagen werden mit dem Projekt gelöscht
+  und im Projekt-Export mitgeführt
 - **Übersicht** mit Kennzahlen, letzten Diagrammen, Status und Aktivitäten
 - **REST-API** unter `/api/v1`, `/health`, `/metrics`
 
@@ -76,9 +80,9 @@ Die Sprache der Oberfläche richtet sich nach Cookie (Umschalter oben rechts), d
 
 ```
 source/uim/diagramm/
-├── domain/          Entities (Person, Project, Diagram), Value Types (DiagramDocument, Shape, Edge,
+├── domain/          Entities (Person, Project, Diagram, CustomTemplate), Value Types (DiagramDocument, Shape, Edge,
 │                    Color, ISO-Datum), Enumerationen, reine Services (Geometrie, Vorlagen), Exceptions
-├── application/     Use Cases (Personen, Projekte, Diagramme), Services (Statistik, SVG-Renderer,
+├── application/     Use Cases (Personen, Projekte, Diagramme, Vorlagen), Services (Statistik, SVG-Renderer,
 │                    Beispieldaten), DTOs
 ├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
 ├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),

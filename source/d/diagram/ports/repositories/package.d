@@ -23,6 +23,7 @@ interface IRepository(T)
 alias IPersonRepository = IRepository!Person;
 alias IProjectRepository = IRepository!Project;
 alias IDiagramRepository = IRepository!Diagram;
+alias ITemplateRepository = IRepository!CustomTemplate;
 
 /// Bundle of all repositories, handed to the application layer.
 struct Repositories
@@ -30,4 +31,5 @@ struct Repositories
 	IPersonRepository persons;
 	IProjectRepository projects;
 	IDiagramRepository diagrams;
+	ITemplateRepository templates;
 }

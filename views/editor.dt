@@ -3,7 +3,7 @@ html(lang=ctx.lang)
 	head
 		meta(charset="utf-8")
 		meta(name="viewport", content="width=device-width, initial-scale=1")
-		title #{d.name} · Diagramm
+		title #{view.title} · Diagramm
 		link(rel="icon", href="/img/favicon.svg", type="image/svg+xml")
 		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
 		link(rel="stylesheet", href="/vendor/tabler-icons/tabler-icons.min.css")
@@ -11,11 +11,14 @@ html(lang=ctx.lang)
 		link(rel="stylesheet", href="/css/editor.css")
 	body.editor-body
 		header.editor-toolbar
-			a.btn.btn-icon.btn-ghost-secondary(href="/projects/#{p.id}", title=ctx.t("action.back"), aria-label=ctx.t("action.back"), data-leave)
+			a.btn.btn-icon.btn-ghost-secondary(href=view.backUrl, title=ctx.t("action.back"), aria-label=ctx.t("action.back"), data-leave)
 				i.ti.ti-arrow-left
 			.editor-title.me-2
-				.small.text-secondary.text-truncate #{p.name}
-				strong.text-truncate #{d.name}
+				.small.text-secondary.text-truncate
+					- if (view.isTemplate)
+						i.ti.ti-template.me-1(title=ctx.t("tpl.editorHint"))
+					| #{view.subtitle}
+				strong.text-truncate #{view.title}
 			.vr
 			.btn-group
 				button.btn.btn-icon.btn-ghost-secondary(data-cmd="undo", title=ctx.t("ed.undo") ~ " (Ctrl+Z)", aria-label=ctx.t("ed.undo"))
@@ -74,6 +77,11 @@ html(lang=ctx.lang)
 					button.dropdown-item(data-cmd="exportVsdx")
 						i.ti.ti-sitemap.me-2
 						| #{ctx.t("ed.exportVsdx")}
+					- if (view.saveTemplateUrl.length)
+						.dropdown-divider
+						a.dropdown-item(href=view.saveTemplateUrl, data-leave)
+							i.ti.ti-template.me-2
+							| #{ctx.t("tpl.saveAs")}
 					.dropdown-divider
 					button.dropdown-item(data-cmd="importJson")
 						i.ti.ti-upload.me-2

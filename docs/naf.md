@@ -26,7 +26,7 @@ Kompakte Beschreibung der Anwendung entlang ausgewählter NAF-v4-Sichten.
 | Anwender | Web-UI (Browser/WebView) | Eingaben, Zeichenoperationen |
 | Web-UI | Web-Controller | Formulare (HTML), Diagramminhalt (JSON, mit Revision) |
 | Fremdsystem | REST-API | Personen, Projekte, Diagramme (JSON, Bearer-Token) |
-| Anwendung | Datenablage | `persons.json`, `projects.json`, `diagrams.json` |
+| Anwendung | Datenablage | `persons.json`, `projects.json`, `diagrams.json`, `templates.json` |
 
 ## L4 – Logische Aktivitäten
 

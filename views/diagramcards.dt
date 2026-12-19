@@ -25,6 +25,9 @@
 							a.dropdown-item(href="/diagrams/#{d.id}/edit")
 								i.ti.ti-settings.me-2
 								| #{ctx.t("diagram.edit")}
+							a.dropdown-item(href="/diagrams/#{d.id}/save-template")
+								i.ti.ti-template.me-2
+								| #{ctx.t("tpl.saveAs")}
 							button.dropdown-item(hx-post="/diagrams/#{d.id}/duplicate")
 								i.ti.ti-copy.me-2
 								| #{ctx.t("action.duplicate")}

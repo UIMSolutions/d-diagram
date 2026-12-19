@@ -33,6 +33,18 @@ block content
 										span.form-selectgroup-label.d-flex.flex-column.align-items-center.py-3
 											i.ti.mb-2.template-icon(class="ti-" ~ tpl[1])
 											| #{ctx.t("template." ~ tpl[0])}
+						- if (customs.length)
+							label.form-label.mt-3 #{ctx.t("template.custom")}
+							.row.g-2
+								- import d.diagram.application.dtos : customTemplatePrefix;
+								- foreach (c; customs)
+									.col-6.col-md-3
+										label.form-selectgroup-item.w-100
+											input.form-selectgroup-input(type="radio", name="templateName", value=customTemplatePrefix ~ c.id, checked=(values.templateName == customTemplatePrefix ~ c.id))
+											span.form-selectgroup-label.d-flex.flex-column.align-items-center.p-2(title=c.description)
+												img.template-thumb.mb-1(src="/templates/#{c.id}/preview.svg?r=#{c.revision}", alt="", loading="lazy")
+												span.text-truncate.mw-100 #{c.name}
+												span.small.text-secondary #{c.isGlobal ? ctx.t("tpl.global") : ctx.t("tpl.project")}
 		.card-footer.text-end
 			a.btn.btn-link(href="/projects/#{p.id}") #{ctx.t("action.cancel")}
 			button.btn.btn-primary(type="submit")

@@ -13,6 +13,7 @@ struct Application
 	IManagePersons persons;
 	IManageProjects projects;
 	IManageDiagrams diagrams;
+	IManageTemplates templates;
 	IStatisticsService statistics;
 	IDiagramRenderer renderer;
 	DemoDataService demo;
@@ -26,6 +27,7 @@ Application createApplication(Repositories repos, IEventPublisher events)
 	a.persons = new PersonUseCases(repos, events);
 	a.projects = new ProjectUseCases(repos, events);
 	a.diagrams = new DiagramUseCases(repos, events);
+	a.templates = new TemplateUseCases(repos, events);
 	a.statistics = new StatisticsService(repos);
 	a.renderer = new SvgRenderer;
 	a.demo = new DemoDataService(a.persons, a.projects, a.diagrams);
@@ -65,12 +67,28 @@ unittest
 	assert(app.projects.getProject(p.id).leadId is null);
 	assert(!app.diagrams.listDiagrams(null).canFind!(x => x.ownerId == lead));
 
-	// export / import round trip
-	auto ex = app.projects.exportProject(p.id);
-	auto copy = app.projects.importProject(ex);
-	assert(copy.id != p.id && app.diagrams.listDiagrams(copy.id).length == 2);
+	// templates: from a diagram, used for a new diagram
+	auto tpl = app.templates.templateFromDiagram(dg.id, TemplateInput("Vorlage", "", p.id));
+	auto fromTpl = app.diagrams.createDiagram(p.id, DiagramInput("Neu", "", "", customTemplatePrefix ~ tpl.id), "de");
+	assert(fromTpl.document.shapes.length == tpl.document.shapes.length);
+	auto other = app.projects.listProjects(null, "planned")[0];
+	try
+	{
+		app.diagrams.createDiagram(other.id, DiagramInput("X", "", "", customTemplatePrefix ~ tpl.id), "de");
+		assert(false);
+	}
+	catch (ValidationException e)
+		assert(e.key == "error.unknownTemplate");
 
-	// deleting a project deletes its diagrams
+	// export / import round trip (with the project's templates)
+	auto ex = app.projects.exportProject(p.id);
+	assert(ex.templates.length == 1);
+	auto copy = app.projects.importProject(ex);
+	assert(copy.id != p.id && app.diagrams.listDiagrams(copy.id).length == 3);
+	assert(app.templates.projectTemplates(copy.id).length == 1);
+
+	// deleting a project deletes its diagrams and templates
 	app.projects.deleteProject(p.id);
-	assert(app.diagrams.listDiagrams(null).length == 3);
+	assert(app.diagrams.listDiagrams(null).length == 4);
+	assert(app.templates.listTemplates().length == 1);
 }

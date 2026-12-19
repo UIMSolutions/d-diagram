@@ -6,6 +6,7 @@ import std.array : array;
 
 import d.diagram.application.dtos;
 import d.diagram.application.usecases.common;
+import d.diagram.application.usecases.templateusecases : resolveTemplateDocument;
 import d.diagram.domain;
 import d.diagram.ports;
 
@@ -46,8 +47,7 @@ class DiagramUseCases : IManageDiagrams
 		d.id = newId();
 		d.projectId = projectId;
 		d.createdAt = nowIso();
-		d.document = templateDocument(parseEnum!DiagramTemplate(
-				input.templateName.length ? input.templateName : "blank", "templateName"), lang);
+		d.document = resolveTemplateDocument(repos, input.templateName, projectId, lang);
 		apply(d, input);
 		repos.diagrams.save(d);
 		touchProject(projectId);

@@ -18,6 +18,7 @@ Repositories createRepositories(string storage, string dataDir)
 		r.persons = new MemoryRepository!Person;
 		r.projects = new MemoryRepository!Project;
 		r.diagrams = new MemoryRepository!Diagram;
+		r.templates = new MemoryRepository!CustomTemplate;
 	}
 	else
 	{
@@ -25,6 +26,7 @@ Repositories createRepositories(string storage, string dataDir)
 		r.persons = new FileRepository!Person(st, Collection.persons);
 		r.projects = new FileRepository!Project(st, Collection.projects);
 		r.diagrams = new FileRepository!Diagram(st, Collection.diagrams);
+		r.templates = new FileRepository!CustomTemplate(st, Collection.templates);
 	}
 	return r;
 }

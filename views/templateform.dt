@@ -1,0 +1,52 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/templates") #{ctx.t("tpl.title")}
+
+block content
+	form.card(method="post", action=action)
+		.card-body
+			- if (error.any)
+				.alert.alert-danger #{ctx.errorText(error)}
+			- if (mode == "diagram")
+				.alert.alert-info #{ctx.t("tpl.saveAsHint")}
+			.row.g-3
+				.col-md-7
+					label.form-label.required(for="name") #{ctx.t("common.name")}
+					input#name(class="form-control" ~ (error.on("name") ? " is-invalid" : ""), name="name", value=values.name, required, maxlength="120", autofocus)
+				.col-md-5
+					label.form-label(for="projectId") #{ctx.t("tpl.scope")}
+					select#projectId(class="form-select" ~ (error.on("projectId") ? " is-invalid" : ""), name="projectId")
+						option(value="", selected=(values.projectId.length == 0)) #{ctx.t("tpl.global")} – #{ctx.t("tpl.globalHint")}
+						- foreach (p; projects)
+							option(value=p.id, selected=(values.projectId == p.id)) #{ctx.t("tpl.project")}: #{p.name}
+					.form-hint #{ctx.t("tpl.scopeHint")}
+				.col-12
+					label.form-label(for="description") #{ctx.t("common.description")}
+					textarea#description.form-control(name="description", rows="2") #{values.description}
+				- if (mode == "new")
+					.col-12
+						label.form-label #{ctx.t("tpl.base")}
+						.row.g-2
+							- foreach (tpl; [["blank", "square"], ["flowchart", "arrows-split"], ["orgchart", "hierarchy-2"], ["network", "network"]])
+								.col-6.col-md-3
+									label.form-selectgroup-item.w-100
+										input.form-selectgroup-input(type="radio", name="base", value=tpl[0], checked=(base == tpl[0] || (tpl[0] == "blank" && !base.length)))
+										span.form-selectgroup-label.d-flex.flex-column.align-items-center.py-3
+											i.ti.mb-2.template-icon(class="ti-" ~ tpl[1])
+											| #{ctx.t("template." ~ tpl[0])}
+							- import d.diagram.application.dtos : customTemplatePrefix;
+							- foreach (c; customs)
+								.col-6.col-md-3
+									label.form-selectgroup-item.w-100
+										input.form-selectgroup-input(type="radio", name="base", value=customTemplatePrefix ~ c.id, checked=(base == customTemplatePrefix ~ c.id))
+										span.form-selectgroup-label.d-flex.flex-column.align-items-center.p-2
+											img.template-thumb.mb-1(src="/templates/#{c.id}/preview.svg?r=#{c.revision}", alt="", loading="lazy")
+											span.text-truncate.mw-100 #{c.name}
+											span.small.text-secondary.text-truncate.mw-100 #{c.isGlobal ? ctx.t("tpl.global") : projectNames.get(c.projectId, "")}
+		.card-footer.text-end
+			a.btn.btn-link(href=cancelUrl) #{ctx.t("action.cancel")}
+			button.btn.btn-primary(type="submit")
+				i.ti.ti-device-floppy.me-1
+				| #{mode == "edit" ? ctx.t("action.save") : ctx.t("action.create")}

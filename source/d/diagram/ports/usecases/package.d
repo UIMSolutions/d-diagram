@@ -44,3 +44,23 @@ interface IManageDiagrams
 	Diagram duplicateDiagram(string id, string newName);
 	void deleteDiagram(string id);
 }
+
+interface IManageTemplates
+{
+	/// All templates, global ones first, then by project and name.
+	CustomTemplate[] listTemplates(string query = null);
+	/// Templates usable in a project: the global ones and the project's own.
+	CustomTemplate[] availableTemplates(string projectId);
+	/// Only the templates that belong to the project.
+	CustomTemplate[] projectTemplates(string projectId);
+	CustomTemplate getTemplate(string id);
+	/// New template whose content comes from `base` (built-in name or "custom:<id>").
+	CustomTemplate createTemplate(TemplateInput input, string base, string lang);
+	/// New template with the content of an existing diagram.
+	CustomTemplate templateFromDiagram(string diagramId, TemplateInput input);
+	/// Changes name, description and scope (not the content).
+	CustomTemplate updateTemplate(string id, TemplateInput input);
+	/// Saves new content; throws ConflictException if `expectedRevision` is outdated.
+	CustomTemplate saveDocument(string id, DiagramDocument document, long expectedRevision);
+	void deleteTemplate(string id);
+}

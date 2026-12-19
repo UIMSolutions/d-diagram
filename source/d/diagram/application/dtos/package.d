@@ -33,8 +33,20 @@ struct DiagramInput
 	string name;
 	string description;
 	string ownerId;
+	/// Built-in template ("blank", "flowchart", …) or "custom:<template id>".
 	string templateName = "blank";
 }
+
+struct TemplateInput
+{
+	string name;
+	string description;
+	/// Empty: global template; otherwise the owning project.
+	string projectId;
+}
+
+/// Prefix of DiagramInput.templateName for user-defined templates.
+enum customTemplatePrefix = "custom:";
 
 /// Everything a person is involved in.
 struct PersonInvolvementDto
@@ -52,6 +64,8 @@ struct ProjectExportDto
 	Project project;
 	Person[] persons;
 	Diagram[] diagrams;
+	/// Templates of the project (global templates are not exported).
+	CustomTemplate[] templates;
 }
 
 struct StatusCount

@@ -21,7 +21,7 @@ import d.diagram.presentation.web.viewmodels;
 
 /// Flash message keys accepted from the `msg` query parameter.
 private immutable flashKeys = ["common.saved", "common.deleted", "dash.demoLoaded", "project.imported",
-	"diagram.imported", "diagram.importedPartial"];
+	"diagram.imported", "diagram.importedPartial", "tpl.created"];
 
 class WebController
 {
@@ -78,6 +78,20 @@ class WebController
 		r.get("/diagrams/:id/export.vsdx", wrap(&exportDiagramFile!"vsdx"));
 		r.post("/diagrams/:id/export/:format", wrap(&exportEditorContent));
 		r.get("/projects/:id/export.drawio", wrap(&exportProjectDrawio));
+		r.get("/diagrams/:id/save-template", wrap(&newTemplateFromDiagram));
+		r.post("/diagrams/:id/save-template", wrap(&createTemplateFromDiagram));
+
+		r.get("/templates", wrap(&templates));
+		r.get("/templates/new", wrap(&newTemplate));
+		r.post("/templates", wrap(&createTemplate));
+		r.get("/templates/:id", wrap(&templateEditor));
+		r.get("/templates/:id/edit", wrap(&editTemplate));
+		r.post("/templates/:id", wrap(&updateTemplate));
+		r.post("/templates/:id/delete", wrap(&deleteTemplate));
+		r.post("/templates/:id/content", wrap(&saveTemplateContent));
+		r.get("/templates/:id/preview.svg", wrap(&templatePreviewSvg));
+		r.get("/templates/:id/use", wrap(&useTemplate));
+		r.post("/templates/:id/export/:format", wrap(&exportTemplateContent));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -209,7 +223,8 @@ class WebController
 		auto names = nameMap(app.persons.listPersons());
 		auto list = app.diagrams.listDiagrams(p.id);
 		auto projectNames = [p.id: p.name];
-		res.render!("project.dt", ctx, p, names, list, projectNames);
+		auto tlist = app.templates.projectTemplates(p.id);
+		res.render!("project.dt", ctx, p, names, list, projectNames, tlist);
 	}
 
 	private void renderProjectForm(HTTPServerRequest req, HTTPServerResponse res, string id,
@@ -406,9 +421,10 @@ class WebController
 	{
 		auto ctx = context(req, id.length ? "diagram.edit" : "diagram.new", "diagrams");
 		auto people = app.persons.listPersons();
+		auto customs = id.length ? null : app.templates.availableTemplates(p.id);
 		if (error.any)
 			res.statusCode = HTTPStatus.unprocessableEntity;
-		res.render!("diagramform.dt", ctx, p, id, values, error, people);
+		res.render!("diagramform.dt", ctx, p, id, values, error, people, customs);
 	}
 
 	private DiagramInput diagramInput(HTTPServerRequest req)
@@ -420,7 +436,9 @@ class WebController
 	void newDiagram(HTTPServerRequest req, HTTPServerResponse res)
 	{
 		auto p = app.projects.getProject(req.params["id"]);
-		renderDiagramForm(req, res, p, null, DiagramInput.init, FormError.init);
+		DiagramInput values;
+		values.templateName = req.query.get("template", "");
+		renderDiagramForm(req, res, p, null, values, FormError.init);
 	}
 
 	void createDiagram(HTTPServerRequest req, HTTPServerResponse res)
@@ -564,12 +582,41 @@ class WebController
 		payload["saveUrl"] = "/diagrams/" ~ d.id ~ "/content";
 		payload["exportUrl"] = "/diagrams/" ~ d.id ~ "/export/";
 		auto diagramJson = scriptSafeJson(payload.toString);
-		auto i18nJson = scriptSafeJson(serializeToJson(ctx.t.withPrefix("ed.", "shape.", "error.", "action.")).toString);
-		res.render!("editor.dt", ctx, d, p, diagramJson, i18nJson);
+		auto i18nJson = editorI18n(ctx);
+		auto view = EditorView(d.name, p.name, "/projects/" ~ p.id, "/diagrams/" ~ d.id ~ "/save-template", false);
+		res.render!("editor.dt", ctx, view, diagramJson, i18nJson);
+	}
+
+	private static string editorI18n(ref PageContext ctx)
+	{
+		return scriptSafeJson(serializeToJson(ctx.t.withPrefix("ed.", "shape.", "error.", "action.")).toString);
+	}
+
+	/// Body {"document": {...}} of an editor export request, validated.
+	private static DiagramDocument postedDocument(HTTPServerRequest req)
+	{
+		auto body_ = req.json;
+		if (body_.type != Json.Type.object || body_["document"].type != Json.Type.object)
+			throw new HTTPStatusException(HTTPStatus.badRequest, "error.badRequest");
+		auto doc = fromJsonLenient!DiagramDocument(body_["document"]);
+		try
+			doc.validate();
+		catch (ValidationException e)
+			throw new HTTPStatusException(HTTPStatus.unprocessableEntity, e.key);
+		return doc;
 	}
 
 	/// Saves editor content: body {"revision": n, "document": {...}} → {"revision": n+1}.
 	void saveContent(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		saveEditorContent(req, res, (doc, rev) {
+			auto d = app.diagrams.saveDocument(req.params["id"], doc, rev);
+			return ["revision": Json(d.revision), "updatedAt": Json(d.updatedAt)];
+		});
+	}
+
+	private void saveEditorContent(HTTPServerRequest req, HTTPServerResponse res,
+			Json[string] delegate(DiagramDocument, long) save)
 	{
 		auto body_ = req.json;
 		if (body_.type != Json.Type.object || body_["document"].type != Json.Type.object)
@@ -579,8 +626,7 @@ class WebController
 		auto t = context(req, "", "").t;
 		try
 		{
-			auto d = app.diagrams.saveDocument(req.params["id"], doc, rev);
-			res.writeJsonBody(["revision": Json(d.revision), "updatedAt": Json(d.updatedAt)]);
+			res.writeJsonBody(save(doc, rev));
 		}
 		catch (ConflictException e)
 			res.writeJsonBody(["error": Json(t(e.key)), "key": Json(e.key)], HTTPStatus.conflict);
@@ -614,14 +660,7 @@ class WebController
 	void exportEditorContent(HTTPServerRequest req, HTTPServerResponse res)
 	{
 		auto d = app.diagrams.getDiagram(req.params["id"]);
-		auto body_ = req.json;
-		if (body_.type != Json.Type.object || body_["document"].type != Json.Type.object)
-			throw new HTTPStatusException(HTTPStatus.badRequest, "error.badRequest");
-		auto doc = fromJsonLenient!DiagramDocument(body_["document"]);
-		try
-			doc.validate();
-		catch (ValidationException e)
-			throw new HTTPStatusException(HTTPStatus.unprocessableEntity, e.key);
+		auto doc = postedDocument(req);
 		sendExport(res, req.params["format"], d.name, doc);
 	}
 
@@ -675,6 +714,177 @@ class WebController
 		j["document"] = serializeToJson(d.document);
 		res.headers["Content-Disposition"] = `attachment; filename="` ~ safeFileName(d.name) ~ `.json"`;
 		res.writeBody(j.toPrettyString(), "application/json; charset=utf-8");
+	}
+
+	// -------------------------------------------------------------- templates
+
+	void templates(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto ctx = context(req, "tpl.title", "templates");
+		auto groups = groupTemplates(app.templates.listTemplates(ctx.query), projectNameMap());
+		res.render!("templates.dt", ctx, groups);
+	}
+
+	private TemplateInput templateInput(HTTPServerRequest req)
+	{
+		return TemplateInput(field(req, "name"), field(req, "description"), field(req, "projectId"));
+	}
+
+	/// mode: "new", "edit" or "diagram" (save a diagram as template).
+	private void renderTemplateForm(HTTPServerRequest req, HTTPServerResponse res, string mode, string action,
+			string cancelUrl, TemplateInput values, string base, FormError error)
+	{
+		auto ctx = context(req, mode == "edit" ? "tpl.edit" : mode == "diagram" ? "tpl.saveAs" : "tpl.new", "templates");
+		auto projects = app.projects.listProjects();
+		auto customs = mode == "new" ? app.templates.listTemplates() : null;
+		auto projectNames = projectNameMap();
+		if (error.any)
+			res.statusCode = HTTPStatus.unprocessableEntity;
+		res.render!("templateform.dt", ctx, mode, action, cancelUrl, values, base, error, projects, customs, projectNames);
+	}
+
+	private static string templateHome(string projectId)
+	{
+		return projectId.length ? "/projects/" ~ projectId : "/templates";
+	}
+
+	void newTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		TemplateInput values;
+		values.projectId = req.query.get("project", "");
+		renderTemplateForm(req, res, "new", "/templates", templateHome(values.projectId), values, "blank", FormError.init);
+	}
+
+	void createTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto input = templateInput(req);
+		auto base = req.form.get("base", "blank");
+		auto ctx = context(req, "tpl.new", "templates");
+		try
+		{
+			auto t = app.templates.createTemplate(input, base, ctx.lang);
+			go(req, res, "/templates/" ~ t.id);
+		}
+		catch (ValidationException e)
+			renderTemplateForm(req, res, "new", "/templates", templateHome(input.projectId), input, base,
+					FormError(e.field, e.key, e.arg));
+	}
+
+	void newTemplateFromDiagram(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto d = app.diagrams.getDiagram(req.params["id"]);
+		renderTemplateForm(req, res, "diagram", "/diagrams/" ~ d.id ~ "/save-template", "/diagrams/" ~ d.id,
+				TemplateInput(d.name, d.description, d.projectId), null, FormError.init);
+	}
+
+	void createTemplateFromDiagram(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto d = app.diagrams.getDiagram(req.params["id"]);
+		auto input = templateInput(req);
+		try
+		{
+			auto t = app.templates.templateFromDiagram(d.id, input);
+			go(req, res, templateHome(t.projectId) ~ "?msg=tpl.created");
+		}
+		catch (ValidationException e)
+			renderTemplateForm(req, res, "diagram", "/diagrams/" ~ d.id ~ "/save-template", "/diagrams/" ~ d.id,
+					input, null, FormError(e.field, e.key, e.arg));
+	}
+
+	void editTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		renderTemplateForm(req, res, "edit", "/templates/" ~ t.id, templateHome(t.projectId),
+				TemplateInput(t.name, t.description, t.projectId), null, FormError.init);
+	}
+
+	void updateTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		auto input = templateInput(req);
+		try
+		{
+			t = app.templates.updateTemplate(t.id, input);
+			go(req, res, templateHome(t.projectId) ~ "?msg=common.saved");
+		}
+		catch (ValidationException e)
+			renderTemplateForm(req, res, "edit", "/templates/" ~ t.id, templateHome(t.projectId), input, null,
+					FormError(e.field, e.key, e.arg));
+	}
+
+	void deleteTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		app.templates.deleteTemplate(t.id);
+		if (isHtmx(req) && req.query.get("card", "") == "1")
+			res.writeBody("");
+		else
+			go(req, res, templateHome(t.projectId) ~ "?msg=common.deleted");
+	}
+
+	/// The editor page for a template's content.
+	void templateEditor(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		auto ctx = context(req, "tpl.title", "templates");
+		ctx.title = t.name;
+		auto payload = Json.emptyObject;
+		payload["id"] = t.id;
+		payload["name"] = t.name;
+		payload["revision"] = t.revision;
+		payload["document"] = serializeToJson(t.document);
+		payload["saveUrl"] = "/templates/" ~ t.id ~ "/content";
+		payload["exportUrl"] = "/templates/" ~ t.id ~ "/export/";
+		auto diagramJson = scriptSafeJson(payload.toString);
+		auto i18nJson = editorI18n(ctx);
+		auto scope_ = ctx.t("tpl.title") ~ " · " ~ (t.isGlobal ? ctx.t("tpl.global")
+				: projectNameMap().get(t.projectId, t.projectId));
+		auto view = EditorView(t.name, scope_, templateHome(t.projectId), null, true);
+		res.render!("editor.dt", ctx, view, diagramJson, i18nJson);
+	}
+
+	void saveTemplateContent(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		saveEditorContent(req, res, (doc, rev) {
+			auto t = app.templates.saveDocument(req.params["id"], doc, rev);
+			return ["revision": Json(t.revision), "updatedAt": Json(t.updatedAt)];
+		});
+	}
+
+	void templatePreviewSvg(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		Diagram d;
+		d.id = t.id;
+		d.name = t.name;
+		d.document = t.document;
+		res.headers["Cache-Control"] = "no-cache";
+		res.writeBody(app.renderer.toSvg(d, 12), "image/svg+xml; charset=utf-8");
+	}
+
+	/// New diagram from a template: project templates go straight to the form,
+	/// global ones first ask for the project (or take ?project=).
+	void useTemplate(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		auto pid = t.isGlobal ? req.query.get("project", "") : t.projectId;
+		if (pid.length)
+		{
+			auto p = app.projects.getProject(pid);
+			res.redirect("/projects/" ~ p.id ~ "/diagrams/new?template=" ~ encodeComponent(customTemplatePrefix ~ t.id),
+					HTTPStatus.seeOther);
+			return;
+		}
+		auto ctx = context(req, "tpl.chooseProject", "templates");
+		auto projects = app.projects.listProjects();
+		res.render!("templateuse.dt", ctx, t, projects);
+	}
+
+	void exportTemplateContent(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.templates.getTemplate(req.params["id"]);
+		auto doc = postedDocument(req);
+		sendExport(res, req.params["format"], t.name, doc);
 	}
 }
 

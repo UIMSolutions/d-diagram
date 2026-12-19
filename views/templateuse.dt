@@ -1,0 +1,17 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/templates") #{ctx.t("tpl.title")}
+		|  · #{t.name}
+
+block content
+	.card
+		- if (projects.length == 0)
+			.card-body.text-secondary #{ctx.t("common.noEntries")}
+		- else
+			.list-group.list-group-flush
+				- foreach (p; projects)
+					a.list-group-item.list-group-item-action.d-flex.align-items-center(href="/templates/#{t.id}/use?project=#{p.id}")
+						i.ti.ti-folder.me-2.text-secondary
+						| #{p.name}

@@ -41,6 +41,20 @@ check 200 /diagrams/$D/content -X POST -H 'Content-Type: application/json' -d "$
 check 409 /diagrams/$D/content -X POST -H 'Content-Type: application/json' -d "$DOC"
 check 422 /diagrams/$D/content -X POST -H 'Content-Type: application/json' -d '{"revision":1,"document":{"shapes":[{"id":"a"},{"id":"a"}]}}'
 
+# templates: global and per project
+P2=$(curl -s $B/api/v1/projects | json 'd[1]["id"]')
+for u in /templates /templates/new "/templates/new?project=$P" /diagrams/$D/save-template; do check 200 "$u"; done
+check 303 /diagrams/$D/save-template -X POST --data-urlencode name=Smoke-Vorlage --data-urlencode projectId=$P
+T=$(curl -s $B/projects/$P | grep -o '/templates/[0-9a-f-]\{36\}/use' | head -1 | cut -d/ -f3)
+G=$(curl -s -o /dev/null -w '%{redirect_url}' $B/templates -X POST -H "Origin: $B" -d name=Global -d projectId= -d base=orgchart | sed 's|.*/templates/||')
+for u in /templates/$T /templates/$T/edit /templates/$T/preview.svg /templates/$G; do check 200 "$u"; done
+check 303 /projects/$P/diagrams -X POST -d name=AusVorlage -d templateName=custom:$T
+check 422 /projects/$P2/diagrams -X POST -d name=Fremd -d templateName=custom:$T
+check 303 /projects/$P2/diagrams -X POST -d name=AusGlobal -d templateName=custom:$G
+check 422 /templates -X POST -d name=Falsch -d projectId= -d base=custom:$T
+check 200 /templates/$T/delete -X POST -H "HX-Request: true"
+check 404 /templates/$T
+
 check 200 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":"Api"}'
 check 400 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":""}'
 check 200 /diagrams/$D/delete -X POST -H "HX-Request: true"

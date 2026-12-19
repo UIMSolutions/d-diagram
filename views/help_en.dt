@@ -35,6 +35,25 @@ p
 	| edit properties, duplicate, download as SVG/JSON or delete. <a href="/diagrams">Diagrams</a> lists the
 	| diagrams of all projects.
 
+h2#templates Templates
+p
+	| Besides the built-in templates you can create your own – <strong>global</strong> (available in every
+	| project) or as a <strong>project template</strong> (only in its project).
+ul
+	li
+		| <a href="/templates">Templates</a> → <em>New template</em>: choose name, scope and starting content;
+		| then design the content in the usual editor.
+	li
+		| From a diagram: card menu <i class="ti ti-dots-vertical"></i> or, in the editor, <em>Export</em> →
+		| <em>Save as template</em>. The diagram's saved content is used.
+	li The project page lists its project templates below the diagrams.
+	li
+		| When creating a diagram, <em>Your templates</em> shows all global templates and those of the project.
+		| Alternatively: a template's card menu → <em>New diagram from template</em>.
+p
+	| Diagrams receive a copy of the content; later changes to the template do not affect existing diagrams.
+	| Deleting a project also deletes its project templates; the project export (JSON) includes them.
+
 h2#editor Editor
 p The editor has three areas:
 ul
@@ -184,7 +203,7 @@ p If <code>DIAGRAMM_API_TOKEN</code> is set, writing calls need the header <code
 h2#faq FAQ
 dl
 	dt Where is my data stored?
-	dd In the data directory as <code>persons.json</code>, <code>projects.json</code> and <code>diagrams.json</code>. Copying these files is a complete backup.
+	dd In the data directory as <code>persons.json</code>, <code>projects.json</code>, <code>diagrams.json</code> and <code>templates.json</code>. Copying these files is a complete backup.
 	dt Why does saving report a conflict?
 	dd The diagram was saved in another window. Reload the page; export your changes as JSON first if you want to keep them.
 	dt Can I align shapes exactly?

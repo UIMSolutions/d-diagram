@@ -10,6 +10,7 @@
 }
 .diagram-card .diagram-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .template-icon { font-size: 2rem; }
+.template-thumb { width: 100%; height: 4.5rem; object-fit: contain; background: #fff; border-radius: 4px; }
 .help-toc { top: 1rem; }
 .help-body h2 { margin-top: 2rem; padding-top: .5rem; scroll-margin-top: 1rem; }
 .help-body h2:first-child { margin-top: 0; }

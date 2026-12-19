@@ -90,3 +90,15 @@ block content
 			- else
 				.row.row-cards
 					include diagramcards
+			.d-flex.align-items-center.mt-4.mb-2
+				h3.mb-0
+					i.ti.ti-template.me-1.text-secondary
+					| #{ctx.t("tpl.projectTemplates")}
+				a.btn.btn-sm.ms-auto(href="/templates/new?project=#{p.id}")
+					i.ti.ti-plus.me-1
+					| #{ctx.t("tpl.new")}
+			- if (tlist.length == 0)
+				.text-secondary.small #{ctx.t("tpl.noneProject")}
+			- else
+				.row.row-cards
+					include templatecards

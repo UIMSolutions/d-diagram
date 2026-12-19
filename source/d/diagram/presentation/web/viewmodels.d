@@ -89,6 +89,44 @@ struct FormError
 	}
 }
 
+/// Header data of the editor page, which edits diagrams and templates.
+struct EditorView
+{
+	string title;
+	string subtitle;
+	string backUrl;
+	/// Target of "Save as template"; empty hides the menu item.
+	string saveTemplateUrl;
+	bool isTemplate;
+}
+
+/// Templates of one scope on the templates page: global (empty projectId) or one project.
+struct TemplateGroup
+{
+	string projectId;
+	string projectName;
+	CustomTemplate[] items;
+}
+
+/// Groups templates (sorted global first, then by project) by scope.
+TemplateGroup[] groupTemplates(CustomTemplate[] list, string[string] projectNames)
+{
+	TemplateGroup[] groups;
+	foreach (t; list)
+	{
+		if (!groups.length || groups[$ - 1].projectId != t.projectId)
+			groups ~= TemplateGroup(t.projectId, projectNames.get(t.projectId, t.projectId));
+		groups[$ - 1].items ~= t;
+	}
+	return groups;
+}
+
+unittest
+{
+	auto g = groupTemplates([CustomTemplate("a"), CustomTemplate("b", "p1"), CustomTemplate("c", "p1")], ["p1": "Eins"]);
+	assert(g.length == 2 && g[0].projectId == "" && g[1].projectName == "Eins" && g[1].items.length == 2);
+}
+
 /// Person id → display name, for listing names next to ids.
 string[string] nameMap(Person[] persons)
 {

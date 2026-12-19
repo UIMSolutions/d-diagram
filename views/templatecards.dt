@@ -1,0 +1,36 @@
+- if (tlist.length == 0)
+	.col-12
+		.text-secondary #{ctx.query.length ? ctx.t("common.noResults") : ctx.t("tpl.none")}
+- foreach (t; tlist)
+	.col-sm-6.col-xl-4
+		.card.diagram-card
+			a.diagram-thumb(href="/templates/#{t.id}", title=ctx.t("tpl.openEditor"))
+				img(src="/templates/#{t.id}/preview.svg?r=#{t.revision}", alt=t.name, loading="lazy")
+			.card-body.p-3
+				.d-flex.align-items-start
+					.flex-fill.min-w-0
+						a.fw-bold.d-block.text-truncate(href="/templates/#{t.id}") #{t.name}
+						.small.text-secondary.text-truncate
+							- if (t.isGlobal)
+								span.badge.bg-azure-lt.me-1 #{ctx.t("tpl.global")}
+							- else
+								span.badge.bg-green-lt.me-1 #{ctx.t("tpl.project")}
+							| #{t.description}
+						.small.text-secondary #{t.document.shapes.length} #{ctx.t("diagram.shapes")} · #{ctx.dateTime(t.updatedAt)}
+					.dropdown
+						a.btn.btn-sm.btn-icon.btn-ghost-secondary(href="#", data-bs-toggle="dropdown", aria-label=ctx.t("common.actions"))
+							i.ti.ti-dots-vertical
+						.dropdown-menu.dropdown-menu-end
+							a.dropdown-item(href="/templates/#{t.id}/use")
+								i.ti.ti-file-plus.me-2
+								| #{ctx.t("tpl.use")}
+							a.dropdown-item(href="/templates/#{t.id}")
+								i.ti.ti-edit.me-2
+								| #{ctx.t("tpl.openEditor")}
+							a.dropdown-item(href="/templates/#{t.id}/edit")
+								i.ti.ti-settings.me-2
+								| #{ctx.t("tpl.properties")}
+							.dropdown-divider
+							button.dropdown-item.text-danger(hx-post="/templates/#{t.id}/delete?card=1", hx-confirm=ctx.t("confirm.deleteTemplate"), hx-target="closest .col-sm-6", hx-swap="outerHTML")
+								i.ti.ti-trash.me-2
+								| #{ctx.t("action.delete")}
