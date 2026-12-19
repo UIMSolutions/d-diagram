@@ -1,145 +1,103 @@
-# Diagramm – Diagramm-Editor mit vibe.d, tabler.io und WebView
+# Diagramm
 
-Zeichenwerkzeug für Diagramme im Stil von draw.io: Formen aus der Palette ziehen, verbinden,
-beschriften und formatieren. Diagramme gehören zu **Projekten**; Projekten und Diagrammen werden
-**Personen** zugeordnet. Backend in **D / vibe.d 0.10.7** nach Clean-/Hexagonal-Architektur,
-Oberfläche mit **tabler.io + htmx**, **Deutsch und Englisch**, eingebaute **Hilfe** (`/help`).
-Läuft im Browser oder als Desktop-App im nativen **WebView**-Fenster.
+A draw.io-style diagram editor with a **D / vibe.d 0.10.7** backend (clean/hexagonal architecture), **tabler.io + htmx** UI, and optional native **WebView** desktop window. Manage projects and people, draw and export diagrams in German or English, and extend shape libraries via JSON plugins.
 
-*English summary:* a draw.io-style diagram editor. Manage projects and people, draw diagrams with
-shapes and connectors, export SVG/PNG/JSON. vibe.d backend (hexagonal architecture), tabler.io/htmx
-UI in German and English, built-in help, runs in a browser or as a WebView desktop app.
+## Key Features
 
-## Funktionen
+* **SVG Editor (`public/js/editor.js`)**
+* **15 built-in shapes**: General (rectangle, rounded, ellipse, triangle, hexagon, cloud, text), Flowchart (start/end, subprocess, decision, I/O, document, database), Misc (note, actor) via click or drag & drop.
+* **Canvas & tools**: Click/Shift/marquee select, 8 resize handles, snap-to-grid, zoom (Ctrl+wheel, fit), pan (Space/middle mouse), direct text edit (double-click/F2, auto-wrap), undo/redo, cross-diagram copy/paste/duplicate, z-order.
+* **Connectors**: Drag blue arrows to link shapes or click to spawn a connected copy; straight/orthogonal/curved routing, arrowheads, labels.
+* **Formatting & saving**: Fill, stroke, dash, font, opacity, position/size, link, background; auto-save or Ctrl+S with revision checking (no silent overwrites).
+* **Import / Export**: Export PNG, SVG, JSON, draw.io, PowerPoint (`.pptx`), and Visio (`.vsdx`). Import JSON and draw.io (`.drawio`, `.xml`, `.drawio.svg`).
 
-- **Editor** (SVG, `public/js/editor.js`)
-  - 15 Formen in drei Gruppen: Allgemein (Rechteck, abgerundet, Ellipse, Dreieck, Sechseck, Wolke,
-    Text), Flussdiagramm (Start/Ende, Unterprozess, Entscheidung, Ein-/Ausgabe, Dokument, Datenbank),
-    Sonstiges (Notiz, Akteur) – per Klick oder Drag & Drop
-  - Auswählen (Klick, Shift, Auswahlrahmen), Verschieben, 8 Griffe zur Größenänderung, Raster und
-    Einrasten, Zoom (Strg+Mausrad, Einpassen), Verschieben der Ansicht (Leertaste/mittlere Maustaste)
-  - Verbindungen: blaue Pfeile einer Form auf eine andere ziehen; Klick auf einen Pfeil legt eine
-    verbundene Kopie an; Verlauf gerade/rechtwinklig/gebogen, Pfeilspitzen, Beschriftung
-  - Text direkt bearbeiten (Doppelklick, F2), automatischer Zeilenumbruch
-  - Format-Panel: Füllung, Linie, Strichart, Schrift, Deckkraft, Position/Größe, Link, Hintergrund
-  - Rückgängig/Wiederholen, Kopieren/Einfügen/Duplizieren (auch zwischen Diagrammen), Reihenfolge
-  - Speichern (automatisch oder Strg+S) mit Revisionsprüfung – keine stillen Überschreibungen
-  - Export als PNG, SVG, JSON, draw.io, PowerPoint (`.pptx`) und Visio (`.vsdx`);
-    Import von JSON und draw.io (`.drawio`, `.xml`, `.drawio.svg`)
-- **Projekte**: Name, Kürzel (eindeutig), Beschreibung, Status, Zeitraum, Leitung, Team; Suche und
-  Statusfilter (htmx), Projekt-Export/-Import als JSON (inkl. Diagramme, Personen, Aufgaben,
-  Kommentare und Anhänge)
-- **Aufgaben und Kommentare** für Projekte und Diagramme: Aufgaben mit Status (offen, in Arbeit,
-  erledigt), Priorität, Zuständigkeit und Fälligkeit; Kommentare mit Verfasser. Auf der Projektseite
-  (Reiter, mit den Einträgen aller Diagramme), im Editor als Seitenleiste; überfällige Aufgaben auf der
-  Übersicht, zugewiesene auf der Personenseite
-- **Notizen und Anhänge** an jeder Form und jedem Verbinder (Editor, Formatbereich): Notizen sind Teil
-  des Diagramms, Anhänge (bis 15 MB je Datei) liegen unter `<dataDir>/attachments/`; Elemente mit
-  Notizen oder Anhängen tragen im Editor eine Markierung
-- **Personen**: Titel, Name, Funktion, Organisation, Kontakt, Notizen; Personenseite mit allen
-  Zuordnungen; Löschen entfernt die Zuordnungen, Projekte und Diagramme bleiben erhalten
-- **draw.io-Import** auf der Projektseite: jede Seite einer draw.io-/diagrams.net-Datei wird ein
-  Diagramm (Formen, Farben, Texte, Links, Verbindungen; keine Bilder, Drehungen, Stützpunkte)
-- **Diagramme**: Vorlagen (leer, Flussdiagramm, Organigramm, Netzplan), Vorschaubilder,
-  Duplizieren, serverseitiger SVG-Export
-- **Eigene Vorlagen** (`/templates`): übergreifend oder je Projekt; neu anlegen (aus einer
-  mitgelieferten oder eigenen Vorlage) oder ein Diagramm „Als Vorlage speichern“; Inhalt im Editor
-  bearbeiten; beim Anlegen eines Diagramms wählbar. Projektvorlagen werden mit dem Projekt gelöscht
-  und im Projekt-Export mitgeführt
-- **Diagrammarten als Plugins** (`/plugins`): mitgeliefert sind UML (Klassen-, Anwendungsfall-,
-  Aktivitäts-, Zustands-, Sequenz-, Komponenten- und Verteilungsdiagramme), BPMN 2.0,
-  Entity-Relationship (Krähenfuß- und Chen-Notation), C4-Modell (Systemkontext, Container,
-  Komponenten), ArchiMate 3.2 (alle Schichten, Motivation, Migration), Venn-Diagramm, Mindmap
-  und Ishikawa (Fischgräte). Eigene Plugins werden als JSON-Datei hochgeladen und lassen sich aktivieren, deaktivieren, aktualisieren und
-  deinstallieren. Ein Plugin beschreibt Formen (Pfade mit Formeln, Textbereich, Format), Verbinder-Stile,
-  Palettengruppen und Beispielvorlagen; Format in [docs/plugins.md](docs/plugins.md)
-- **Übersicht** mit Kennzahlen, letzten Diagrammen, Status und Aktivitäten
-- **REST-API** unter `/api/v1`, `/health`, `/metrics`
 
-## Start
+* **Projects & People**
+* **Projects**: Name, unique code, description, status, timeframe, lead, team; htmx search/status filter; JSON export/import (includes diagrams, people, tasks, comments, attachments).
+* **People**: Title, name, role, organization, contact, notes, and assignment overview; deleting unassigns without deleting projects/diagrams.
 
-Voraussetzungen: `dmd` oder `ldc2`, `dub`; für die Desktop-App GTK3/WebKitGTK
-(`sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev`).
+
+* **Tasks, Comments, Notes & Attachments**
+* **Tasks & comments**: Project- and diagram-level tasks (open/in progress/done, priority, assignee, due date) and authored comments; overdue tasks on overview, assigned tasks on person page, sidebar in editor.
+* **Element metadata**: Per-shape/connector notes (stored in diagram) and attachments (up to 15 MB each in `<dataDir>/attachments/`), marked with editor indicators.
+
+
+* **Templates & Plugins**
+* **Built-in & custom templates (`/templates`)**: Blank, flowchart, org chart, network map, plus global or project-scoped custom templates editable in the editor ("Save as template" or new). Project templates cascade-delete and export with the project.
+* **Plugin system (`/plugins`)**: Bundled JSON plugins for UML (class, use case, activity, state, sequence, component, deployment), BPMN 2.0, ERD (crow's foot & Chen), C4, ArchiMate 3.2, Venn, Mind Map, and Ishikawa. Upload, toggle, update, or uninstall custom JSON plugins defining formula paths, connectors, palettes, and templates ([docs/plugins.md](https://www.google.com/search?q=docs/plugins.md)).
+
+
+* **draw.io Import**: Multi-page import on the project page (shapes, colors, text, links, connectors; no images, rotations, or control points).
+* **Platform**: Overview dashboard (metrics, recent diagrams, status, activity), built-in help (`/help`), German/English i18n, and REST API (`/api/v1`, `/health`, `/metrics`).
+
+## Getting Started
+
+**Prerequisites:** `dmd` or `ldc2`, `dub`. Desktop mode also requires GTK3/WebKitGTK (`sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev`).
 
 ```bash
-dub run -- --demo --open                 # Browser, http://127.0.0.1:8097, mit Beispieldaten
-dub run -- --storage memory --port 9000  # nur im Arbeitsspeicher
-dub run -c desktop                       # Desktop-Fenster (WebView)
-dub test                                 # Unittests aller Schichten
-dub build && tests/smoke.sh              # End-to-End-Test (Seiten, Formulare, htmx, Speichern, REST)
+dub run -- --demo --open                 # Browser UI at http://127.0.0.1:8097 with sample data
+dub run -- --storage memory --port 9000  # In-memory storage only
+dub run -c desktop                       # Native WebView desktop window
+dub test                                 # Unit tests across all layers
+dub build && tests/smoke.sh              # End-to-end tests (pages, forms, htmx, save, REST)
+
 ```
 
-Binaries: `build/bin/diagramm`, `build/bin/diagramm-desktop`. tabler.io, Tabler Icons und htmx
-liegen in `public/vendor/` – die App funktioniert offline.
+Outputs: `build/bin/diagramm` and `build/bin/diagramm-desktop`. All frontend assets (tabler.io, Tabler Icons, htmx) are vendored in `public/vendor/` for offline use.
 
-## Konfiguration
+## Configuration
 
-Reihenfolge (niedrig → hoch): Defaults im Code → `config/default.json` →
-`~/.config/diagramm/config.json` → `--config <datei>` → Umgebungsvariablen → Kommandozeile.
+Precedence (low → high): code defaults → `config/default.json` → `~/.config/diagramm/config.json` → `--config <file>` → env vars → CLI flags.
 
-| Variable | CLI | Bedeutung | Default |
-|---|---|---|---|
-| `DIAGRAMM_HOST` | `--host` | Bind-Adresse | `127.0.0.1` |
-| `DIAGRAMM_PORT` | `--port` | HTTP-Port | `8097` |
-| `DIAGRAMM_STORAGE` | `--storage` | `file` oder `memory` | `file` |
-| `DIAGRAMM_DATA_DIR` | `--data-dir` | Datenverzeichnis | `data` |
-| `DIAGRAMM_LANG` | `--lang` | Standardsprache `de`/`en` | `de` |
+| Env Variable | CLI Flag | Purpose | Default |
+| --- | --- | --- | --- |
+| `DIAGRAMM_HOST` | `--host` | Bind address | `127.0.0.1` |
+| `DIAGRAMM_PORT` | `--port` | HTTP port | `8097` |
+| `DIAGRAMM_STORAGE` | `--storage` | `file` or `memory` | `file` |
+| `DIAGRAMM_DATA_DIR` | `--data-dir` | Data directory | `data` |
+| `DIAGRAMM_LANG` | `--lang` | Default UI language (`de`/`en`) | `de` |
 | `DIAGRAMM_LOG_LEVEL` | `--log-level` | `debug`/`info`/`warn`/`error` | `info` |
-| `DIAGRAMM_API_TOKEN` | – | Bearer-Token für schreibende `/api/v1`-Aufrufe | – |
-| `DIAGRAMM_TLS_CERT`, `DIAGRAMM_TLS_KEY` | – | HTTPS aktivieren | – |
+| `DIAGRAMM_API_TOKEN` | – | Bearer token for write `/api/v1` calls | – |
+| `DIAGRAMM_TLS_CERT`, `DIAGRAMM_TLS_KEY` | – | Enable HTTPS | – |
 
-Die Sprache der Oberfläche richtet sich nach Cookie (Umschalter oben rechts), dann
-`Accept-Language`, dann `language` aus der Konfiguration.
+UI language resolution: cookie (top-right switcher) → `Accept-Language` → config `language`.
 
-## Architektur
+## Architecture
 
-```
+```text
 source/uim/diagramm/
-├── domain/          Entities (Person, Project, Diagram, CustomTemplate, Task, Comment, Attachment), Value Types (DiagramDocument, Shape, Edge,
-│                    Color, ISO-Datum), Enumerationen, reine Services (Geometrie, Vorlagen), Exceptions
-├── application/     Use Cases (Personen, Projekte, Diagramme, Vorlagen, Aufgaben, Kommentare, Anhänge), Services (Statistik, SVG-Renderer,
-│                    Beispieldaten), DTOs
-├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
-├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),
-│                    exporters (draw.io, PowerPoint, Visio), plugins (Manifest-Format),
-│                    monitoring, workers (Event-Bus), serialization, clients
-├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory, Blob-Speicher für Anhänge),
-│                    mappers, records
-├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http
-│                    (Middleware, statische Dateien, Health, Fehlerseiten), cli, webview (Desktop)
-└── bootstrap.d      Composition Root
-plugins/             Mitgelieferte Diagrammarten (UML, BPMN, ERD, C4, ArchiMate, Venn, Mindmap, Ishikawa)
-views/               Diet-Templates (Seiten, htmx-Partials, Editor, Hilfe de/en)
-public/              CSS, JS (app.js, editor.js), Bilder, vendor (tabler, icons, htmx)
+├── domain/          Entities (Person, Project, Diagram, CustomTemplate, Task, Comment, Attachment),
+│                    value types (DiagramDocument, Shape, Edge, Color, ISO date), enums, pure services, exceptions
+├── application/     Use cases, services (stats, SVG renderer, sample data), DTOs
+├── ports/           Driving (usecases, services) · Driven (repositories, storages, messaging, gateways)
+├── infrastructure/  Config, logging, security (headers, CSRF, token), draw.io import, exporters
+│                    (draw.io, PPTX, VSDX), plugin manifest, monitoring, event bus, serialization, clients
+├── persistence/     Memory/file repositories, JSON/memory/blob storages, mappers, records
+├── presentation/    Web (Diet, tabler.io, htmx, i18n), REST (vibe.d), HTTP (middleware, static, health, errors), CLI, WebView
+└── bootstrap.d      Composition root
+plugins/             Bundled diagram types (UML, BPMN, ERD, C4, ArchiMate, Venn, Mindmap, Ishikawa)
+views/               Diet templates (pages, htmx partials, editor, de/en help)
+public/              CSS, JS (app.js, editor.js), images, vendor assets
+
 ```
 
-Abhängigkeiten zeigen nur nach innen: `presentation`/`persistence`/`infrastructure` → `application`/`ports`
-→ `domain`. Die Domäne kennt weder vibe.d noch JSON. Die Formgeometrie existiert dreimal –
-`domain/services/geometry.d` (Server-SVG für Vorschau und Export), `domain/services/shapepaths.d`
-(Pfadsegmente für PowerPoint/Visio) und `public/js/editor.js` (Browser); alle müssen gemeinsam
-geändert werden. Formen aus Plugins beschreibt eine Formelsprache, die zweimal implementiert ist:
-in `domain/services/shapeformula.d` und in `editor.js`. Die Registry der installierten Plugins liegt in
-`domain/services/shaperegistry.d`.
+Dependencies point strictly inward (`presentation`/`persistence`/`infrastructure` → `application`/`ports` → `domain`); the domain has zero vibe.d or JSON dependencies.
 
-Weitere Dokumentation: [docs/naf.md](docs/naf.md) (NAF-v4-Beschreibung), [docs/uml.md](docs/uml.md)
-(Klassen- und Komponentendiagramme).
+**Maintainer note:** Built-in shape geometry is defined in three places that must be updated together: `domain/services/geometry.d` (server SVG), `domain/services/shapepaths.d` (PPTX/VSDX paths), and `public/js/editor.js` (browser). The plugin shape formula language is implemented in both `domain/services/shapeformula.d` and `editor.js`; installed plugins register in `domain/services/shaperegistry.d`.
 
-## Sicherheit
+See also [docs/naf.md](https://www.google.com/search?q=docs/naf.md) (NAF v4) and [docs/uml.md](https://www.google.com/search?q=docs/uml.md) (class/component diagrams).
 
-- Bindet standardmäßig nur an `127.0.0.1`; HTTPS über TLS-Zertifikat konfigurierbar
-- Content-Security-Policy ohne Inline-Skripte, `X-Frame-Options`, `nosniff`
-- Formular-/htmx-POSTs von fremden Origins werden abgelehnt (CSRF-Schutz)
-- Optionales Bearer-Token für schreibende REST-Aufrufe
-- Alle Diagramminhalte werden serverseitig validiert (IDs, Geometrie, Farben, Grenzen)
+## Security
 
-## Bekannte Einschränkungen
+* Binds to `127.0.0.1` by default; optional HTTPS via TLS cert/key.
+* CSP without inline scripts, `X-Frame-Options`, `nosniff`, and origin-based CSRF checks on form/htmx POSTs.
+* Optional Bearer token for write REST endpoints.
+* Server-side validation for all diagram content (IDs, geometry, colors, limits).
 
-- Kein Mehrbenutzer-Login; gedacht für lokale bzw. vertrauenswürdige Umgebungen. Den Verfasser eines
-  Kommentars wählt man aus der Personenliste (die Auswahl wird per Cookie gemerkt)
-- Notizen und Anhänge gehen nicht in die Exporte nach draw.io, PowerPoint und Visio; das JSON-Format und
-  der Projekt-Export enthalten sie
-- Verbindungen haben keine frei setzbaren Stützpunkte (Routing automatisch)
-- PowerPoint- und Visio-Export: Verbindungen in PowerPoint sind nicht an die Formen angeklebt;
-  Visio-Beschriftungen von Verbindern haben keinen Hintergrund. Getestet mit LibreOffice, nicht mit
-  Microsoft Office.
-- `uim-framework 26.12.1` ist lokal nicht verfügbar und wird daher nicht eingebunden
+## Known Limitations
+
+* **Single-user / trusted environment**: No login system; comment authors are picked from the people list (persisted via cookie).
+* **Export scope**: Notes and attachments are included in JSON and project exports, not in draw.io, PPTX, or VSDX exports.
+* **Connectors**: Automatic routing only (no manual waypoints).
+* **Office exports**: PowerPoint connectors are not glued to shapes; Visio connector labels have no background. Tested with LibreOffice only, not Microsoft Office.
+* **Dependencies**: `uim-framework` is unavailable locally and therefore not linked.
