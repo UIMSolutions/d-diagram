@@ -23,7 +23,7 @@ block content
 					label.form-label(for="status") #{ctx.t("project.status")}
 					select#status.form-select(name="status")
 						- import std.traits : EnumMembers;
-						- import uim.diagramm.domain.enumerations : ProjectStatus;
+						- import d.diagram.domain.enumerations : ProjectStatus;
 						- foreach (s; [EnumMembers!ProjectStatus])
 							option(value=cast(string) s, selected=(values.status == cast(string) s)) #{ctx.statusLabel(s)}
 				.col-md-4

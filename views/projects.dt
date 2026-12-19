@@ -31,7 +31,7 @@ block content
 					select.form-select(name="status", hx-get="/projects", hx-trigger="change", hx-target="#rows", hx-include="[name='q']")
 						option(value="") #{ctx.t("action.all")}
 						- import std.traits : EnumMembers;
-						- import uim.diagramm.domain.enumerations : ProjectStatus;
+						- import d.diagram.domain.enumerations : ProjectStatus;
 						- foreach (s; [EnumMembers!ProjectStatus])
 							option(value=cast(string) s, selected=(status == cast(string) s)) #{ctx.statusLabel(s)}
 		.table-responsive
