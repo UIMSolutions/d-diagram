@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=D-Diagram
+GenericName=Diagram Editor
+GenericName[de]=Diagramm-Editor
+Comment=Draw diagrams and manage projects and people
+Comment[de]=Diagramme zeichnen, Projekte und Personen verwalten
+Exec=d-diagram
+Icon=io.github.UIMSolutions.d_diagram
+Terminal=false
+Categories=Graphics;2DGraphics;VectorGraphics;
+Keywords=diagram;flowchart;chart;org chart;drawing;Diagramm;Flussdiagramm;Organigramm;
+StartupNotify=true
+StartupWMClass=io.github.UIMSolutions.d_diagram

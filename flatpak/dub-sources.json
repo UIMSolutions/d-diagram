@@ -1,0 +1,144 @@
+[
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/diet-ng/1.8.4.zip",
+    "sha256": "0c855953d100d9bd4b007ff8b5cc74510d1f65e1b1ded883f343039e58bd830d",
+    "dest": "dub-packages/diet-ng-1.8.4",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/during/0.6.0.zip",
+    "sha256": "2fd685c54cd3ffda08a55fd0991a923bb8daf25e875134268209325b75c79037",
+    "dest": "dub-packages/during-0.6.0",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/eventcore/0.9.41.zip",
+    "sha256": "aac7844947f0060fb6737c07ed99eed249c58dfcd8beda67a1306b12de1159c7",
+    "dest": "dub-packages/eventcore-0.9.41",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/mir-linux-kernel/1.2.1.zip",
+    "sha256": "782bacaaeaeeb2622d8d70e8cc64ebeb0c042caf1e7a2644dbe040db8ed2208a",
+    "dest": "dub-packages/mir-linux-kernel-1.2.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/openssl/3.4.0.zip",
+    "sha256": "f510c1c96fae37e3a9ea161135202b0b333bdbd2638139d7496717b007b8e178",
+    "dest": "dub-packages/openssl-3.4.0",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/openssl-static/1.0.5%2B3.0.8.zip",
+    "sha256": "53f417cc916f36ee67e06a157e34d7354068a0698f72365e1a70adec93f8f872",
+    "dest": "dub-packages/openssl-static-1.0.5+3.0.8",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/silly/1.1.1.zip",
+    "sha256": "ffb78e740db5ab36c216c349ec36548a91c66fd1b69b980c1fd3e912ce8ae73b",
+    "dest": "dub-packages/silly-1.1.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/stdx-allocator/2.77.5.zip",
+    "sha256": "52cdd388b83f5a78fb9b57c176500cf0b828fc91c82b09b2f2522792b94003bd",
+    "dest": "dub-packages/stdx-allocator-2.77.5",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/taggedalgebraic/1.0.1.zip",
+    "sha256": "893aa50018048503572017e197b6cfbc6da21aeadc093238358d2cd822fc8cf7",
+    "dest": "dub-packages/taggedalgebraic-1.0.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-container/1.7.2.zip",
+    "sha256": "bbbea97250bc83a3fa307d6fba353cb2ca72f7994f82f540a85d17e19a7c40db",
+    "dest": "dub-packages/vibe-container-1.7.2",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-core/2.15.1.zip",
+    "sha256": "ba75d8e393b0c6b3bc9b909c8590174fc11ac7e78a06dd827b091ae2bce6b075",
+    "dest": "dub-packages/vibe-core-2.15.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-d/0.10.7.zip",
+    "sha256": "9cdce72283650ceafe5dc1d01d00e765e081601db9cbe9777b9272e154ac5e0f",
+    "dest": "dub-packages/vibe-d-0.10.7",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-http/1.6.4.zip",
+    "sha256": "54d14d1e953275f808a905c6d2843e1f23a2d9ffe11f0f307ded9fdd7b454773",
+    "dest": "dub-packages/vibe-http-1.6.4",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-inet/1.3.1.zip",
+    "sha256": "2a76998a9471dc79fd469a338b52f31798caf93191cd02422c40935618cf3c5a",
+    "dest": "dub-packages/vibe-inet-1.3.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-serialization/1.2.1.zip",
+    "sha256": "ba48f88711add1172f7c6d4752ee72d5994ddbbcc5f270779d2a6dae9b65f55b",
+    "dest": "dub-packages/vibe-serialization-1.2.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/vibe-stream/1.5.1.zip",
+    "sha256": "5f578d67f4244e2b6f6b7d2af889adbbf59d33d584e7cd803aaa580d0dc463b6",
+    "dest": "dub-packages/vibe-stream-1.5.1",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
+    "url": "https://code.dlang.org/packages/webviewd/1.0.2.zip",
+    "sha256": "7c501af423447faf6272c3a60d335e328b5742aed49e18ea34ddd206d3ccbe77",
+    "dest": "dub-packages/webviewd-1.0.2",
+    "archive-type": "zip"
+  },
+  {
+    "type": "script",
+    "dest-filename": "dub-add-local.sh",
+    "commands": [
+      "dub add-local dub-packages/diet-ng-1.8.4 1.8.4",
+      "dub add-local dub-packages/during-0.6.0 0.6.0",
+      "dub add-local dub-packages/eventcore-0.9.41 0.9.41",
+      "dub add-local dub-packages/mir-linux-kernel-1.2.1 1.2.1",
+      "dub add-local dub-packages/openssl-3.4.0 3.4.0",
+      "dub add-local dub-packages/openssl-static-1.0.5+3.0.8 1.0.5+3.0.8",
+      "dub add-local dub-packages/silly-1.1.1 1.1.1",
+      "dub add-local dub-packages/stdx-allocator-2.77.5 2.77.5",
+      "dub add-local dub-packages/taggedalgebraic-1.0.1 1.0.1",
+      "dub add-local dub-packages/vibe-container-1.7.2 1.7.2",
+      "dub add-local dub-packages/vibe-core-2.15.1 2.15.1",
+      "dub add-local dub-packages/vibe-d-0.10.7 0.10.7",
+      "dub add-local dub-packages/vibe-http-1.6.4 1.6.4",
+      "dub add-local dub-packages/vibe-inet-1.3.1 1.3.1",
+      "dub add-local dub-packages/vibe-serialization-1.2.1 1.2.1",
+      "dub add-local dub-packages/vibe-stream-1.5.1 1.5.1",
+      "dub add-local dub-packages/webviewd-1.0.2 1.0.2"
+    ]
+  }
+]

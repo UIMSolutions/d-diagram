@@ -1,0 +1,61 @@
+# Flatpak manifest for D-Diagram (desktop build: vibe.d server + WebKitGTK window).
+#   flatpak-builder --user --install --force-clean --install-deps-from=flathub \
+#       build-dir flatpak/io.github.UIMSolutions.d_diagram.yml
+#   flatpak run io.github.UIMSolutions.d_diagram
+id: io.github.UIMSolutions.d_diagram
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.ldc
+  - org.freedesktop.Sdk.Extension.llvm22   # ldc2 links against libLLVM 22
+command: d-diagram
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # No --share=network: the built-in server only listens on 127.0.0.1 inside the
+  # sandbox's own network namespace, which the WebView reaches without host network.
+  # Without network permission the GIO proxy/network-monitor portals answer
+  # "NotAllowed" and WebKit refuses to load the page, so use the local fallbacks.
+  - --env=GIO_USE_PROXY_RESOLVER=dummy
+  - --env=GIO_USE_NETWORK_MONITOR=base
+
+build-options:
+  append-path: /usr/lib/sdk/ldc/bin
+  prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+  append-ld-library-path: /usr/lib/sdk/ldc/lib
+  env:
+    DUB_HOME: /run/build/d-diagram/.dub-home
+
+modules:
+  - name: d-diagram
+    buildsystem: simple
+    build-commands:
+      - sh dub-add-local.sh
+      - dub build --config=desktop --build=release --compiler=ldc2 --skip-registry=all
+      # program + resources (found via <exe>/../share/diagramm/*)
+      - install -Dm755 build/bin/diagramm-desktop /app/bin/diagramm-desktop
+      - install -Dm755 flatpak/d-diagram.sh /app/bin/d-diagram
+      - mkdir -p /app/share/diagramm
+      - cp -r public config /app/share/diagramm/
+      - >-
+        sed -i 's/"title": *"[^"]*"/"title": "D-Diagram"/' /app/share/diagramm/config/default.json
+      # desktop integration
+      - install -Dm644 flatpak/${FLATPAK_ID}.desktop -t /app/share/applications
+      - install -Dm644 flatpak/${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 public/img/favicon.svg /app/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .dub
+          - .flatpak-builder
+          - build
+          - build-dir
+          - data
+          - .yamlink
+          - .ui5-tools
+      - dub-sources.json

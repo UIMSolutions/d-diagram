@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.UIMSolutions.d_diagram</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>D-Diagram</name>
+  <summary>Draw diagrams and manage projects and people</summary>
+  <summary xml:lang="de">Diagramme zeichnen, Projekte und Personen verwalten</summary>
+  <developer id="io.github.uimsolutions">
+    <name>UIMSolutions</name>
+  </developer>
+  <description>
+    <p>
+      D-Diagram is a diagram editor: drag shapes from the palette, connect them,
+      label and format them. Diagrams belong to projects, and people can be assigned
+      to projects and diagrams.
+    </p>
+    <p xml:lang="de">
+      D-Diagram ist ein Diagramm-Editor: Formen aus der Palette ziehen, verbinden,
+      beschriften und formatieren. Diagramme gehören zu Projekten; Projekten und
+      Diagrammen werden Personen zugeordnet.
+    </p>
+    <ul>
+      <li>15 shapes for general drawings, flowcharts, notes and actors</li>
+      <li>Connectors with straight, orthogonal or curved routing</li>
+      <li>Templates: flowchart, org chart, network plan</li>
+      <li>Export as PNG, SVG and JSON; JSON import</li>
+      <li>German and English user interface, works offline</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.UIMSolutions.d_diagram.desktop</launchable>
+  <url type="homepage">https://github.com/UIMSolutions/d-diagram</url>
+  <url type="bugtracker">https://github.com/UIMSolutions/d-diagram/issues</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="1.0.0" date="2026-12-19"/>
+  </releases>
+</component>

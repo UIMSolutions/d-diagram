@@ -13,7 +13,9 @@ string resolveResourceDir(string name)
 	catch (Exception)
 		exeDir = ".";
 	foreach (c; [name, buildNormalizedPath(exeDir, name), buildNormalizedPath(exeDir, "..", name),
-			buildNormalizedPath(exeDir, "..", "..", name), "/usr/share/diagramm/" ~ name])
+			buildNormalizedPath(exeDir, "..", "..", name),
+			buildNormalizedPath(exeDir, "..", "share", "diagramm", name), // e.g. /app/share/diagramm (Flatpak)
+			"/usr/share/diagramm/" ~ name])
 		if (c.exists && c.isDir)
 			return c;
 	return name;

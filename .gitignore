@@ -4,3 +4,7 @@ build/bin/
 *.o
 *.a
 data/*.json
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak

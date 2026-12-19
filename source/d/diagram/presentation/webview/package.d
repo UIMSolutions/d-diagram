@@ -88,7 +88,10 @@ int runDesktop(AppConfig cfg, void delegate() startServer)
 
 	version (linux)
 	{
-		g_set_prgname(appId.toStringz);
+		// Under Flatpak the Wayland app id must match the .desktop file (= FLATPAK_ID).
+		import std.process : environment;
+
+		g_set_prgname(environment.get("FLATPAK_ID", appId).toStringz);
 		g_set_application_name(appName.toStringz);
 	}
 	auto w = webview_create(cfg.desktop.debugMode ? 1 : 0, null);
