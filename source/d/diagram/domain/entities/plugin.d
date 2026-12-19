@@ -70,6 +70,7 @@ struct ShapeStyle
 	int fontSize = 14;
 	bool bold;
 	bool italic;
+	double opacity = 1;
 }
 
 struct PluginShape
@@ -204,6 +205,8 @@ struct DiagramPlugin
 				parseFormula(f);
 			if (!["left", "center", "right"].canFind(s.text.align_) || !["top", "middle", "bottom"].canFind(s.text.valign))
 				throw new ValidationException("shapes", "error.pluginShape", s.id ~ ": text");
+			if (!(s.style.opacity >= 0.05 && s.style.opacity <= 1))
+				throw new ValidationException("shapes", "error.pluginShape", s.id ~ ": opacity");
 			if (!s.style.fill.isValidColor || !s.style.stroke.isValidColor || !s.style.textColor.isValidColor)
 				throw new ValidationException("shapes", "error.color", s.id);
 			if (s.label.de.length > maxText || s.label.en.length > maxText || s.drawio.length > 2000)

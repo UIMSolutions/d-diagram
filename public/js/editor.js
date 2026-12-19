@@ -407,8 +407,17 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function markerId(kind, color, start) { return "m-" + kind + "-" + color.replace("#", "") + "-" + (start ? "s" : "e"); }
+  /// Crow's foot markers (same as edgerouting.erMarkerPath).
+  var ER = { erOne: ["M14 0V12", 0], erMandOne: ["M10 0V12M15 0V12", 0], erMany: ["M9 6L20 0M9 6L20 12M9 6H20", 0],
+    erOneMany: ["M5 0V12M9 6L20 0M9 6L20 12M9 6H20", 0], erZeroOne: ["M14 0V12", 5], erZeroMany: ["M9 6L20 0M9 6L20 12M9 6H20", 4.5] };
   function markerDef(kind, color, start) {
-    var shape;
+    var shape, er = ER[kind];
+    if (er) {
+      shape = '<path d="' + er[0] + '" fill="none" stroke="' + color + '" stroke-width="1.3"/>' +
+        (er[1] ? '<circle cx="' + er[1] + '" cy="6" r="3.5" fill="#ffffff" stroke="' + color + '" stroke-width="1.3"/>' : "");
+      return '<marker id="' + markerId(kind, color, start) + '" viewBox="0 0 20 12" refX="20" refY="6" markerWidth="20" markerHeight="12" orient="' +
+        (start ? "auto-start-reverse" : "auto") + '" markerUnits="userSpaceOnUse">' + shape + "</marker>";
+    }
     switch (kind) {
       case "arrow": shape = '<path d="M0 0L10 5L0 10Z" fill="' + color + '"/>'; break;
       case "open": shape = '<path d="M0 0L10 5L0 10" fill="none" stroke="' + color + '" stroke-width="1.5"/>'; break;
@@ -670,7 +679,7 @@
     var s = Object.assign(shapeDefaults(), { id: newId("s"), kind: def ? def.base : kind, w: size[0], h: size[1] });
     if (def) {
       s.type = kind;
-      ["fill", "stroke", "strokeWidth", "dashed", "textColor", "fontSize", "bold", "italic"].forEach(function (k) {
+      ["fill", "stroke", "strokeWidth", "dashed", "textColor", "fontSize", "bold", "italic", "opacity"].forEach(function (k) {
         if (def.style[k] !== undefined) s[k] = def.style[k];
       });
       s.text = def.label || "";

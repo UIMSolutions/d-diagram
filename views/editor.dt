@@ -190,6 +190,9 @@ html(lang=ctx.lang)
 									option(value="circle") #{ctx.t("ed.arrowCircle")}
 									option(value="triangle") #{ctx.t("ed.arrowTriangle")}
 									option(value="diamondOpen") #{ctx.t("ed.arrowDiamondOpen")}
+									optgroup(label=ctx.t("ed.arrowEr"))
+										- foreach (er; ["erOne", "erMandOne", "erMany", "erOneMany", "erZeroOne", "erZeroMany"])
+											option(value=er) #{ctx.t("ed.arrow." ~ er)}
 					.row.g-2.mb-2
 						.col-6
 							label.form-label.small #{ctx.t("ed.stroke")}

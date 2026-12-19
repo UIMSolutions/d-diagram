@@ -1112,6 +1112,7 @@ Shape pluginShapeInstance(const ref DiagramPlugin p, const ref PluginShape ps, s
 	s.fontSize = ps.style.fontSize;
 	s.bold = ps.style.bold;
 	s.italic = ps.style.italic;
+	s.opacity = ps.style.opacity;
 	return s;
 }
 

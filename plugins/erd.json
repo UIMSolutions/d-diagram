@@ -1,0 +1,732 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "erd",
+	"version": "1.0.0",
+	"name": {
+		"de": "Entity-Relationship (ERD)",
+		"en": "Entity-Relationship (ERD)"
+	},
+	"description": {
+		"de": "Datenmodelle in Krähenfuß- und Chen-Notation: Entitäten, Attribute, Beziehungen und Kardinalitäten.",
+		"en": "Data models in crow's foot and Chen notation: entities, attributes, relationships and cardinalities."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "database",
+	"groups": [
+		{
+			"id": "crowsfoot",
+			"name": {
+				"de": "Krähenfuß-Notation",
+				"en": "Crow's foot notation"
+			},
+			"shapes": [
+				"entity",
+				"note"
+			],
+			"connectors": [
+				"one-one",
+				"one-zero-one",
+				"one-many",
+				"one-zero-many",
+				"many-many"
+			]
+		},
+		{
+			"id": "chen",
+			"name": {
+				"de": "Chen-Notation",
+				"en": "Chen notation"
+			},
+			"shapes": [
+				"entity-simple",
+				"weak-entity",
+				"relationship",
+				"identifying-relationship",
+				"attribute",
+				"key-attribute",
+				"multivalued-attribute",
+				"derived-attribute"
+			],
+			"connectors": [
+				"chen-line"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"id": "entity",
+			"name": {
+				"de": "Entität (mit Attributen)",
+				"en": "Entity (with attributes)"
+			},
+			"size": [
+				180,
+				110
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 19.5 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"align": "left",
+				"valign": "top"
+			},
+			"style": {
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Kunde\nPK  kunden_id\n      name\n      email",
+				"en": "Customer\nPK  customer_id\n      name\n      email"
+			}
+		},
+		{
+			"id": "entity-simple",
+			"name": {
+				"de": "Entität",
+				"en": "Entity"
+			},
+			"size": [
+				140,
+				50
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			],
+			"style": {
+				"bold": true
+			},
+			"label": {
+				"de": "Entität",
+				"en": "Entity"
+			}
+		},
+		{
+			"id": "weak-entity",
+			"name": {
+				"de": "Schwache Entität",
+				"en": "Weak entity"
+			},
+			"size": [
+				140,
+				50
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "R 4 4 w-8 h-8 0",
+					"fill": false
+				}
+			],
+			"style": {
+				"bold": true
+			},
+			"label": {
+				"de": "Schwache Entität",
+				"en": "Weak entity"
+			}
+		},
+		{
+			"id": "relationship",
+			"name": {
+				"de": "Beziehung",
+				"en": "Relationship"
+			},
+			"base": "diamond",
+			"size": [
+				120,
+				70
+			],
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z"
+			],
+			"style": {
+				"fill": "#fff3bf"
+			},
+			"label": {
+				"de": "hat",
+				"en": "has"
+			}
+		},
+		{
+			"id": "identifying-relationship",
+			"name": {
+				"de": "Identifizierende Beziehung",
+				"en": "Identifying relationship"
+			},
+			"base": "diamond",
+			"size": [
+				130,
+				76
+			],
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z",
+				{
+					"d": "M w/2 6 L w-11 h/2 L w/2 h-6 L 11 h/2 Z",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			},
+			"label": {
+				"de": "gehört zu",
+				"en": "belongs to"
+			}
+		},
+		{
+			"id": "attribute",
+			"name": {
+				"de": "Attribut",
+				"en": "Attribute"
+			},
+			"base": "ellipse",
+			"size": [
+				110,
+				46
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"style": {
+				"fontSize": 13
+			},
+			"label": {
+				"de": "Attribut",
+				"en": "Attribute"
+			}
+		},
+		{
+			"id": "key-attribute",
+			"name": {
+				"de": "Schlüsselattribut",
+				"en": "Key attribute"
+			},
+			"base": "ellipse",
+			"size": [
+				110,
+				46
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "M w*0.22 h/2+9 H w*0.78",
+					"fill": false
+				}
+			],
+			"style": {
+				"fontSize": 13
+			},
+			"label": {
+				"de": "ID",
+				"en": "ID"
+			}
+		},
+		{
+			"id": "multivalued-attribute",
+			"name": {
+				"de": "Mehrwertiges Attribut",
+				"en": "Multivalued attribute"
+			},
+			"base": "ellipse",
+			"size": [
+				120,
+				50
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "E w/2 h/2 w/2-5 h/2-5",
+					"fill": false
+				}
+			],
+			"style": {
+				"fontSize": 13
+			},
+			"label": {
+				"de": "Telefon",
+				"en": "Phone"
+			}
+		},
+		{
+			"id": "derived-attribute",
+			"name": {
+				"de": "Abgeleitetes Attribut",
+				"en": "Derived attribute"
+			},
+			"base": "ellipse",
+			"size": [
+				110,
+				46
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"style": {
+				"fontSize": 13,
+				"dashed": true
+			},
+			"label": {
+				"de": "Alter",
+				"en": "Age"
+			}
+		},
+		{
+			"id": "note",
+			"name": {
+				"de": "Notiz",
+				"en": "Note"
+			},
+			"size": [
+				140,
+				70
+			],
+			"paths": [
+				"M 0 0 H w-14 L w 14 V h H 0 Z",
+				{
+					"d": "M w-14 0 V 14 H w",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff9db",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Notiz",
+				"en": "Note"
+			}
+		}
+	],
+	"connectors": [
+		{
+			"id": "one-one",
+			"name": {
+				"de": "1 : 1 (genau eins)",
+				"en": "1 : 1 (exactly one)"
+			},
+			"startArrow": "erMandOne",
+			"endArrow": "erMandOne"
+		},
+		{
+			"id": "one-zero-one",
+			"name": {
+				"de": "1 : 0..1",
+				"en": "1 : 0..1"
+			},
+			"startArrow": "erMandOne",
+			"endArrow": "erZeroOne"
+		},
+		{
+			"id": "one-many",
+			"name": {
+				"de": "1 : 1..n",
+				"en": "1 : 1..n"
+			},
+			"startArrow": "erMandOne",
+			"endArrow": "erOneMany"
+		},
+		{
+			"id": "one-zero-many",
+			"name": {
+				"de": "1 : 0..n",
+				"en": "1 : 0..n"
+			},
+			"startArrow": "erMandOne",
+			"endArrow": "erZeroMany"
+		},
+		{
+			"id": "many-many",
+			"name": {
+				"de": "n : m",
+				"en": "n : m"
+			},
+			"startArrow": "erZeroMany",
+			"endArrow": "erZeroMany"
+		},
+		{
+			"id": "chen-line",
+			"name": {
+				"de": "Verbindung (Chen)",
+				"en": "Line (Chen)"
+			},
+			"endArrow": "none",
+			"routing": "straight"
+		}
+	],
+	"templates": [
+		{
+			"id": "crowsfoot",
+			"name": {
+				"de": "ERD (Krähenfuß)",
+				"en": "ERD (crow's foot)"
+			},
+			"description": {
+				"de": "Kunden, Bestellungen und Artikel",
+				"en": "Customers, orders and products"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "kunde",
+							"type": "entity",
+							"x": 40,
+							"y": 60,
+							"text": "Kunde\nPK  kunden_id\n      name\n      email"
+						},
+						{
+							"id": "bestellung",
+							"type": "entity",
+							"x": 340,
+							"y": 60,
+							"text": "Bestellung\nPK  bestell_id\nFK  kunden_id\n      datum"
+						},
+						{
+							"id": "position",
+							"type": "entity",
+							"x": 340,
+							"y": 280,
+							"text": "Position\nPK  position_id\nFK  bestell_id\nFK  artikel_id\n      menge",
+							"h": 120
+						},
+						{
+							"id": "artikel",
+							"type": "entity",
+							"x": 640,
+							"y": 280,
+							"text": "Artikel\nPK  artikel_id\n      bezeichnung\n      preis"
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "kunde",
+							"targetId": "bestellung",
+							"connector": "one-zero-many",
+							"label": "gibt auf"
+						},
+						{
+							"id": "e2",
+							"sourceId": "bestellung",
+							"targetId": "position",
+							"connector": "one-many",
+							"label": "enthält"
+						},
+						{
+							"id": "e3",
+							"sourceId": "artikel",
+							"targetId": "position",
+							"connector": "one-zero-many"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "kunde",
+							"type": "entity",
+							"x": 40,
+							"y": 60,
+							"text": "Customer\nPK  customer_id\n      name\n      email"
+						},
+						{
+							"id": "bestellung",
+							"type": "entity",
+							"x": 340,
+							"y": 60,
+							"text": "Order\nPK  order_id\nFK  customer_id\n      date"
+						},
+						{
+							"id": "position",
+							"type": "entity",
+							"x": 340,
+							"y": 280,
+							"text": "Line item\nPK  item_id\nFK  order_id\nFK  product_id\n      quantity",
+							"h": 120
+						},
+						{
+							"id": "artikel",
+							"type": "entity",
+							"x": 640,
+							"y": 280,
+							"text": "Product\nPK  product_id\n      name\n      price"
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "kunde",
+							"targetId": "bestellung",
+							"connector": "one-zero-many",
+							"label": "places"
+						},
+						{
+							"id": "e2",
+							"sourceId": "bestellung",
+							"targetId": "position",
+							"connector": "one-many",
+							"label": "contains"
+						},
+						{
+							"id": "e3",
+							"sourceId": "artikel",
+							"targetId": "position",
+							"connector": "one-zero-many"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "chen",
+			"name": {
+				"de": "ERD (Chen)",
+				"en": "ERD (Chen)"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "k",
+							"type": "entity-simple",
+							"x": 60,
+							"y": 160,
+							"text": "Kunde"
+						},
+						{
+							"id": "r",
+							"type": "relationship",
+							"x": 300,
+							"y": 150,
+							"text": "bestellt"
+						},
+						{
+							"id": "a",
+							"type": "entity-simple",
+							"x": 520,
+							"y": 160,
+							"text": "Artikel"
+						},
+						{
+							"id": "k1",
+							"type": "key-attribute",
+							"x": 20,
+							"y": 40,
+							"text": "KundenNr"
+						},
+						{
+							"id": "k2",
+							"type": "attribute",
+							"x": 150,
+							"y": 40,
+							"text": "Name"
+						},
+						{
+							"id": "k3",
+							"type": "multivalued-attribute",
+							"x": 70,
+							"y": 280,
+							"text": "Telefon"
+						},
+						{
+							"id": "a1",
+							"type": "key-attribute",
+							"x": 500,
+							"y": 40,
+							"text": "ArtikelNr"
+						},
+						{
+							"id": "a2",
+							"type": "attribute",
+							"x": 630,
+							"y": 40,
+							"text": "Preis"
+						},
+						{
+							"id": "r1",
+							"type": "attribute",
+							"x": 305,
+							"y": 40,
+							"text": "Menge"
+						}
+					],
+					"edges": [
+						{
+							"id": "c1",
+							"sourceId": "k",
+							"targetId": "r",
+							"connector": "chen-line",
+							"label": "n"
+						},
+						{
+							"id": "c2",
+							"sourceId": "r",
+							"targetId": "a",
+							"connector": "chen-line",
+							"label": "m"
+						},
+						{
+							"id": "c3",
+							"sourceId": "k",
+							"targetId": "k1",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c4",
+							"sourceId": "k",
+							"targetId": "k2",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c5",
+							"sourceId": "k",
+							"targetId": "k3",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c6",
+							"sourceId": "a",
+							"targetId": "a1",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c7",
+							"sourceId": "a",
+							"targetId": "a2",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c8",
+							"sourceId": "r",
+							"targetId": "r1",
+							"connector": "chen-line"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "k",
+							"type": "entity-simple",
+							"x": 60,
+							"y": 160,
+							"text": "Customer"
+						},
+						{
+							"id": "r",
+							"type": "relationship",
+							"x": 300,
+							"y": 150,
+							"text": "orders"
+						},
+						{
+							"id": "a",
+							"type": "entity-simple",
+							"x": 520,
+							"y": 160,
+							"text": "Product"
+						},
+						{
+							"id": "k1",
+							"type": "key-attribute",
+							"x": 20,
+							"y": 40,
+							"text": "CustomerNo"
+						},
+						{
+							"id": "k2",
+							"type": "attribute",
+							"x": 150,
+							"y": 40,
+							"text": "Name"
+						},
+						{
+							"id": "k3",
+							"type": "multivalued-attribute",
+							"x": 70,
+							"y": 280,
+							"text": "Phone"
+						},
+						{
+							"id": "a1",
+							"type": "key-attribute",
+							"x": 500,
+							"y": 40,
+							"text": "ProductNo"
+						},
+						{
+							"id": "a2",
+							"type": "attribute",
+							"x": 630,
+							"y": 40,
+							"text": "Price"
+						},
+						{
+							"id": "r1",
+							"type": "attribute",
+							"x": 305,
+							"y": 40,
+							"text": "Quantity"
+						}
+					],
+					"edges": [
+						{
+							"id": "c1",
+							"sourceId": "k",
+							"targetId": "r",
+							"connector": "chen-line",
+							"label": "n"
+						},
+						{
+							"id": "c2",
+							"sourceId": "r",
+							"targetId": "a",
+							"connector": "chen-line",
+							"label": "m"
+						},
+						{
+							"id": "c3",
+							"sourceId": "k",
+							"targetId": "k1",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c4",
+							"sourceId": "k",
+							"targetId": "k2",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c5",
+							"sourceId": "k",
+							"targetId": "k3",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c6",
+							"sourceId": "a",
+							"targetId": "a1",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c7",
+							"sourceId": "a",
+							"targetId": "a2",
+							"connector": "chen-line"
+						},
+						{
+							"id": "c8",
+							"sourceId": "r",
+							"targetId": "r1",
+							"connector": "chen-line"
+						}
+					]
+				}
+			}
+		}
+	]
+}

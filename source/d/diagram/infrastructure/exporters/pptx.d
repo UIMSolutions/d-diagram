@@ -340,6 +340,9 @@ private string arrowEnd(string tag, ArrowHead h) @safe
 	// PowerPoint has no hollow line ends
 	case ArrowHead.triangle: return format(`<a:%s type="triangle" w="med" len="med"/>`, tag);
 	case ArrowHead.diamondOpen: return format(`<a:%s type="diamond" w="med" len="med"/>`, tag);
+	// no crow's foot line ends in PowerPoint
+	case ArrowHead.erOne, ArrowHead.erMandOne, ArrowHead.erZeroOne: return "";
+	case ArrowHead.erMany, ArrowHead.erOneMany, ArrowHead.erZeroMany: return format(`<a:%s type="arrow" w="med" len="med"/>`, tag);
 	}
 }
 

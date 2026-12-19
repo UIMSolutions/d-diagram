@@ -69,7 +69,7 @@ Lesend per REST: `GET /api/v1/plugins` (Übersicht) und `GET /api/v1/plugins/<id
   ],
   "text": {"x": 0, "y": 0, "w": "w", "h": 28, "align": "center", "valign": "middle"},
   "style": {"fill": "#ffffff", "stroke": "#1f2937", "strokeWidth": 1.5, "dashed": false,
-            "textColor": "#1f2937", "fontSize": 13, "bold": true, "italic": false},
+            "textColor": "#1f2937", "fontSize": 13, "bold": true, "italic": false, "opacity": 1},
   "label": {"de": "Klasse", "en": "Class"},
   "drawio": "swimlane;startSize=28;html=1;"
 }
@@ -81,7 +81,7 @@ Lesend per REST: `GET /api/v1/plugins` (Übersicht) und `GET /api/v1/plugins/<id
 | `size` | Standardgröße in Pixeln. |
 | `paths` | Pfade in Zeichenreihenfolge. `fill`: `true` bzw. `"shape"` (Füllfarbe der Form, Standard), `false` bzw. `"none"` (nur Linie), `"stroke"` (in Linienfarbe gefüllt, z. B. schwarze Symbole). `dashed: true` strichelt nur diesen Pfad. |
 | `text` | Textbereich relativ zur Form. Er darf außerhalb liegen, etwa `"y": "h+4"` für Beschriftungen unter Ereignissen. `align`: `left`, `center`, `right`; `valign`: `top`, `middle`, `bottom`. |
-| `style` | Format neuer Formen; der Anwender kann es danach ändern. |
+| `style` | Format neuer Formen; der Anwender kann es danach ändern. `opacity` (0,05–1) macht Formen durchscheinend, z. B. Venn-Kreise. |
 | `label` | Text neuer Formen. |
 | `drawio` | Optionaler draw.io-Stil für den Export. Ohne ihn wird die Form als draw.io-Stencil exportiert und sieht dort genauso aus. |
 
@@ -128,6 +128,8 @@ Mögliche Werte:
 - `routing`: `straight`, `orthogonal`, `curved`
 - Pfeilspitzen: `none`, `arrow` (gefüllt), `open`, `triangle` (hohl), `diamond` (gefüllt),
   `diamondOpen` (hohl), `circle`
+- Krähenfuß-Notation (ERD): `erOne` (eins), `erMandOne` (genau eins), `erMany` (viele),
+  `erOneMany` (eins bis viele), `erZeroOne` (null oder eins), `erZeroMany` (null bis viele)
 
 Im Editor wählt ein Klick auf einen Verbinder in der Palette den Stil für neue Verbindungen. Ein zweiter
 Klick schaltet zurück auf den Standard. Sind Verbindungen ausgewählt, ändert der Klick zusätzlich deren Stil.
@@ -165,7 +167,10 @@ Beim Anlegen eines Diagramms erscheinen die Vorlagen aktivierter Plugins unter i
 - Höchstens 20 Pfade pro Form, 4000 Zeichen pro Pfad und 2 MiB pro Datei.
 - Formen haben genau einen Textbereich. Mehrere Abteile, wie bei einer UML-Klasse, entstehen über
   Trennlinien und mehrzeiligen Text. Ein Beispiel ist die Form `uml.class-members`.
+- Krähenfuß-Enden gibt es nur in SVG, PNG und draw.io. PowerPoint und Visio zeigen bei „viele“ eine offene
+  Pfeilspitze und lassen „eins“ weg.
 - PowerPoint kennt keine hohlen Pfeilspitzen und keine Strichelung einzelner Pfade. Pfade mit
   `fill: "stroke"` werden dort abgedunkelt statt in Linienfarbe gefüllt. Visio füllt sie mit der Füllfarbe.
 
-Die mitgelieferten Plugins `plugins/uml.json` und `plugins/bpmn.json` sind vollständige Beispiele.
+Mitgeliefert sind `uml`, `bpmn`, `erd`, `c4`, `venn`, `mindmap` und `ishikawa` (Ordner `plugins/`). Sie
+sind vollständige Beispiele für das Format.

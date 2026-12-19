@@ -1,0 +1,656 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "c4",
+	"version": "1.0.0",
+	"name": {
+		"de": "C4-Modell",
+		"en": "C4 model"
+	},
+	"description": {
+		"de": "Softwarearchitektur nach dem C4-Modell: Systemkontext, Container und Komponenten.",
+		"en": "Software architecture with the C4 model: system context, containers and components."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "building-skyscraper",
+	"groups": [
+		{
+			"id": "context",
+			"name": {
+				"de": "Systemkontext",
+				"en": "System context"
+			},
+			"shapes": [
+				"person",
+				"external-person",
+				"software-system",
+				"external-system",
+				"boundary"
+			],
+			"connectors": [
+				"relationship",
+				"relationship-solid",
+				"relationship-bi"
+			]
+		},
+		{
+			"id": "container",
+			"name": {
+				"de": "Container",
+				"en": "Containers"
+			},
+			"shapes": [
+				"container",
+				"container-db",
+				"container-queue",
+				"external-system",
+				"boundary"
+			],
+			"connectors": [
+				"relationship"
+			]
+		},
+		{
+			"id": "component",
+			"name": {
+				"de": "Komponenten",
+				"en": "Components"
+			},
+			"shapes": [
+				"component",
+				"container",
+				"container-db"
+			],
+			"connectors": [
+				"relationship"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"id": "person",
+			"name": {
+				"de": "Person",
+				"en": "Person"
+			},
+			"base": "rounded",
+			"size": [
+				170,
+				180
+			],
+			"paths": [
+				"E w/2 h*0.16 min(w,h)*0.15 min(w,h)*0.15",
+				"R 0 h*0.3 w h*0.7 min(26,w/4)"
+			],
+			"text": {
+				"y": "h*0.32",
+				"h": "h*0.66"
+			},
+			"style": {
+				"fill": "#08427b",
+				"stroke": "#073b6f",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Person\n[Person]\n\nBeschreibung",
+				"en": "Person\n[Person]\n\nDescription"
+			}
+		},
+		{
+			"id": "external-person",
+			"name": {
+				"de": "Externe Person",
+				"en": "External person"
+			},
+			"base": "rounded",
+			"size": [
+				170,
+				180
+			],
+			"paths": [
+				"E w/2 h*0.16 min(w,h)*0.15 min(w,h)*0.15",
+				"R 0 h*0.3 w h*0.7 min(26,w/4)"
+			],
+			"text": {
+				"y": "h*0.32",
+				"h": "h*0.66"
+			},
+			"style": {
+				"fill": "#686868",
+				"stroke": "#5c5c5c",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Externe Person\n[Person]",
+				"en": "External person\n[Person]"
+			}
+		},
+		{
+			"id": "software-system",
+			"name": {
+				"de": "Softwaresystem",
+				"en": "Software system"
+			},
+			"base": "rounded",
+			"size": [
+				200,
+				120
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"style": {
+				"fill": "#1168bd",
+				"stroke": "#0b4884",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Softwaresystem\n[Softwaresystem]\n\nBeschreibung",
+				"en": "Software system\n[Software System]\n\nDescription"
+			}
+		},
+		{
+			"id": "external-system",
+			"name": {
+				"de": "Externes System",
+				"en": "External system"
+			},
+			"base": "rounded",
+			"size": [
+				200,
+				120
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"style": {
+				"fill": "#999999",
+				"stroke": "#8a8a8a",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Externes System\n[Softwaresystem]\n\nBeschreibung",
+				"en": "External system\n[Software System]\n\nDescription"
+			}
+		},
+		{
+			"id": "container",
+			"name": {
+				"de": "Container",
+				"en": "Container"
+			},
+			"base": "rounded",
+			"size": [
+				200,
+				120
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"style": {
+				"fill": "#438dd5",
+				"stroke": "#3c7fc0",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Container\n[Container: Technologie]\n\nBeschreibung",
+				"en": "Container\n[Container: Technology]\n\nDescription"
+			}
+		},
+		{
+			"id": "container-db",
+			"name": {
+				"de": "Container (Datenbank)",
+				"en": "Container (database)"
+			},
+			"base": "rectangle",
+			"size": [
+				200,
+				130
+			],
+			"paths": [
+				"M 0 12 Q 0 0 w/2 0 Q w 0 w 12 V h-12 Q w h w/2 h Q 0 h 0 h-12 Z",
+				{
+					"d": "M 0 12 Q 0 24 w/2 24 Q w 24 w 12",
+					"fill": false
+				}
+			],
+			"text": {
+				"y": 24,
+				"h": "h-30"
+			},
+			"style": {
+				"fill": "#438dd5",
+				"stroke": "#3c7fc0",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Datenbank\n[Container: PostgreSQL]\n\nBeschreibung",
+				"en": "Database\n[Container: PostgreSQL]\n\nDescription"
+			}
+		},
+		{
+			"id": "container-queue",
+			"name": {
+				"de": "Container (Warteschlange)",
+				"en": "Container (queue)"
+			},
+			"base": "rounded",
+			"size": [
+				220,
+				90
+			],
+			"paths": [
+				"M 12 0 H w-12 Q w 0 w h/2 Q w h w-12 h H 12 Q 0 h 0 h/2 Q 0 0 12 0 Z",
+				{
+					"d": "M w-12 0 Q w-24 0 w-24 h/2 Q w-24 h w-12 h",
+					"fill": false
+				}
+			],
+			"text": {
+				"w": "w-24"
+			},
+			"style": {
+				"fill": "#438dd5",
+				"stroke": "#3c7fc0",
+				"textColor": "#ffffff",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Warteschlange\n[Container: RabbitMQ]",
+				"en": "Queue\n[Container: RabbitMQ]"
+			}
+		},
+		{
+			"id": "component",
+			"name": {
+				"de": "Komponente",
+				"en": "Component"
+			},
+			"base": "rounded",
+			"size": [
+				200,
+				120
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"style": {
+				"fill": "#85bbf0",
+				"stroke": "#78a8d8",
+				"textColor": "#000000",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Komponente\n[Komponente: Technologie]\n\nBeschreibung",
+				"en": "Component\n[Component: Technology]\n\nDescription"
+			}
+		},
+		{
+			"id": "boundary",
+			"name": {
+				"de": "Systemgrenze",
+				"en": "Boundary"
+			},
+			"base": "rounded",
+			"size": [
+				520,
+				340
+			],
+			"paths": [
+				"R 0 0 w h 10"
+			],
+			"text": {
+				"x": 6,
+				"y": "h-40",
+				"w": "w-12",
+				"h": 36,
+				"align": "left",
+				"valign": "bottom"
+			},
+			"style": {
+				"fill": "none",
+				"stroke": "#444444",
+				"dashed": true,
+				"textColor": "#444444",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Systemgrenze\n[Softwaresystem]",
+				"en": "Boundary\n[Software System]"
+			}
+		}
+	],
+	"connectors": [
+		{
+			"id": "relationship",
+			"name": {
+				"de": "Beziehung",
+				"en": "Relationship"
+			},
+			"endArrow": "arrow",
+			"dashed": true,
+			"routing": "straight",
+			"label": {
+				"de": "Nutzt\n[HTTPS]",
+				"en": "Uses\n[HTTPS]"
+			}
+		},
+		{
+			"id": "relationship-solid",
+			"name": {
+				"de": "Beziehung (durchgezogen)",
+				"en": "Relationship (solid)"
+			},
+			"endArrow": "arrow",
+			"routing": "straight"
+		},
+		{
+			"id": "relationship-bi",
+			"name": {
+				"de": "Wechselseitige Beziehung",
+				"en": "Bidirectional relationship"
+			},
+			"startArrow": "arrow",
+			"endArrow": "arrow",
+			"dashed": true,
+			"routing": "straight"
+		}
+	],
+	"templates": [
+		{
+			"id": "context",
+			"name": {
+				"de": "C4-Systemkontext",
+				"en": "C4 system context"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "kunde",
+							"type": "person",
+							"x": 300,
+							"y": 0,
+							"text": "Kunde\n[Person]\n\nKauft im Onlineshop ein"
+						},
+						{
+							"id": "shop",
+							"type": "software-system",
+							"x": 285,
+							"y": 280,
+							"text": "Onlineshop\n[Softwaresystem]\n\nArtikel suchen und bestellen"
+						},
+						{
+							"id": "zahlung",
+							"type": "external-system",
+							"x": 0,
+							"y": 480,
+							"text": "Zahlungsdienst\n[Softwaresystem]\n\nAbwicklung der Zahlungen"
+						},
+						{
+							"id": "mail",
+							"type": "external-system",
+							"x": 560,
+							"y": 480,
+							"text": "E-Mail-System\n[Softwaresystem]\n\nVersendet Bestätigungen"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "kunde",
+							"targetId": "shop",
+							"connector": "relationship",
+							"label": "Bestellt Artikel\n[HTTPS]"
+						},
+						{
+							"id": "r2",
+							"sourceId": "shop",
+							"targetId": "zahlung",
+							"connector": "relationship",
+							"label": "Bucht Zahlungen\n[REST]"
+						},
+						{
+							"id": "r3",
+							"sourceId": "shop",
+							"targetId": "mail",
+							"connector": "relationship",
+							"label": "Sendet E-Mails\n[SMTP]"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "kunde",
+							"type": "person",
+							"x": 300,
+							"y": 0,
+							"text": "Customer\n[Person]\n\nBuys in the online shop"
+						},
+						{
+							"id": "shop",
+							"type": "software-system",
+							"x": 285,
+							"y": 280,
+							"text": "Online shop\n[Software System]\n\nSearch and order products"
+						},
+						{
+							"id": "zahlung",
+							"type": "external-system",
+							"x": 0,
+							"y": 480,
+							"text": "Payment provider\n[Software System]\n\nHandles payments"
+						},
+						{
+							"id": "mail",
+							"type": "external-system",
+							"x": 560,
+							"y": 480,
+							"text": "E-mail system\n[Software System]\n\nSends confirmations"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "kunde",
+							"targetId": "shop",
+							"connector": "relationship",
+							"label": "Orders products\n[HTTPS]"
+						},
+						{
+							"id": "r2",
+							"sourceId": "shop",
+							"targetId": "zahlung",
+							"connector": "relationship",
+							"label": "Books payments\n[REST]"
+						},
+						{
+							"id": "r3",
+							"sourceId": "shop",
+							"targetId": "mail",
+							"connector": "relationship",
+							"label": "Sends e-mails\n[SMTP]"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "container",
+			"name": {
+				"de": "C4-Containerdiagramm",
+				"en": "C4 container diagram"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "b",
+							"type": "boundary",
+							"x": 0,
+							"y": 160,
+							"text": "Onlineshop\n[Softwaresystem]",
+							"w": 760,
+							"h": 330
+						},
+						{
+							"id": "kunde",
+							"type": "person",
+							"x": 295,
+							"y": 0,
+							"text": "Kunde\n[Person]",
+							"h": 140,
+							"w": 160
+						},
+						{
+							"id": "web",
+							"type": "container",
+							"x": 40,
+							"y": 200,
+							"text": "Webanwendung\n[Container: React]\n\nOberfläche im Browser"
+						},
+						{
+							"id": "api",
+							"type": "container",
+							"x": 290,
+							"y": 200,
+							"text": "API\n[Container: vibe.d]\n\nGeschäftslogik"
+						},
+						{
+							"id": "db",
+							"type": "container-db",
+							"x": 540,
+							"y": 200,
+							"text": "Datenbank\n[Container: PostgreSQL]"
+						},
+						{
+							"id": "q",
+							"type": "container-queue",
+							"x": 280,
+							"y": 370,
+							"text": "Ereignisse\n[Container: RabbitMQ]"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "kunde",
+							"targetId": "web",
+							"connector": "relationship",
+							"label": "Nutzt\n[HTTPS]"
+						},
+						{
+							"id": "r2",
+							"sourceId": "web",
+							"targetId": "api",
+							"connector": "relationship",
+							"label": "JSON\n[HTTPS]"
+						},
+						{
+							"id": "r3",
+							"sourceId": "api",
+							"targetId": "db",
+							"connector": "relationship",
+							"label": "SQL"
+						},
+						{
+							"id": "r4",
+							"sourceId": "api",
+							"targetId": "q",
+							"connector": "relationship",
+							"label": "Veröffentlicht"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "b",
+							"type": "boundary",
+							"x": 0,
+							"y": 160,
+							"text": "Online shop\n[Software System]",
+							"w": 760,
+							"h": 330
+						},
+						{
+							"id": "kunde",
+							"type": "person",
+							"x": 295,
+							"y": 0,
+							"text": "Customer\n[Person]",
+							"h": 140,
+							"w": 160
+						},
+						{
+							"id": "web",
+							"type": "container",
+							"x": 40,
+							"y": 200,
+							"text": "Web application\n[Container: React]\n\nUser interface in the browser"
+						},
+						{
+							"id": "api",
+							"type": "container",
+							"x": 290,
+							"y": 200,
+							"text": "API\n[Container: vibe.d]\n\nBusiness logic"
+						},
+						{
+							"id": "db",
+							"type": "container-db",
+							"x": 540,
+							"y": 200,
+							"text": "Database\n[Container: PostgreSQL]"
+						},
+						{
+							"id": "q",
+							"type": "container-queue",
+							"x": 280,
+							"y": 370,
+							"text": "Events\n[Container: RabbitMQ]"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "kunde",
+							"targetId": "web",
+							"connector": "relationship",
+							"label": "Uses\n[HTTPS]"
+						},
+						{
+							"id": "r2",
+							"sourceId": "web",
+							"targetId": "api",
+							"connector": "relationship",
+							"label": "JSON\n[HTTPS]"
+						},
+						{
+							"id": "r3",
+							"sourceId": "api",
+							"targetId": "db",
+							"connector": "relationship",
+							"label": "SQL"
+						},
+						{
+							"id": "r4",
+							"sourceId": "api",
+							"targetId": "q",
+							"connector": "relationship",
+							"label": "Publishes"
+						}
+					]
+				}
+			}
+		}
+	]
+}

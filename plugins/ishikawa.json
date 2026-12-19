@@ -1,0 +1,504 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "ishikawa",
+	"version": "1.0.0",
+	"name": {
+		"de": "Ishikawa (Fischgräte)",
+		"en": "Ishikawa (fishbone)"
+	},
+	"description": {
+		"de": "Ursache-Wirkungs-Diagramm: Problem als Kopf, Haupt- und Nebenursachen als Gräten (z. B. 6M).",
+		"en": "Cause and effect diagram: the problem as the head, main and minor causes as bones (e.g. 6M)."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "fish",
+	"groups": [
+		{
+			"id": "fishbone",
+			"name": {
+				"de": "Ursache-Wirkungs-Diagramm",
+				"en": "Cause and effect diagram"
+			},
+			"shapes": [
+				"effect",
+				"spine",
+				"bone-up",
+				"bone-down",
+				"category",
+				"cause"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"id": "effect",
+			"name": {
+				"de": "Wirkung (Problem)",
+				"en": "Effect (problem)"
+			},
+			"size": [
+				170,
+				80
+			],
+			"paths": [
+				"M 0 0 H w-24 L w h/2 L w-24 h H 0 Z"
+			],
+			"text": {
+				"w": "w-20"
+			},
+			"style": {
+				"fill": "#ffe3e3",
+				"stroke": "#c92a2a",
+				"strokeWidth": 2,
+				"bold": true
+			},
+			"label": {
+				"de": "Problem",
+				"en": "Problem"
+			}
+		},
+		{
+			"id": "spine",
+			"name": {
+				"de": "Hauptgräte",
+				"en": "Spine"
+			},
+			"size": [
+				600,
+				16
+			],
+			"paths": [
+				{
+					"d": "M 0 h/2-1.5 H w-16 V 0 L w h/2 L w-16 h V h/2+1.5 H 0 Z",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"y": "h+4",
+				"h": 24
+			}
+		},
+		{
+			"id": "bone-up",
+			"name": {
+				"de": "Gräte (oben)",
+				"en": "Bone (top)"
+			},
+			"size": [
+				100,
+				140
+			],
+			"paths": [
+				{
+					"d": "M 0 0 L w h",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": -50,
+				"y": -34,
+				"w": 140,
+				"h": 30,
+				"valign": "bottom"
+			},
+			"style": {
+				"strokeWidth": 2,
+				"bold": true
+			},
+			"label": {
+				"de": "Ursache",
+				"en": "Cause"
+			}
+		},
+		{
+			"id": "bone-down",
+			"name": {
+				"de": "Gräte (unten)",
+				"en": "Bone (bottom)"
+			},
+			"size": [
+				100,
+				140
+			],
+			"paths": [
+				{
+					"d": "M 0 h L w 0",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": -50,
+				"y": "h+4",
+				"w": 140,
+				"h": 30,
+				"valign": "top"
+			},
+			"style": {
+				"strokeWidth": 2,
+				"bold": true
+			},
+			"label": {
+				"de": "Ursache",
+				"en": "Cause"
+			}
+		},
+		{
+			"id": "category",
+			"name": {
+				"de": "Kategorie",
+				"en": "Category"
+			},
+			"size": [
+				130,
+				36
+			],
+			"paths": [
+				"R 0 0 w h 4"
+			],
+			"style": {
+				"fill": "#e7f5ff",
+				"stroke": "#1c7ed6",
+				"bold": true
+			},
+			"label": {
+				"de": "Kategorie",
+				"en": "Category"
+			}
+		},
+		{
+			"id": "cause",
+			"name": {
+				"de": "Einzelursache",
+				"en": "Cause"
+			},
+			"size": [
+				130,
+				24
+			],
+			"paths": [
+				{
+					"d": "M 0 h H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"w": "w-20",
+				"align": "right"
+			},
+			"style": {
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Ursache",
+				"en": "Cause"
+			}
+		}
+	],
+	"connectors": [],
+	"templates": [
+		{
+			"id": "six-m",
+			"name": {
+				"de": "Ishikawa (6M)",
+				"en": "Ishikawa (6M)"
+			},
+			"description": {
+				"de": "Mensch, Maschine, Material, Methode, Messung, Mitwelt",
+				"en": "People, machine, material, method, measurement, environment"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "spine",
+							"type": "spine",
+							"x": 40,
+							"y": 292,
+							"w": 720
+						},
+						{
+							"id": "effect",
+							"type": "effect",
+							"x": 760,
+							"y": 260,
+							"text": "Qualitätsproblem"
+						},
+						{
+							"id": "u0",
+							"type": "bone-up",
+							"x": 160,
+							"y": 160,
+							"text": "Mensch"
+						},
+						{
+							"id": "u0c0",
+							"type": "cause",
+							"x": 65,
+							"y": 185,
+							"text": "Schulung fehlt"
+						},
+						{
+							"id": "u0c1",
+							"type": "cause",
+							"x": 100,
+							"y": 234,
+							"text": "Zeitdruck"
+						},
+						{
+							"id": "d0",
+							"type": "bone-down",
+							"x": 160,
+							"y": 300,
+							"text": "Methode"
+						},
+						{
+							"id": "d0c0",
+							"type": "cause",
+							"x": 60,
+							"y": 374,
+							"text": "Ablauf unklar"
+						},
+						{
+							"id": "d0c1",
+							"type": "cause",
+							"x": 95,
+							"y": 325,
+							"text": "Vorgaben"
+						},
+						{
+							"id": "u1",
+							"type": "bone-up",
+							"x": 360,
+							"y": 160,
+							"text": "Maschine"
+						},
+						{
+							"id": "u1c0",
+							"type": "cause",
+							"x": 265,
+							"y": 185,
+							"text": "Verschleiß"
+						},
+						{
+							"id": "u1c1",
+							"type": "cause",
+							"x": 300,
+							"y": 234,
+							"text": "Wartung"
+						},
+						{
+							"id": "d1",
+							"type": "bone-down",
+							"x": 360,
+							"y": 300,
+							"text": "Messung"
+						},
+						{
+							"id": "d1c0",
+							"type": "cause",
+							"x": 260,
+							"y": 374,
+							"text": "Prüfmittel"
+						},
+						{
+							"id": "d1c1",
+							"type": "cause",
+							"x": 295,
+							"y": 325,
+							"text": "Toleranzen"
+						},
+						{
+							"id": "u2",
+							"type": "bone-up",
+							"x": 560,
+							"y": 160,
+							"text": "Material"
+						},
+						{
+							"id": "u2c0",
+							"type": "cause",
+							"x": 465,
+							"y": 185,
+							"text": "Lieferant"
+						},
+						{
+							"id": "u2c1",
+							"type": "cause",
+							"x": 500,
+							"y": 234,
+							"text": "Qualität"
+						},
+						{
+							"id": "d2",
+							"type": "bone-down",
+							"x": 560,
+							"y": 300,
+							"text": "Mitwelt"
+						},
+						{
+							"id": "d2c0",
+							"type": "cause",
+							"x": 460,
+							"y": 374,
+							"text": "Temperatur"
+						},
+						{
+							"id": "d2c1",
+							"type": "cause",
+							"x": 495,
+							"y": 325,
+							"text": "Lärm"
+						}
+					],
+					"edges": []
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "spine",
+							"type": "spine",
+							"x": 40,
+							"y": 292,
+							"w": 720
+						},
+						{
+							"id": "effect",
+							"type": "effect",
+							"x": 760,
+							"y": 260,
+							"text": "Quality problem"
+						},
+						{
+							"id": "u0",
+							"type": "bone-up",
+							"x": 160,
+							"y": 160,
+							"text": "People"
+						},
+						{
+							"id": "u0c0",
+							"type": "cause",
+							"x": 65,
+							"y": 185,
+							"text": "Lack of training"
+						},
+						{
+							"id": "u0c1",
+							"type": "cause",
+							"x": 100,
+							"y": 234,
+							"text": "Time pressure"
+						},
+						{
+							"id": "d0",
+							"type": "bone-down",
+							"x": 160,
+							"y": 300,
+							"text": "Method"
+						},
+						{
+							"id": "d0c0",
+							"type": "cause",
+							"x": 60,
+							"y": 374,
+							"text": "Unclear process"
+						},
+						{
+							"id": "d0c1",
+							"type": "cause",
+							"x": 95,
+							"y": 325,
+							"text": "Guidelines"
+						},
+						{
+							"id": "u1",
+							"type": "bone-up",
+							"x": 360,
+							"y": 160,
+							"text": "Machine"
+						},
+						{
+							"id": "u1c0",
+							"type": "cause",
+							"x": 265,
+							"y": 185,
+							"text": "Wear"
+						},
+						{
+							"id": "u1c1",
+							"type": "cause",
+							"x": 300,
+							"y": 234,
+							"text": "Maintenance"
+						},
+						{
+							"id": "d1",
+							"type": "bone-down",
+							"x": 360,
+							"y": 300,
+							"text": "Measurement"
+						},
+						{
+							"id": "d1c0",
+							"type": "cause",
+							"x": 260,
+							"y": 374,
+							"text": "Test equipment"
+						},
+						{
+							"id": "d1c1",
+							"type": "cause",
+							"x": 295,
+							"y": 325,
+							"text": "Tolerances"
+						},
+						{
+							"id": "u2",
+							"type": "bone-up",
+							"x": 560,
+							"y": 160,
+							"text": "Material"
+						},
+						{
+							"id": "u2c0",
+							"type": "cause",
+							"x": 465,
+							"y": 185,
+							"text": "Supplier"
+						},
+						{
+							"id": "u2c1",
+							"type": "cause",
+							"x": 500,
+							"y": 234,
+							"text": "Quality"
+						},
+						{
+							"id": "d2",
+							"type": "bone-down",
+							"x": 560,
+							"y": 300,
+							"text": "Environment"
+						},
+						{
+							"id": "d2c0",
+							"type": "cause",
+							"x": 460,
+							"y": 374,
+							"text": "Temperature"
+						},
+						{
+							"id": "d2c1",
+							"type": "cause",
+							"x": 495,
+							"y": 325,
+							"text": "Noise"
+						}
+					],
+					"edges": []
+				}
+			}
+		}
+	]
+}

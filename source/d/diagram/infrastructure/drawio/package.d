@@ -490,9 +490,13 @@ private ArrowHead arrow(string v, bool hollow = false)
 		return ArrowHead.none;
 	case "open", "openThin", "openAsync", "async", "dash", "halfCircle":
 		return ArrowHead.open;
-	case "ERmany", "ERoneToMany", "ERzeroToMany":
-		return ArrowHead.diamond;
-	case "oval", "circle", "circlePlus", "ERzeroToOne", "ERmandOne":
+	case "ERone": return ArrowHead.erOne;
+	case "ERmandOne": return ArrowHead.erMandOne;
+	case "ERmany": return ArrowHead.erMany;
+	case "ERoneToMany": return ArrowHead.erOneMany;
+	case "ERzeroToOne": return ArrowHead.erZeroOne;
+	case "ERzeroToMany": return ArrowHead.erZeroMany;
+	case "oval", "circle", "circlePlus":
 		return ArrowHead.circle;
 	default:
 		return ArrowHead.arrow; // classic, block, blockThin, …

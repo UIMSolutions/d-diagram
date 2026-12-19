@@ -60,7 +60,9 @@ for u in /plugins /plugins/uml /plugins/bpmn /plugins/uml/plugin.json /plugins/u
 	/plugins/bpmn/templates/order-process/preview.svg /api/v1/plugins /api/v1/plugins/bpmn; do check 200 "$u"; done
 check 404 /plugins/nope
 curl -s $B/diagrams/$D | grep -q '"uml.class"' && echo "ok   editor has plugin shapes" || { echo "FAIL editor plugin data"; FAIL=1; }
-check 303 /projects/$P/diagrams -X POST -d name=UML -d templateName=plugin:uml/class-diagram
+for t in uml/class-diagram bpmn/order-process erd/crowsfoot erd/chen c4/context c4/container venn/two-sets venn/three-sets mindmap/planning ishikawa/six-m; do
+	check 303 /projects/$P/diagrams -X POST -d name=$t -d templateName=plugin:$t
+done
 check 422 /projects/$P/diagrams -X POST -d name=X -d templateName=plugin:uml/nope
 PLUG=$(mktemp)
 cat > "$PLUG" <<'JSON'

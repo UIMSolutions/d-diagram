@@ -34,8 +34,18 @@ private string markerId(ArrowHead h, string color, bool start) @safe
 private string markerDef(ArrowHead h, string color, bool start) @safe
 {
 	string shape;
-	final switch (h)
+	double cx;
+	if (auto er = erMarkerPath(h, cx))
 	{
+		shape = format(`<path d="%s" fill="none" stroke="%s" stroke-width="1.3"/>`, er, color);
+		if (cx > 0)
+			shape ~= format(`<circle cx="%s" cy="6" r="3.5" fill="#ffffff" stroke="%s" stroke-width="1.3"/>`, cx, color);
+		return format(`<marker id="%s" viewBox="0 0 20 12" refX="20" refY="6" markerWidth="20" markerHeight="12" orient="%s" markerUnits="userSpaceOnUse">%s</marker>`,
+				markerId(h, color, start), start ? "auto-start-reverse" : "auto", shape);
+	}
+	switch (h)
+	{
+	default:
 	case ArrowHead.none: return "";
 	case ArrowHead.arrow: shape = format(`<path d="M0 0L10 5L0 10Z" fill="%s"/>`, color); break;
 	case ArrowHead.open: shape = format(`<path d="M0 0L10 5L0 10" fill="none" stroke="%s" stroke-width="1.5"/>`, color); break;

@@ -443,33 +443,51 @@ unittest
 /// The shipped plugins (plugins/*.json) load, and their templates export.
 unittest
 {
-	import std.algorithm : canFind;
-	import std.file : exists, readText;
+	import std.algorithm : canFind, sort;
+	import std.file : dirEntries, exists, readText, SpanMode;
 	import d.diagram.infrastructure.exporters : writeDrawio, writePptx, writeVsdx;
 	import d.diagram.infrastructure.drawio : readDrawio;
 
 	if (!"plugins/uml.json".exists)
 		return;
-	auto uml = parsePluginManifest(readText("plugins/uml.json"), true);
-	auto bpmn = parsePluginManifest(readText("plugins/bpmn.json"), true);
-	assert(uml.shapes.length >= 20 && bpmn.shapes.length >= 20 && uml.templates.length == 3);
-	registerPlugins([uml, bpmn]);
+	DiagramPlugin[] all;
+	foreach (f; dirEntries("plugins", "*.json", SpanMode.shallow))
+		all ~= parsePluginManifest(readText(f.name), true);
+	string[] ids;
+	foreach (ref p; all)
+		ids ~= p.id;
+	sort(ids);
+	assert(ids == ["bpmn", "c4", "erd", "ishikawa", "mindmap", "uml", "venn"], ids[0]);
+	registerPlugins(all);
 	scope (exit)
 		registerPlugins(null);
-	foreach (p; [uml, bpmn])
+	foreach (p; all)
+	{
+		assert(p.templates.length, p.id);
 		foreach (ref t; p.templates)
 			foreach (lang; ["de", "en"])
 			{
 				auto doc = DiagramDocument(t.document(lang).shapes.dup, t.document(lang).edges.dup);
 				doc.validate();
-				assert(doc.shapes.length && doc.edges.length, t.id);
+				assert(doc.shapes.length, t.id);
+				size_t typed;
 				foreach (ref s; doc.shapes)
-					assert(findShapeDef(s.type) !is null && shapePaths(s).length, s.type);
+					if (s.type.length)
+					{
+						assert(findShapeDef(s.type) !is null && shapePaths(s).length, s.type);
+						typed++;
+					}
+				assert(typed, t.id);
 				auto xml = writeDrawio(t.id, doc);
-				assert(xml.canFind("shape=stencil(") && xml.canFind("ddiagramType=" ~ doc.shapes[1].type));
+				assert(xml.canFind("ddiagramType="), t.id);
 				assert(writePptx(t.id, doc).length > 1000 && writeVsdx(t.id, doc).length > 1000);
 				// our own draw.io export comes back with the plugin shapes
 				auto back = readDrawio(xml)[0].document;
-				assert(back.shapes.length == doc.shapes.length && back.shapes[1].type == doc.shapes[1].type);
+				assert(back.shapes.length == doc.shapes.length, t.id);
+				foreach (i, ref s; back.shapes)
+					assert(s.type == doc.shapes[i].type, t.id ~ " " ~ s.type);
+				foreach (i, ref e; back.edges)
+					assert(e.startArrow == doc.edges[i].startArrow && e.endArrow == doc.edges[i].endArrow, t.id);
 			}
+	}
 }

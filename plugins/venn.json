@@ -1,0 +1,591 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "venn",
+	"version": "1.0.0",
+	"name": {
+		"de": "Venn-Diagramm",
+		"en": "Venn diagram"
+	},
+	"description": {
+		"de": "Mengen und ihre Überschneidungen mit halbtransparenten Kreisen.",
+		"en": "Sets and their overlaps with semi-transparent circles."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "circles",
+	"groups": [
+		{
+			"id": "sets",
+			"name": {
+				"de": "Mengen",
+				"en": "Sets"
+			},
+			"shapes": [
+				"set-blue",
+				"set-red",
+				"set-green",
+				"set-yellow",
+				"set-ellipse",
+				"universe",
+				"element"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"id": "set-blue",
+			"name": {
+				"de": "Menge (blau)",
+				"en": "Set (blue)"
+			},
+			"base": "ellipse",
+			"size": [
+				220,
+				220
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h*0.1",
+				"h": 40
+			},
+			"label": {
+				"de": "A",
+				"en": "A"
+			},
+			"style": {
+				"fill": "#74c0fc",
+				"stroke": "#1c7ed6",
+				"opacity": 0.55,
+				"textColor": "#000000",
+				"fontSize": 15,
+				"bold": true
+			}
+		},
+		{
+			"id": "set-red",
+			"name": {
+				"de": "Menge (rot)",
+				"en": "Set (red)"
+			},
+			"base": "ellipse",
+			"size": [
+				220,
+				220
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h*0.1",
+				"h": 40
+			},
+			"label": {
+				"de": "B",
+				"en": "B"
+			},
+			"style": {
+				"fill": "#ff8787",
+				"stroke": "#e03131",
+				"opacity": 0.55,
+				"textColor": "#000000",
+				"fontSize": 15,
+				"bold": true
+			}
+		},
+		{
+			"id": "set-green",
+			"name": {
+				"de": "Menge (grün)",
+				"en": "Set (green)"
+			},
+			"base": "ellipse",
+			"size": [
+				220,
+				220
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h*0.1",
+				"h": 40
+			},
+			"label": {
+				"de": "C",
+				"en": "C"
+			},
+			"style": {
+				"fill": "#8ce99a",
+				"stroke": "#2f9e44",
+				"opacity": 0.55,
+				"textColor": "#000000",
+				"fontSize": 15,
+				"bold": true
+			}
+		},
+		{
+			"id": "set-yellow",
+			"name": {
+				"de": "Menge (gelb)",
+				"en": "Set (yellow)"
+			},
+			"base": "ellipse",
+			"size": [
+				220,
+				220
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h*0.1",
+				"h": 40
+			},
+			"label": {
+				"de": "D",
+				"en": "D"
+			},
+			"style": {
+				"fill": "#ffe066",
+				"stroke": "#f08c00",
+				"opacity": 0.55,
+				"textColor": "#000000",
+				"fontSize": 15,
+				"bold": true
+			}
+		},
+		{
+			"id": "set-ellipse",
+			"name": {
+				"de": "Menge (Ellipse)",
+				"en": "Set (ellipse)"
+			},
+			"base": "ellipse",
+			"size": [
+				300,
+				180
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h*0.08",
+				"h": 34
+			},
+			"style": {
+				"fill": "#d0bfff",
+				"stroke": "#7048e8",
+				"opacity": 0.55,
+				"textColor": "#000000",
+				"fontSize": 15,
+				"bold": true
+			},
+			"label": {
+				"de": "E",
+				"en": "E"
+			}
+		},
+		{
+			"id": "universe",
+			"name": {
+				"de": "Grundmenge",
+				"en": "Universe"
+			},
+			"size": [
+				560,
+				400
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			],
+			"text": {
+				"x": 8,
+				"y": 4,
+				"w": 120,
+				"h": 30,
+				"align": "left",
+				"valign": "top"
+			},
+			"style": {
+				"fill": "none",
+				"fontSize": 16,
+				"bold": true
+			},
+			"label": {
+				"de": "U",
+				"en": "U"
+			}
+		},
+		{
+			"id": "element",
+			"name": {
+				"de": "Element (Punkt)",
+				"en": "Element (dot)"
+			},
+			"base": "ellipse",
+			"size": [
+				10,
+				10
+			],
+			"paths": [
+				{
+					"d": "E w/2 h/2 w/2 h/2",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"x": "w+4",
+				"y": "h/2-10",
+				"w": 100,
+				"h": 20,
+				"align": "left"
+			},
+			"style": {
+				"fontSize": 12
+			},
+			"label": {
+				"de": "x",
+				"en": "x"
+			}
+		}
+	],
+	"connectors": [],
+	"templates": [
+		{
+			"id": "two-sets",
+			"name": {
+				"de": "Venn (2 Mengen)",
+				"en": "Venn (2 sets)"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "u",
+							"type": "universe",
+							"x": 0,
+							"y": 0,
+							"text": "Alle Kunden",
+							"w": 560,
+							"h": 340
+						},
+						{
+							"id": "a",
+							"type": "set-blue",
+							"x": 70,
+							"y": 60,
+							"text": "Online"
+						},
+						{
+							"id": "b",
+							"type": "set-red",
+							"x": 250,
+							"y": 60,
+							"text": "Filiale"
+						},
+						{
+							"id": "l1",
+							"kind": "text",
+							"x": 90,
+							"y": 160,
+							"w": 120,
+							"h": 40,
+							"text": "nur online",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "l2",
+							"kind": "text",
+							"x": 220,
+							"y": 160,
+							"w": 100,
+							"h": 40,
+							"text": "beides",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "l3",
+							"kind": "text",
+							"x": 350,
+							"y": 160,
+							"w": 120,
+							"h": 40,
+							"text": "nur Filiale",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						}
+					],
+					"edges": []
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "u",
+							"type": "universe",
+							"x": 0,
+							"y": 0,
+							"text": "All customers",
+							"w": 560,
+							"h": 340
+						},
+						{
+							"id": "a",
+							"type": "set-blue",
+							"x": 70,
+							"y": 60,
+							"text": "Online"
+						},
+						{
+							"id": "b",
+							"type": "set-red",
+							"x": 250,
+							"y": 60,
+							"text": "Store"
+						},
+						{
+							"id": "l1",
+							"kind": "text",
+							"x": 90,
+							"y": 160,
+							"w": 120,
+							"h": 40,
+							"text": "online only",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "l2",
+							"kind": "text",
+							"x": 220,
+							"y": 160,
+							"w": 100,
+							"h": 40,
+							"text": "both",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "l3",
+							"kind": "text",
+							"x": 350,
+							"y": 160,
+							"w": 120,
+							"h": 40,
+							"text": "store only",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						}
+					],
+					"edges": []
+				}
+			}
+		},
+		{
+			"id": "three-sets",
+			"name": {
+				"de": "Venn (3 Mengen)",
+				"en": "Venn (3 sets)"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "a",
+							"type": "set-blue",
+							"x": 40,
+							"y": 20,
+							"text": "Können"
+						},
+						{
+							"id": "b",
+							"type": "set-red",
+							"x": 210,
+							"y": 20,
+							"text": "Leidenschaft"
+						},
+						{
+							"id": "c",
+							"type": "set-green",
+							"x": 125,
+							"y": 165,
+							"text": ""
+						},
+						{
+							"id": "cl",
+							"kind": "text",
+							"x": 175,
+							"y": 330,
+							"w": 120,
+							"h": 40,
+							"text": "Bedarf",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 15,
+							"textColor": "#000000"
+						},
+						{
+							"id": "ab",
+							"kind": "text",
+							"x": 190,
+							"y": 110,
+							"w": 80,
+							"h": 40,
+							"text": "Hobby",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "ac",
+							"kind": "text",
+							"x": 105,
+							"y": 200,
+							"w": 80,
+							"h": 40,
+							"text": "Job",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "bc",
+							"kind": "text",
+							"x": 275,
+							"y": 200,
+							"w": 80,
+							"h": 40,
+							"text": "Berufung",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "abc",
+							"kind": "text",
+							"x": 195,
+							"y": 170,
+							"w": 70,
+							"h": 40,
+							"text": "Ziel",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 14,
+							"textColor": "#000000"
+						}
+					],
+					"edges": []
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "a",
+							"type": "set-blue",
+							"x": 40,
+							"y": 20,
+							"text": "Skills"
+						},
+						{
+							"id": "b",
+							"type": "set-red",
+							"x": 210,
+							"y": 20,
+							"text": "Passion"
+						},
+						{
+							"id": "c",
+							"type": "set-green",
+							"x": 125,
+							"y": 165,
+							"text": ""
+						},
+						{
+							"id": "cl",
+							"kind": "text",
+							"x": 175,
+							"y": 330,
+							"w": 120,
+							"h": 40,
+							"text": "Need",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 15,
+							"textColor": "#000000"
+						},
+						{
+							"id": "ab",
+							"kind": "text",
+							"x": 190,
+							"y": 110,
+							"w": 80,
+							"h": 40,
+							"text": "Hobby",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "ac",
+							"kind": "text",
+							"x": 105,
+							"y": 200,
+							"w": 80,
+							"h": 40,
+							"text": "Job",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "bc",
+							"kind": "text",
+							"x": 275,
+							"y": 200,
+							"w": 80,
+							"h": 40,
+							"text": "Calling",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 13,
+							"textColor": "#000000"
+						},
+						{
+							"id": "abc",
+							"kind": "text",
+							"x": 195,
+							"y": 170,
+							"w": 70,
+							"h": 40,
+							"text": "Goal",
+							"fill": "none",
+							"stroke": "none",
+							"fontSize": 14,
+							"textColor": "#000000"
+						}
+					],
+					"edges": []
+				}
+			}
+		}
+	]
+}
