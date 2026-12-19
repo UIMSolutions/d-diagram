@@ -12,3 +12,13 @@ interface IDocumentStorage
 	/// Human readable location (for logs / health).
 	string location();
 }
+
+/// Stores opaque byte blobs (attachment contents) under a key.
+interface IBlobStore
+{
+	void put(string key, const(ubyte)[] data);
+	/// Throws if the blob does not exist.
+	immutable(ubyte)[] get(string key);
+	bool has(string key);
+	void remove(string key);
+}

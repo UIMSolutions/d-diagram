@@ -45,6 +45,34 @@ struct TemplateInput
 	string projectId;
 }
 
+struct TaskInput
+{
+	string title;
+	string description;
+	string status = "open";
+	string priority = "normal";
+	string assigneeId;
+	string dueDate;
+	/// Empty: task of the project; otherwise a diagram of the project.
+	string diagramId;
+}
+
+struct CommentInput
+{
+	string text;
+	string authorId;
+	/// Empty: comment on the project; otherwise a diagram of the project.
+	string diagramId;
+}
+
+/// Attachment with its content (project export).
+struct AttachmentExport
+{
+	Attachment meta;
+	/// Base64 encoded file content.
+	string data;
+}
+
 /// Prefix of DiagramInput.templateName for user-defined templates.
 enum customTemplatePrefix = "custom:";
 /// Template of a diagram type plugin: "plugin:<pluginId>/<templateId>".
@@ -57,6 +85,8 @@ struct PersonInvolvementDto
 	Project[] leads;
 	Project[] memberOf;
 	Diagram[] owns;
+	/// Tasks assigned to the person (open ones first).
+	Task[] tasks;
 }
 
 /// Lossless export of one project with its diagrams and the persons it references.
@@ -68,6 +98,9 @@ struct ProjectExportDto
 	Diagram[] diagrams;
 	/// Templates of the project (global templates are not exported).
 	CustomTemplate[] templates;
+	Task[] tasks;
+	Comment[] comments;
+	AttachmentExport[] attachments;
 }
 
 struct StatusCount
@@ -85,4 +118,7 @@ struct DashboardDto
 	StatusCount[] byStatus;
 	Project[] recentProjects;
 	Diagram[] recentDiagrams;
+	size_t openTasks;
+	/// Open tasks whose due date has passed.
+	Task[] overdueTasks;
 }

@@ -23,6 +23,10 @@ Repositories createRepositories(string storage, string dataDir, string pluginDir
 		r.projects = new MemoryRepository!Project;
 		r.diagrams = new MemoryRepository!Diagram;
 		r.templates = new MemoryRepository!CustomTemplate;
+		r.tasks = new MemoryRepository!Task;
+		r.comments = new MemoryRepository!Comment;
+		r.attachments = new MemoryRepository!Attachment;
+		r.blobs = new MemoryBlobStore;
 	}
 	else
 	{
@@ -31,6 +35,10 @@ Repositories createRepositories(string storage, string dataDir, string pluginDir
 		r.projects = new FileRepository!Project(st, Collection.projects);
 		r.diagrams = new FileRepository!Diagram(st, Collection.diagrams);
 		r.templates = new FileRepository!CustomTemplate(st, Collection.templates);
+		r.tasks = new FileRepository!Task(st, Collection.tasks);
+		r.comments = new FileRepository!Comment(st, Collection.comments);
+		r.attachments = new FileRepository!Attachment(st, Collection.attachments);
+		r.blobs = new FileBlobStore(buildPath(dataDir, "attachments"));
 	}
 	return r;
 }

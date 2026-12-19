@@ -2,6 +2,8 @@
 module d.diagram.persistence.storages;
 
 import std.file : exists, mkdirRecurse, readText, rename, write;
+import std.exception : enforce;
+import core.sync.mutex : Mutex;
 import std.path : absolutePath, buildPath;
 
 import vibe.core.log : logWarn;
@@ -50,6 +52,123 @@ class JsonFileStorage : IDocumentStorage
 	string location()
 	{
 		return dir;
+	}
+}
+
+/// Blobs as files `<dir>/<key>`; keys must be ids (no path characters).
+class FileBlobStore : IBlobStore
+{
+	private string dir;
+
+	this(string dir)
+	{
+		this.dir = dir.absolutePath;
+	}
+
+	private string file(string key)
+	{
+		enforce(isSafeKey(key), "invalid blob key");
+		return buildPath(dir, key);
+	}
+
+	void put(string key, const(ubyte)[] data)
+	{
+		auto f = file(key);
+		if (!dir.exists)
+			mkdirRecurse(dir);
+		write(f ~ ".tmp", data);
+		rename(f ~ ".tmp", f);
+	}
+
+	immutable(ubyte)[] get(string key)
+	{
+		import std.file : read;
+
+		return cast(immutable(ubyte)[]) read(file(key));
+	}
+
+	bool has(string key)
+	{
+		return isSafeKey(key) && file(key).exists;
+	}
+
+	void remove(string key)
+	{
+		import std.file : removeFile = remove;
+
+		if (has(key))
+			removeFile(file(key));
+	}
+}
+
+/// Blobs kept only for the lifetime of the process.
+class MemoryBlobStore : IBlobStore
+{
+	private immutable(ubyte)[][string] data;
+	private Mutex mtx;
+
+	this()
+	{
+		mtx = new Mutex;
+	}
+
+	void put(string key, const(ubyte)[] bytes)
+	{
+		synchronized (mtx)
+			data[key] = bytes.idup;
+	}
+
+	immutable(ubyte)[] get(string key)
+	{
+		synchronized (mtx)
+		{
+			auto p = key in data;
+			enforce(p !is null, "blob not found");
+			return *p;
+		}
+	}
+
+	bool has(string key)
+	{
+		synchronized (mtx)
+			return (key in data) !is null;
+	}
+
+	void remove(string key)
+	{
+		synchronized (mtx)
+			data.remove(key);
+	}
+}
+
+/// Letters, digits and '-' only (ids), so a key can never leave the blob directory.
+bool isSafeKey(string key) pure nothrow @safe
+{
+	if (!key.length || key.length > 64)
+		return false;
+	foreach (c; key)
+		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-'))
+			return false;
+	return true;
+}
+
+unittest
+{
+	import std.file : tempDir, rmdirRecurse;
+	import std.conv : to;
+	import std.process : thisProcessID;
+
+	assert(isSafeKey("0a1b-2c") && !isSafeKey("../x") && !isSafeKey("a/b") && !isSafeKey(""));
+	auto dir = buildPath(tempDir, "ddiagram-blobs-" ~ thisProcessID.to!string);
+	scope (exit)
+		if (dir.exists)
+			rmdirRecurse(dir);
+	foreach (IBlobStore st; [cast(IBlobStore) new FileBlobStore(dir), new MemoryBlobStore])
+	{
+		st.put("k1", [1, 2, 3]);
+		assert(st.has("k1") && st.get("k1") == [1, 2, 3]);
+		st.remove("k1");
+		assert(!st.has("k1") && !st.has("../etc"));
 	}
 }
 

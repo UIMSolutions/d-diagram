@@ -6,6 +6,7 @@ import std.array : array;
 
 import d.diagram.application.dtos;
 import d.diagram.application.usecases.common;
+import d.diagram.application.usecases.collaborationusecases : forgetPersonInCollaboration, taskBefore;
 import d.diagram.domain;
 import d.diagram.ports;
 
@@ -72,6 +73,7 @@ class PersonUseCases : IManagePersons
 			}
 		if (owned.length)
 			repos.diagrams.saveAll(owned);
+		forgetPersonInCollaboration(repos, id);
 		repos.persons.remove(id);
 		events.emit("deleted", "person", id, p.displayName);
 	}
@@ -88,6 +90,8 @@ class PersonUseCases : IManagePersons
 				d.memberOf ~= pr;
 		}
 		d.owns = repos.diagrams.findAll().filter!(x => x.ownerId == id).array;
+		d.tasks = repos.tasks.findAll().filter!(x => x.assigneeId == id).array;
+		d.tasks.sort!taskBefore;
 		return d;
 	}
 

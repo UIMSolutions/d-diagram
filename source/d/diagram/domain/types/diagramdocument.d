@@ -11,6 +11,8 @@ import d.diagram.domain.types.color;
 enum maxShapes = 2000;
 enum maxEdges = 4000;
 enum maxText = 2000;
+/// Longest note of an element.
+enum maxNotes = 10_000;
 enum coordLimit = 100_000;
 
 /// A node on the canvas. Array order is the z-order (last is on top).
@@ -36,6 +38,8 @@ struct Shape
 	/// Plugin shape type ("<plugin>.<shape>", e.g. "uml.class"); empty for built-in shapes.
 	/// `kind` then holds the plugin's base kind, used if the plugin is not installed.
 	string type;
+	/// Free-text notes of the element (not drawn).
+	string notes;
 }
 
 /// A connector between two shapes.
@@ -52,6 +56,8 @@ struct Edge
 	double strokeWidth = 1.5;
 	bool dashed;
 	int fontSize = 12;
+	/// Free-text notes of the element (not drawn).
+	string notes;
 }
 
 struct DiagramDocument
@@ -61,6 +67,17 @@ struct DiagramDocument
 	string background = "#ffffff";
 	bool grid = true;
 	int gridSize = 10;
+
+	/// True if a shape or connector has this id.
+	bool hasElement(string id) const pure @safe
+	{
+		if (hasShape(id))
+			return true;
+		foreach (ref e; edges)
+			if (e.id == id)
+				return true;
+		return false;
+	}
 
 	bool hasShape(string id) const pure @safe
 	{
@@ -123,7 +140,7 @@ struct DiagramDocument
 				throw new ValidationException("document", "error.geometry", s.id);
 			if (!s.fill.isValidColor || !s.stroke.isValidColor || !s.textColor.isValidColor)
 				throw new ValidationException("document", "error.color", s.id);
-			if (s.text.length > maxText || s.link.length > 500)
+			if (s.text.length > maxText || s.link.length > 500 || s.notes.length > maxNotes)
 				throw new ValidationException("document", "error.tooLong", s.id);
 			if (s.type.length)
 			{
@@ -147,7 +164,7 @@ struct DiagramDocument
 				throw new ValidationException("document", "error.edgeEnds", e.id);
 			if (!e.stroke.isValidColor)
 				throw new ValidationException("document", "error.color", e.id);
-			if (e.label.length > 500)
+			if (e.label.length > 500 || e.notes.length > maxNotes)
 				throw new ValidationException("document", "error.tooLong", e.id);
 			e.fontSize = e.fontSize < 6 ? 6 : (e.fontSize > 96 ? 96 : e.fontSize);
 			e.strokeWidth = e.strokeWidth < 0.5 ? 0.5 : (e.strokeWidth > 20 ? 20 : e.strokeWidth);

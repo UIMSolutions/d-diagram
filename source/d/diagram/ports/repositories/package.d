@@ -4,6 +4,7 @@ module d.diagram.ports.repositories;
 import std.typecons : Nullable;
 
 import d.diagram.domain.entities;
+import d.diagram.ports.storages : IBlobStore;
 
 /// Generic repository for entities with a string `id` field.
 interface IRepository(T)
@@ -24,6 +25,9 @@ alias IPersonRepository = IRepository!Person;
 alias IProjectRepository = IRepository!Project;
 alias IDiagramRepository = IRepository!Diagram;
 alias ITemplateRepository = IRepository!CustomTemplate;
+alias ITaskRepository = IRepository!Task;
+alias ICommentRepository = IRepository!Comment;
+alias IAttachmentRepository = IRepository!Attachment;
 
 /// Bundle of all repositories, handed to the application layer.
 struct Repositories
@@ -32,6 +36,11 @@ struct Repositories
 	IProjectRepository projects;
 	IDiagramRepository diagrams;
 	ITemplateRepository templates;
+	ITaskRepository tasks;
+	ICommentRepository comments;
+	/// Attachment metadata; the bytes are in `blobs`.
+	IAttachmentRepository attachments;
+	IBlobStore blobs;
 	IPluginStore plugins;
 }
 

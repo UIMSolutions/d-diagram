@@ -6,6 +6,7 @@ import std.array : array;
 
 import d.diagram.application.dtos;
 import d.diagram.application.usecases.common;
+import d.diagram.application.usecases.collaborationusecases : copyAttachments, removeDiagramCollaboration;
 import d.diagram.application.usecases.templateusecases : resolveTemplateDocument;
 import d.diagram.domain;
 import d.diagram.ports;
@@ -94,12 +95,14 @@ class DiagramUseCases : IManageDiagrams
 	Diagram duplicateDiagram(string id, string newName)
 	{
 		auto d = getDiagram(id);
+		auto sourceId = d.id;
 		d.id = newId();
 		d.name = newName.length ? newName : d.name ~ " (2)";
 		d.revision = 0;
 		d.createdAt = d.updatedAt = nowIso();
 		d.validate();
 		repos.diagrams.save(d);
+		copyAttachments(repos, sourceId, d.id, d.projectId);
 		touchProject(d.projectId);
 		events.emit("duplicated", "diagram", d.id, d.name);
 		return d;
@@ -108,6 +111,7 @@ class DiagramUseCases : IManageDiagrams
 	void deleteDiagram(string id)
 	{
 		auto d = getDiagram(id);
+		removeDiagramCollaboration(repos, id);
 		repos.diagrams.remove(id);
 		touchProject(d.projectId);
 		events.emit("deleted", "diagram", id, d.name);

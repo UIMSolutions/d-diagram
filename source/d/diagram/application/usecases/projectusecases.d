@@ -3,9 +3,11 @@ module d.diagram.application.usecases.projectusecases;
 
 import std.algorithm : canFind, filter, sort;
 import std.array : array;
+import std.base64 : Base64;
 
 import d.diagram.application.dtos;
 import d.diagram.application.usecases.common;
+import d.diagram.application.usecases.collaborationusecases : removeProjectCollaboration;
 import d.diagram.domain;
 import d.diagram.ports;
 
@@ -61,6 +63,7 @@ class ProjectUseCases : IManageProjects
 	void deleteProject(string id)
 	{
 		auto p = getProject(id);
+		removeProjectCollaboration(repos, id);
 		repos.diagrams.removeWhere((ref const Diagram d) => d.projectId == id);
 		repos.templates.removeWhere((ref const CustomTemplate t) => t.projectId == id);
 		repos.projects.remove(id);
@@ -73,7 +76,18 @@ class ProjectUseCases : IManageProjects
 		d.project = getProject(id);
 		d.diagrams = repos.diagrams.findAll().filter!(x => x.projectId == id).array;
 		d.templates = repos.templates.findAll().filter!(x => x.projectId == id).array;
+		d.tasks = repos.tasks.findAll().filter!(x => x.projectId == id).array;
+		d.comments = repos.comments.findAll().filter!(x => x.projectId == id).array;
+		foreach (a; repos.attachments.findAll())
+			if (a.projectId == id && repos.blobs.has(a.id))
+				d.attachments ~= AttachmentExport(a, Base64.encode(repos.blobs.get(a.id)).idup);
 		string[] personIds = d.project.memberIds.dup;
+		foreach (x; d.tasks)
+			if (x.assigneeId.length)
+				personIds ~= x.assigneeId;
+		foreach (x; d.comments)
+			if (x.authorId.length)
+				personIds ~= x.authorId;
 		if (d.project.leadId.length)
 			personIds ~= d.project.leadId;
 		foreach (x; d.diagrams)
@@ -121,9 +135,11 @@ class ProjectUseCases : IManageProjects
 		pr.validate();
 
 		Diagram[] diagrams;
+		string[string] diagramMap;
 		foreach (x; d.diagrams)
 		{
-			x.id = newId();
+			diagramMap[x.id] = newId();
+			x.id = diagramMap[x.id];
 			x.projectId = pr.id;
 			x.ownerId = mapPerson(x.ownerId);
 			x.document.dropDanglingEdges();
@@ -140,9 +156,61 @@ class ProjectUseCases : IManageProjects
 			t.validate();
 			templates ~= t;
 		}
+		string mapDiagram(string id)
+		{
+			if (auto m = id in diagramMap)
+				return *m;
+			return null;
+		}
+
+		Task[] tasks;
+		foreach (t; d.tasks)
+		{
+			t.id = newId();
+			t.projectId = pr.id;
+			t.diagramId = mapDiagram(t.diagramId);
+			t.assigneeId = mapPerson(t.assigneeId);
+			t.validate();
+			tasks ~= t;
+		}
+		Comment[] comments;
+		foreach (c; d.comments)
+		{
+			c.id = newId();
+			c.projectId = pr.id;
+			c.diagramId = mapDiagram(c.diagramId);
+			c.authorId = mapPerson(c.authorId);
+			c.validate();
+			comments ~= c;
+		}
+		Attachment[] attachments;
+		immutable(ubyte)[][] blobs;
+		foreach (x; d.attachments)
+		{
+			auto a = x.meta;
+			a.diagramId = mapDiagram(a.diagramId);
+			if (!a.diagramId.length)
+				continue;
+			immutable(ubyte)[] bytes;
+			try
+				bytes = Base64.decode(x.data).idup;
+			catch (Exception)
+				throw new ValidationException("file", "error.importFormat", a.name);
+			a.id = newId();
+			a.projectId = pr.id;
+			a.size = bytes.length;
+			a.validate();
+			attachments ~= a;
+			blobs ~= bytes;
+		}
 		repos.projects.save(pr);
 		repos.diagrams.saveAll(diagrams);
 		repos.templates.saveAll(templates);
+		repos.tasks.saveAll(tasks);
+		repos.comments.saveAll(comments);
+		foreach (i, a; attachments)
+			repos.blobs.put(a.id, blobs[i]);
+		repos.attachments.saveAll(attachments);
 		events.emit("imported", "project", pr.id, pr.name);
 		return pr;
 	}

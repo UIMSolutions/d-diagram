@@ -9,4 +9,7 @@ enum Collection : string
 	projects = "projects",
 	diagrams = "diagrams",
 	templates = "templates",
+	tasks = "tasks",
+	comments = "comments",
+	attachments = "attachments",
 }

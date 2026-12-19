@@ -33,6 +33,21 @@ class StatisticsService : IStatisticsService
 		diagrams.sort!((a, b) => a.updatedAt > b.updatedAt);
 		d.recentProjects = projects.length > 5 ? projects[0 .. 5] : projects;
 		d.recentDiagrams = diagrams.length > 6 ? diagrams[0 .. 6] : diagrams;
+		import d.diagram.application.usecases.common : nowIso;
+		import d.diagram.application.usecases.collaborationusecases : taskBefore;
+
+		auto today = nowIso();
+		foreach (t; repos.tasks.findAll())
+		{
+			if (t.isDone)
+				continue;
+			d.openTasks++;
+			if (t.isOverdue(today))
+				d.overdueTasks ~= t;
+		}
+		d.overdueTasks.sort!taskBefore;
+		if (d.overdueTasks.length > 8)
+			d.overdueTasks = d.overdueTasks[0 .. 8];
 		return d;
 	}
 }

@@ -103,6 +103,24 @@ class WebController
 		r.get("/plugins/:id/plugin.json", wrap(&exportPlugin));
 		r.get("/plugins/:id/shapes/:shape/preview.svg", wrap(&pluginShapePreview));
 		r.get("/plugins/:id/templates/:template/preview.svg", wrap(&pluginTemplatePreview));
+
+		r.get("/projects/:id/tasks", wrap(&taskPanel!false));
+		r.post("/projects/:id/tasks", wrap(&createTask!false));
+		r.get("/diagrams/:id/tasks", wrap(&taskPanel!true));
+		r.post("/diagrams/:id/tasks", wrap(&createTask!true));
+		r.post("/tasks/:id", wrap(&updateTask));
+		r.post("/tasks/:id/status", wrap(&setTaskStatus));
+		r.post("/tasks/:id/delete", wrap(&deleteTask));
+		r.get("/projects/:id/comments", wrap(&commentPanel!false));
+		r.post("/projects/:id/comments", wrap(&createComment!false));
+		r.get("/diagrams/:id/comments", wrap(&commentPanel!true));
+		r.post("/diagrams/:id/comments", wrap(&createComment!true));
+		r.post("/comments/:id", wrap(&updateComment));
+		r.post("/comments/:id/delete", wrap(&deleteComment));
+
+		r.post("/diagrams/:id/attachments", wrap(&uploadAttachment));
+		r.get("/attachments/:id", wrap(&downloadAttachment));
+		r.post("/attachments/:id/delete", wrap(&deleteAttachment));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -1013,6 +1031,230 @@ class WebController
 		res.headers["Cache-Control"] = "no-cache";
 		res.writeBody(app.renderer.toSvg(d, 12), "image/svg+xml; charset=utf-8");
 	}
+
+	// ------------------------------------------------------ tasks and comments
+
+	private CollabView collabView(HTTPServerRequest req, string projectId, string diagramId)
+	{
+		CollabView v;
+		v.projectId = projectId;
+		v.diagramId = diagramId;
+		v.tasks = app.tasks.listTasks(projectId, diagramId);
+		v.comments = app.comments.listComments(projectId, diagramId);
+		v.people = app.persons.listPersons();
+		v.names = nameMap(v.people);
+		v.diagrams = app.diagrams.listDiagrams(projectId);
+		v.today = nowIso();
+		v.authorId = req.cookies.get("author", "");
+		return v;
+	}
+
+	/// Project id and diagram id of the panel addressed by `/projects/:id/…` or `/diagrams/:id/…`.
+	private string[2] panelScope(bool diagram)(HTTPServerRequest req)
+	{
+		if (diagram)
+		{
+			auto d = app.diagrams.getDiagram(req.params["id"]);
+			return [d.projectId, d.id];
+		}
+		return [app.projects.getProject(req.params["id"]).id, ""];
+	}
+
+	/// Re-renders a panel for htmx; plain form posts go back to the page.
+	private void respondPanel(HTTPServerRequest req, HTTPServerResponse res, CollabView v, string which)
+	{
+		if (!isHtmx(req))
+		{
+			auto anchor = which == "task" ? "#tasks" : "#comments";
+			res.redirect(v.diagramId.length ? "/diagrams/" ~ v.diagramId : "/projects/" ~ v.projectId ~ anchor,
+					HTTPStatus.seeOther);
+			return;
+		}
+		auto ctx = context(req, "", "");
+		if (which == "task")
+			res.render!("taskpanel.dt", ctx, v);
+		else
+			res.render!("commentpanel.dt", ctx, v);
+	}
+
+	private TaskInput taskInput(HTTPServerRequest req, string diagramId)
+	{
+		return TaskInput(field(req, "title"), field(req, "description"), field(req, "status"), field(req, "priority"),
+				field(req, "assigneeId"), field(req, "dueDate"), diagramId.length ? diagramId : field(req, "diagramId"));
+	}
+
+	void taskPanel(bool diagram)(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto sc = panelScope!diagram(req);
+		respondPanel(req, res, collabView(req, sc[0], sc[1]), "task");
+	}
+
+	void createTask(bool diagram)(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto sc = panelScope!diagram(req);
+		auto input = taskInput(req, sc[1]);
+		try
+			app.tasks.createTask(sc[0], input);
+		catch (ValidationException e)
+		{
+			auto v = collabView(req, sc[0], sc[1]);
+			v.taskDraft = input;
+			v.error = FormError(e.field, e.key, e.arg);
+			v.errorForm = "task";
+			respondPanel(req, res, v, "task");
+			return;
+		}
+		respondPanel(req, res, collabView(req, sc[0], sc[1]), "task");
+	}
+
+	/// Scope of the panel that sent a change to an existing task or comment.
+	private string panelDiagram(HTTPServerRequest req, string diagramId)
+	{
+		return req.form.get("scope", "") == "d" ? diagramId : "";
+	}
+
+	void updateTask(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.tasks.getTask(req.params["id"]);
+		auto diagramScope = panelDiagram(req, t.diagramId);
+		auto input = taskInput(req, diagramScope);
+		try
+			app.tasks.updateTask(t.id, input);
+		catch (ValidationException e)
+		{
+			auto v = collabView(req, t.projectId, diagramScope);
+			v.error = FormError(e.field, e.key, e.arg);
+			v.errorForm = "task:" ~ t.id;
+			respondPanel(req, res, v, "task");
+			return;
+		}
+		respondPanel(req, res, collabView(req, t.projectId, diagramScope), "task");
+	}
+
+	void setTaskStatus(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.tasks.getTask(req.params["id"]);
+		try
+			app.tasks.setTaskStatus(t.id, field(req, "status"));
+		catch (ValidationException e)
+			throw new HTTPStatusException(HTTPStatus.badRequest, e.key);
+		respondPanel(req, res, collabView(req, t.projectId, panelDiagram(req, t.diagramId)), "task");
+	}
+
+	void deleteTask(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = app.tasks.getTask(req.params["id"]);
+		app.tasks.deleteTask(t.id);
+		respondPanel(req, res, collabView(req, t.projectId, panelDiagram(req, t.diagramId)), "task");
+	}
+
+	void commentPanel(bool diagram)(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto sc = panelScope!diagram(req);
+		respondPanel(req, res, collabView(req, sc[0], sc[1]), "comment");
+	}
+
+	void createComment(bool diagram)(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto sc = panelScope!diagram(req);
+		auto input = CommentInput(req.form.get("text", ""), field(req, "authorId"),
+				sc[1].length ? sc[1] : field(req, "diagramId"));
+		try
+			app.comments.addComment(sc[0], input);
+		catch (ValidationException e)
+		{
+			auto v = collabView(req, sc[0], sc[1]);
+			v.commentDraft = input;
+			v.error = FormError(e.field, e.key, e.arg);
+			v.errorForm = "comment";
+			respondPanel(req, res, v, "comment");
+			return;
+		}
+		// remember the author for the next comment
+		auto c = res.setCookie("author", input.authorId);
+		c.path = "/";
+		c.maxAge = input.authorId.length ? 365 * 24 * 3600 : 0;
+		c.httpOnly = true;
+		c.sameSite = Cookie.SameSite.lax;
+		auto v = collabView(req, sc[0], sc[1]);
+		v.authorId = input.authorId;
+		respondPanel(req, res, v, "comment");
+	}
+
+	void updateComment(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto c = app.comments.getComment(req.params["id"]);
+		auto diagramScope = panelDiagram(req, c.diagramId);
+		try
+			app.comments.updateComment(c.id, req.form.get("text", ""));
+		catch (ValidationException e)
+		{
+			auto v = collabView(req, c.projectId, diagramScope);
+			v.error = FormError(e.field, e.key, e.arg);
+			v.errorForm = "comment:" ~ c.id;
+			respondPanel(req, res, v, "comment");
+			return;
+		}
+		respondPanel(req, res, collabView(req, c.projectId, diagramScope), "comment");
+	}
+
+	void deleteComment(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto c = app.comments.getComment(req.params["id"]);
+		app.comments.deleteComment(c.id);
+		respondPanel(req, res, collabView(req, c.projectId, panelDiagram(req, c.diagramId)), "comment");
+	}
+
+	// ------------------------------------------------------------ attachments
+
+	/// Upload from the editor: multipart (file, elementId) → attachment as JSON.
+	void uploadAttachment(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		import std.file : getSize, read;
+
+		auto t = context(req, "", "").t;
+		auto d = app.diagrams.getDiagram(req.params["id"]);
+		auto f = "file" in req.files;
+		if (f is null)
+		{
+			res.writeJsonBody(["error": Json(t("error.required"))], HTTPStatus.badRequest);
+			return;
+		}
+		if (getSize(f.tempPath.toString) > maxAttachmentSize)
+		{
+			res.writeJsonBody(["error": Json(t("error.fileTooLarge"))], HTTPStatus.unprocessableEntity);
+			return;
+		}
+		auto bytes = cast(const(ubyte)[]) read(f.tempPath.toString);
+		try
+		{
+			auto a = app.attachments.addAttachment(d.id, field(req, "elementId"), f.filename.name,
+					f.headers.get("Content-Type", ""), bytes);
+			res.writeJsonBody(serializeToJson(a));
+		}
+		catch (ValidationException e)
+			res.writeJsonBody(["error": Json(t(e.key)), "key": Json(e.key)], HTTPStatus.unprocessableEntity);
+	}
+
+	/// Download; raster images and PDFs may be shown inline (`?inline=1`), everything else is a download.
+	void downloadAttachment(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto a = app.attachments.getAttachment(req.params["id"]);
+		auto data = app.attachments.content(a.id);
+		immutable inlineTypes = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+		auto inline = req.query.get("inline", "") == "1" && inlineTypes.canFind(a.mimeType);
+		res.headers["Content-Disposition"] = (inline ? "inline" : "attachment") ~ `; filename="`
+			~ asciiFileName(a.name) ~ `"; filename*=UTF-8''` ~ encodeComponent(a.name);
+		res.headers["Cache-Control"] = "private, no-cache";
+		res.writeBody(data, inline ? a.mimeType : "application/octet-stream");
+	}
+
+	void deleteAttachment(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		app.attachments.deleteAttachment(req.params["id"]);
+		res.writeJsonBody(["ok": Json(true)]);
+	}
+
 }
 
 /// Plugin data for the editor: palette groups, shape definitions and connector
@@ -1144,6 +1386,17 @@ string shorten(string s, size_t n)
 }
 
 /// File name without characters that are unsafe in headers or file systems.
+/// ASCII fallback for Content-Disposition (keeps the extension).
+string asciiFileName(string s)
+{
+	import std.ascii : isAlphaNum;
+
+	string r;
+	foreach (dchar c; s)
+		r ~= (c < 0x80 && (isAlphaNum(c) || c == '-' || c == '_' || c == '.')) ? c : '_';
+	return r.length ? r : "file";
+}
+
 string safeFileName(string s)
 {
 	import std.ascii : isAlphaNum;

@@ -67,6 +67,42 @@ interface IManagePlugins
 	void reload();
 }
 
+interface IManageTasks
+{
+	/// Tasks of a project including those of its diagrams, or only those of `diagramId`.
+	/// Open tasks first (by due date, then priority), done tasks last.
+	Task[] listTasks(string projectId, string diagramId = null);
+	/// Tasks assigned to a person, over all projects.
+	Task[] tasksOfPerson(string personId);
+	Task getTask(string id);
+	Task createTask(string projectId, TaskInput input);
+	Task updateTask(string id, TaskInput input);
+	Task setTaskStatus(string id, string status);
+	void deleteTask(string id);
+}
+
+interface IManageComments
+{
+	/// Comments of a project including those of its diagrams, or only those of `diagramId`; newest first.
+	Comment[] listComments(string projectId, string diagramId = null);
+	Comment getComment(string id);
+	Comment addComment(string projectId, CommentInput input);
+	Comment updateComment(string id, string text);
+	void deleteComment(string id);
+}
+
+/// Files attached to elements (shapes, connectors) of diagrams.
+interface IManageAttachments
+{
+	/// Attachments of a diagram, oldest first.
+	Attachment[] listAttachments(string diagramId);
+	Attachment getAttachment(string id);
+	immutable(ubyte)[] content(string id);
+	/// The element must exist in the saved diagram.
+	Attachment addAttachment(string diagramId, string elementId, string name, string mimeType, const(ubyte)[] data);
+	void deleteAttachment(string id);
+}
+
 interface IManageTemplates
 {
 	/// All templates, global ones first, then by project and name.

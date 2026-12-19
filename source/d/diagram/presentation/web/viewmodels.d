@@ -5,6 +5,7 @@ import std.array : split;
 import std.datetime.systime : SysTime;
 import std.format : format;
 
+import d.diagram.application.dtos : CommentInput, TaskInput;
 import d.diagram.domain;
 import d.diagram.infrastructure.configuration : appVersion;
 import d.diagram.presentation.web.i18n;
@@ -30,6 +31,39 @@ struct PageContext
 	string statusColor(ProjectStatus s) const
 	{
 		return d.diagram.domain.enumerations.projectstatus.statusColor(s);
+	}
+
+	string taskStatusLabel(TaskStatus s) const
+	{
+		return t("task.status." ~ cast(string) s);
+	}
+
+	string taskStatusColor(TaskStatus s) const
+	{
+		return d.diagram.domain.enumerations.taskstatus.taskStatusColor(s);
+	}
+
+	string priorityLabel(TaskPriority p) const
+	{
+		return t("task.priority." ~ cast(string) p);
+	}
+
+	string priorityColor(TaskPriority p) const
+	{
+		return taskPriorityColor(p);
+	}
+
+	/// File size for people: "820 B", "14 KB", "2,3 MB".
+	string fileSize(ulong bytes) const
+	{
+		import std.array : replace;
+
+		if (bytes < 1024)
+			return format("%s B", bytes);
+		if (bytes < 1024 * 1024)
+			return format("%s KB", (bytes + 512) / 1024);
+		auto s = format("%.1f MB", bytes / (1024.0 * 1024.0));
+		return lang == "de" ? s.replace(".", ",") : s;
 	}
 
 	/// ISO date → localized date.
@@ -142,4 +176,66 @@ string scriptSafeJson(string json)
 	import std.array : replace;
 
 	return json.replace("</", "<\\/").replace("<!--", "<\\!--");
+}
+
+/// Tasks and comments of a project (all, incl. diagram ones) or of one diagram, as htmx panels.
+struct CollabView
+{
+	string projectId;
+	/// Set: panel of one diagram (editor); empty: panel of the project.
+	string diagramId;
+	Task[] tasks;
+	Comment[] comments;
+	Person[] people;
+	string[string] names;
+	/// Diagrams of the project (diagram select and badges in the project panel).
+	Diagram[] diagrams;
+	/// ISO timestamp of "now" (overdue check).
+	string today;
+	/// Preselected comment author (cookie).
+	string authorId;
+	/// Rejected input, shown again with its error.
+	TaskInput taskDraft;
+	CommentInput commentDraft;
+	FormError error;
+	/// Which form the error belongs to: "task" or "comment".
+	string errorForm;
+
+	/// URL prefix of the panel's scope.
+	string base() const
+	{
+		return diagramId.length ? "/diagrams/" ~ diagramId : "/projects/" ~ projectId;
+	}
+
+	/// "d" (diagram panel) or "p" (project panel), sent back by edit forms.
+	string scope_() const
+	{
+		return diagramId.length ? "d" : "p";
+	}
+
+	string diagramName(string id) const
+	{
+		foreach (ref d; diagrams)
+			if (d.id == id)
+				return d.name;
+		return "";
+	}
+
+	/// Initials of a person, "?" if unknown.
+	string initials(string personId) const
+	{
+		foreach (ref p; people)
+			if (p.id == personId)
+				return p.initials;
+		return "?";
+	}
+
+	size_t openTasks() const
+	{
+		size_t n;
+		foreach (ref t; tasks)
+			if (!t.isDone)
+				n++;
+		return n;
+	}
 }
