@@ -80,25 +80,26 @@ block content
 								i.ti.ti-user.me-2.text-secondary
 								| #{names.get(m, "?")}
 		.col-lg-8
-			- if (list.length == 0)
-				.card
-					.card-body.text-center.py-5
-						p.text-secondary #{ctx.t("project.noDiagrams")}
-						a.btn.btn-primary(href="/projects/#{p.id}/diagrams/new")
-							i.ti.ti-plus.me-1
-							| #{ctx.t("diagram.new")}
-			- else
-				.row.row-cards
-					include diagramcards
-			.d-flex.align-items-center.mt-4.mb-2
-				h3.mb-0
-					i.ti.ti-template.me-1.text-secondary
-					| #{ctx.t("tpl.projectTemplates")}
-				a.btn.btn-sm.ms-auto(href="/templates/new?project=#{p.id}")
-					i.ti.ti-plus.me-1
-					| #{ctx.t("tpl.new")}
-			- if (tlist.length == 0)
-				.text-secondary.small #{ctx.t("tpl.noneProject")}
-			- else
-				.row.row-cards
-					include templatecards
+			ul.nav.nav-tabs.mb-3(role="tablist", data-hash-tabs)
+				li.nav-item(role="presentation")
+					a.nav-link.active(href="#diagrams", data-bs-toggle="tab", role="tab", aria-selected="true")
+						i.ti.ti-schema.me-2
+						| #{ctx.t("nav.diagrams")}
+						span.badge.bg-secondary-lt.ms-2 #{list.length}
+				li.nav-item(role="presentation")
+					a.nav-link(href="#tasks", data-bs-toggle="tab", role="tab", aria-selected="false")
+						i.ti.ti-checklist.me-2
+						| #{ctx.t("task.title.plural")}
+						span#taskCount.badge.bg-secondary-lt.ms-2(title=ctx.t("task.openCount")) #{v.openTasks}
+				li.nav-item(role="presentation")
+					a.nav-link(href="#comments", data-bs-toggle="tab", role="tab", aria-selected="false")
+						i.ti.ti-messages.me-2
+						| #{ctx.t("comment.title.plural")}
+						span#commentCount.badge.bg-secondary-lt.ms-2 #{v.comments.length}
+			.tab-content
+				#diagrams.tab-pane.active.show(role="tabpanel")
+					include projectdiagrams
+				#tasks.tab-pane(role="tabpanel")
+					include taskpanel
+				#comments.tab-pane(role="tabpanel")
+					include commentpanel
