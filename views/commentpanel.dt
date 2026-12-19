@@ -1,25 +1,25 @@
 //- Comments of a project or diagram (htmx fragment). Needs ctx and v (CollabView).
-- auto draft = v.commentDraft;
-- auto newError = v.errorForm == "comment";
-- auto author = draft.authorId.length ? draft.authorId : v.authorId;
+- auto commentDraft = v.commentDraft;
+- auto commentNewError = v.errorForm == "comment";
+- auto commentAuthor = commentDraft.authorId.length ? commentDraft.authorId : v.authorId;
 #commentPanel
 	form.card.mb-3(hx-post="#{v.base}/comments", hx-target="#commentPanel", hx-swap="outerHTML")
 		.card-body.p-3
-			textarea.form-control(name="text", rows="3", placeholder=ctx.t("comment.placeholder"), maxlength="5000", required, aria-label=ctx.t("comment.text"), class=(newError ? "is-invalid" : "")) #{draft.text}
-			- if (newError)
+			textarea.form-control(name="text", rows="3", placeholder=ctx.t("comment.placeholder"), maxlength="5000", required, aria-label=ctx.t("comment.text"), class=(commentNewError ? "is-invalid" : "")) #{commentDraft.text}
+			- if (commentNewError)
 				.invalid-feedback #{ctx.errorText(v.error)}
 			.row.g-2.mt-1.align-items-center
 				.col-sm
 					select.form-select.form-select-sm(name="authorId", aria-label=ctx.t("comment.author"))
 						option(value="") #{ctx.t("comment.noAuthor")}
-						- foreach (p; v.people)
-							option(value=p.id, selected=(p.id == author)) #{p.displayName}
+						- foreach (person; v.people)
+							option(value=person.id, selected=(person.id == commentAuthor)) #{person.displayName}
 				- if (!v.diagramId.length)
 					.col-sm
 						select.form-select.form-select-sm(name="diagramId", aria-label=ctx.t("task.diagram"))
 							option(value="") #{ctx.t("task.wholeProject")}
 							- foreach (d; v.diagrams)
-								option(value=d.id, selected=(d.id == draft.diagramId)) #{d.name}
+								option(value=d.id, selected=(d.id == commentDraft.diagramId)) #{d.name}
 				.col-auto
 					button.btn.btn-primary(type="submit")
 						i.ti.ti-send.me-1
@@ -27,7 +27,7 @@
 	- if (v.comments.length == 0)
 		.text-secondary.small.px-1 #{ctx.t("comment.none")}
 	- foreach (c; v.comments)
-		- auto editError = v.errorForm == "comment:" ~ c.id;
+		- auto commentEditError = v.errorForm == "comment:" ~ c.id;
 		.card.mb-2
 			.card-body.p-3
 				.d-flex.align-items-center.gap-2.mb-1
@@ -54,11 +54,13 @@
 									i.ti.ti-trash.me-2
 									| #{ctx.t("action.delete")}
 				p.text-pre-wrap.mb-0 #{c.text}
-				form.collapse.mt-2(id="commentEdit-#{c.id}", class=(editError ? "show" : ""), hx-post="/comments/#{c.id}", hx-target="#commentPanel", hx-swap="outerHTML")
+				form.collapse.mt-2(id="commentEdit-#{c.id}", class=(commentEditError ? "show" : ""), hx-post="/comments/#{c.id}", hx-target="#commentPanel", hx-swap="outerHTML")
 					input(type="hidden", name="scope", value=v.scope_)
 					textarea.form-control.form-control-sm(name="text", rows="3", maxlength="5000", required, aria-label=ctx.t("comment.text")) #{c.text}
-					- if (editError)
+					- if (commentEditError)
 						.text-danger.small #{ctx.errorText(v.error)}
 					.text-end.mt-2
 						button.btn.btn-sm(type="button", data-bs-toggle="collapse", data-bs-target="#commentEdit-#{c.id}") #{ctx.t("action.cancel")}
 						button.btn.btn-sm.btn-primary.ms-1(type="submit") #{ctx.t("action.save")}
+- if (v.oob)
+	span#commentCount(hx-swap-oob="innerHTML") #{v.comments.length}

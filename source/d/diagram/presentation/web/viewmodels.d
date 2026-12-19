@@ -132,6 +132,10 @@ struct EditorView
 	/// Target of "Save as template"; empty hides the menu item.
 	string saveTemplateUrl;
 	bool isTemplate;
+	/// "/diagrams/<id>": tasks, comments and attachments; empty for templates.
+	string collabBase;
+	size_t openTasks;
+	size_t comments;
 }
 
 /// Templates of one scope on the templates page: global (empty projectId) or one project.
@@ -198,8 +202,10 @@ struct CollabView
 	TaskInput taskDraft;
 	CommentInput commentDraft;
 	FormError error;
-	/// Which form the error belongs to: "task" or "comment".
+	/// Which form the error belongs to: "task", "task:<id>", "comment" or "comment:<id>".
 	string errorForm;
+	/// htmx response: also update the counters (#taskCount, #commentCount) out of band.
+	bool oob;
 
 	/// URL prefix of the panel's scope.
 	string base() const

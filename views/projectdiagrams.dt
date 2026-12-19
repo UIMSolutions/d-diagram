@@ -1,0 +1,23 @@
+//- Diagrams and templates of a project (project page, first tab).
+- if (list.length == 0)
+	.card
+		.card-body.text-center.py-5
+			p.text-secondary #{ctx.t("project.noDiagrams")}
+			a.btn.btn-primary(href="/projects/#{p.id}/diagrams/new")
+				i.ti.ti-plus.me-1
+				| #{ctx.t("diagram.new")}
+- else
+	.row.row-cards
+		include diagramcards
+.d-flex.align-items-center.mt-4.mb-2
+	h3.mb-0
+		i.ti.ti-template.me-1.text-secondary
+		| #{ctx.t("tpl.projectTemplates")}
+	a.btn.btn-sm.ms-auto(href="/templates/new?project=#{p.id}")
+		i.ti.ti-plus.me-1
+		| #{ctx.t("tpl.new")}
+- if (tlist.length == 0)
+	.text-secondary.small #{ctx.t("tpl.noneProject")}
+- else
+	.row.row-cards
+		include templatecards

@@ -86,6 +86,12 @@ html(lang=ctx.lang)
 					button.dropdown-item(data-cmd="importJson")
 						i.ti.ti-upload.me-2
 						| #{ctx.t("ed.importJson")}
+			- if (view.collabBase.length)
+				button.btn.btn-ghost-secondary.me-1(data-bs-toggle="offcanvas", data-bs-target="#collabPanel", title=ctx.t("ed.collab"), aria-label=ctx.t("ed.collab"))
+					i.ti.ti-checklist
+					span#taskCount.badge.bg-secondary-lt.ms-1(title=ctx.t("task.openCount")) #{view.openTasks}
+					i.ti.ti-messages.ms-2
+					span#commentCount.badge.bg-secondary-lt.ms-1 #{view.comments}
 			button.btn.btn-icon.btn-ghost-secondary(data-bs-toggle="modal", data-bs-target="#shortcutsModal", title=ctx.t("ed.shortcuts"), aria-label=ctx.t("ed.shortcuts"))
 				i.ti.ti-keyboard
 			a.btn.btn-icon.btn-ghost-secondary(href="/help#editor", target="_blank", title=ctx.t("nav.help"), aria-label=ctx.t("nav.help"))
@@ -112,6 +118,10 @@ html(lang=ctx.lang)
 						input#snapToggle.form-check-input(type="checkbox", checked)
 						span.form-check-label #{ctx.t("ed.snap")}
 					p.small.text-secondary #{ctx.t("ed.noSelection")}
+					#orphanBox(hidden)
+						h4.editor-section #{ctx.t("ed.orphanAttachments")}
+						p.small.text-secondary.mb-1 #{ctx.t("ed.orphanHint")}
+						ul#orphanList.list-unstyled.attach-list
 				section#fmtShape(hidden)
 					h4.editor-section #{ctx.t("ed.text")}
 					textarea.form-control.mb-2(data-prop="text", rows="2")
@@ -208,6 +218,21 @@ html(lang=ctx.lang)
 							label.form-check.mb-1
 								input.form-check-input(type="checkbox", data-eprop="dashed")
 								span.form-check-label.small #{ctx.t("ed.dashed")}
+				section#fmtInfo(hidden)
+					h4.editor-section.mt-3
+						i.ti.ti-notes.me-1
+						| #{ctx.t("ed.notes")}
+					textarea.form-control.form-control-sm.mb-3(data-info="notes", rows="4", maxlength="10000", placeholder=ctx.t("ed.notesPlaceholder"))
+					#attachBox(hidden)
+						h4.editor-section
+							i.ti.ti-paperclip.me-1
+							| #{ctx.t("ed.attachments")}
+						ul#attachList.list-unstyled.attach-list
+						button#attachAdd.btn.btn-sm.w-100(type="button")
+							i.ti.ti-upload.me-1
+							| #{ctx.t("ed.attachAdd")}
+						input#attachFile(type="file", multiple, hidden)
+						.form-hint.small #{ctx.t("ed.attachHint")}
 				section#fmtMulti(hidden)
 					p.text-secondary #{ctx.t("ed.multiSelection")}
 					.row.g-2
@@ -231,8 +256,28 @@ html(lang=ctx.lang)
 										td
 											kbd #{row[0]}
 										td #{ctx.t(row[1])}
+		- if (view.collabBase.length)
+			#collabPanel.offcanvas.offcanvas-end.collab-panel(tabindex="-1", aria-labelledby="collabTitle")
+				.offcanvas-header
+					h2#collabTitle.offcanvas-title #{ctx.t("ed.collab")}
+					button.btn-close(type="button", data-bs-dismiss="offcanvas", aria-label=ctx.t("action.close"))
+				.offcanvas-body.pt-0
+					ul.nav.nav-tabs.mb-3(role="tablist")
+						li.nav-item(role="presentation")
+							a.nav-link.active(href="#collabTasks", data-bs-toggle="tab", role="tab") #{ctx.t("task.title.plural")}
+						li.nav-item(role="presentation")
+							a.nav-link(href="#collabComments", data-bs-toggle="tab", role="tab") #{ctx.t("comment.title.plural")}
+					.tab-content
+						#collabTasks.tab-pane.active.show(role="tabpanel")
+							#taskPanel(hx-get="#{view.collabBase}/tasks", hx-trigger="load", hx-swap="outerHTML")
+								.text-secondary.small #{ctx.t("common.loading")}
+						#collabComments.tab-pane(role="tabpanel")
+							#commentPanel(hx-get="#{view.collabBase}/comments", hx-trigger="load", hx-swap="outerHTML")
+								.text-secondary.small #{ctx.t("common.loading")}
 		input#importFile(type="file", accept=".json,application/json,.drawio,.xml,.svg,.dio", hidden)
 		script#diagram-data(type="application/json")!= diagramJson
 		script#i18n-data(type="application/json")!= i18nJson
 		script(src="/vendor/tabler/tabler.min.js")
+		script(src="/vendor/htmx/htmx.min.js")
+		script(src="/js/app.js")
 		script(src="/js/editor.js")

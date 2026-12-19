@@ -253,7 +253,8 @@ class WebController
 		auto list = app.diagrams.listDiagrams(p.id);
 		auto projectNames = [p.id: p.name];
 		auto tlist = app.templates.projectTemplates(p.id);
-		res.render!("project.dt", ctx, p, names, list, projectNames, tlist);
+		auto v = collabView(req, p.id, "");
+		res.render!("project.dt", ctx, p, names, list, projectNames, tlist, v);
 	}
 
 	private void renderProjectForm(HTTPServerRequest req, HTTPServerResponse res, string id,
@@ -612,9 +613,16 @@ class WebController
 		payload["saveUrl"] = "/diagrams/" ~ d.id ~ "/content";
 		payload["exportUrl"] = "/diagrams/" ~ d.id ~ "/export/";
 		payload["plugins"] = editorPlugins(app.plugins.listPlugins(), ctx.lang);
+		payload["attachmentUrl"] = "/diagrams/" ~ d.id ~ "/attachments";
+		payload["attachments"] = serializeToJson(app.attachments.listAttachments(d.id));
 		auto diagramJson = scriptSafeJson(payload.toString);
 		auto i18nJson = editorI18n(ctx);
 		auto view = EditorView(d.name, p.name, "/projects/" ~ p.id, "/diagrams/" ~ d.id ~ "/save-template", false);
+		view.collabBase = "/diagrams/" ~ d.id;
+		foreach (t; app.tasks.listTasks(p.id, d.id))
+			if (!t.isDone)
+				view.openTasks++;
+		view.comments = app.comments.listComments(p.id, d.id).length;
 		res.render!("editor.dt", ctx, view, diagramJson, i18nJson);
 	}
 
@@ -1071,6 +1079,7 @@ class WebController
 			return;
 		}
 		auto ctx = context(req, "", "");
+		v.oob = true;
 		if (which == "task")
 			res.render!("taskpanel.dt", ctx, v);
 		else

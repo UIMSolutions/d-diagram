@@ -1,44 +1,44 @@
 //- Tasks of a project or diagram (htmx fragment). Needs ctx and v (CollabView).
-- import std.algorithm : startsWith;
-- auto draft = v.taskDraft;
-- auto newError = v.errorForm == "task";
+- import d.diagram.domain.enumerations : TaskPriority, TaskStatus;
+- auto taskDraft = v.taskDraft;
+- auto taskNewError = v.errorForm == "task";
 #taskPanel
 	form.card.mb-3(hx-post="#{v.base}/tasks", hx-target="#taskPanel", hx-swap="outerHTML")
 		.card-body.p-3
 			.input-group
-				input.form-control(name="title", value=draft.title, placeholder=ctx.t("task.titlePlaceholder"), maxlength="200", required, aria-label=ctx.t("task.title"), class=(newError && v.error.on("title") ? "is-invalid" : ""))
+				input.form-control(name="title", value=taskDraft.title, placeholder=ctx.t("task.titlePlaceholder"), maxlength="200", required, aria-label=ctx.t("task.title"), class=(taskNewError && v.error.on("title") ? "is-invalid" : ""))
 				button.btn.btn-primary(type="submit")
 					i.ti.ti-plus.me-1
 					| #{ctx.t("task.add")}
-			- if (newError)
+			- if (taskNewError)
 				.text-danger.small.mt-1 #{ctx.errorText(v.error)}
 			.row.g-2.mt-1
 				.col-sm-6(class=(v.diagramId.length ? "" : "col-lg-3"))
 					select.form-select.form-select-sm(name="assigneeId", aria-label=ctx.t("task.assignee"))
 						option(value="") #{ctx.t("task.noAssignee")}
-						- foreach (p; v.people)
-							option(value=p.id, selected=(p.id == draft.assigneeId)) #{p.displayName}
+						- foreach (person; v.people)
+							option(value=person.id, selected=(person.id == taskDraft.assigneeId)) #{person.displayName}
 				.col-sm-6(class=(v.diagramId.length ? "" : "col-lg-3"))
-					input.form-control.form-control-sm(type="date", name="dueDate", value=draft.dueDate, title=ctx.t("task.dueDate"), aria-label=ctx.t("task.dueDate"), class=(newError && v.error.on("dueDate") ? "is-invalid" : ""))
+					input.form-control.form-control-sm(type="date", name="dueDate", value=taskDraft.dueDate, title=ctx.t("task.dueDate"), aria-label=ctx.t("task.dueDate"), class=(taskNewError && v.error.on("dueDate") ? "is-invalid" : ""))
 				.col-sm-6(class=(v.diagramId.length ? "" : "col-lg-3"))
 					select.form-select.form-select-sm(name="priority", aria-label=ctx.t("task.priority"))
 						- foreach (pr; ["normal", "high", "low"])
-							option(value=pr, selected=(pr == (draft.priority.length ? draft.priority : "normal"))) #{ctx.t("task.priority." ~ pr)}
+							option(value=pr, selected=(pr == (taskDraft.priority.length ? taskDraft.priority : "normal"))) #{ctx.t("task.priority." ~ pr)}
 				- if (!v.diagramId.length)
 					.col-sm-6.col-lg-3
 						select.form-select.form-select-sm(name="diagramId", aria-label=ctx.t("task.diagram"))
 							option(value="") #{ctx.t("task.wholeProject")}
 							- foreach (d; v.diagrams)
-								option(value=d.id, selected=(d.id == draft.diagramId)) #{d.name}
+								option(value=d.id, selected=(d.id == taskDraft.diagramId)) #{d.name}
 				.col-12
-					textarea.form-control.form-control-sm(name="description", rows="1", placeholder=ctx.t("task.descriptionPlaceholder"), maxlength="5000") #{draft.description}
+					textarea.form-control.form-control-sm(name="description", rows="1", placeholder=ctx.t("task.descriptionPlaceholder"), maxlength="5000") #{taskDraft.description}
 	- if (v.tasks.length == 0)
 		.text-secondary.small.px-1 #{ctx.t("task.none")}
 	- else
 		.card
 			.list-group.list-group-flush
 				- foreach (t; v.tasks)
-					- auto editError = v.errorForm == "task:" ~ t.id;
+					- auto taskEditError = v.errorForm == "task:" ~ t.id;
 					.list-group-item.py-2(class=(t.isDone ? "task-done" : ""))
 						.d-flex.align-items-start.gap-2
 							form.mt-1(hx-post="/tasks/#{t.id}/status", hx-target="#taskPanel", hx-swap="outerHTML", hx-trigger="change")
@@ -86,7 +86,7 @@
 										button.dropdown-item.text-danger(type="submit")
 											i.ti.ti-trash.me-2
 											| #{ctx.t("action.delete")}
-						form.collapse.mt-2(id="taskEdit-#{t.id}", class=(editError ? "show" : ""), hx-post="/tasks/#{t.id}", hx-target="#taskPanel", hx-swap="outerHTML")
+						form.collapse.mt-2(id="taskEdit-#{t.id}", class=(taskEditError ? "show" : ""), hx-post="/tasks/#{t.id}", hx-target="#taskPanel", hx-swap="outerHTML")
 							input(type="hidden", name="scope", value=v.scope_)
 							.row.g-2
 								.col-12
@@ -102,8 +102,8 @@
 								.col-sm-6
 									select.form-select.form-select-sm(name="assigneeId", aria-label=ctx.t("task.assignee"))
 										option(value="") #{ctx.t("task.noAssignee")}
-										- foreach (p; v.people)
-											option(value=p.id, selected=(p.id == t.assigneeId)) #{p.displayName}
+										- foreach (person; v.people)
+											option(value=person.id, selected=(person.id == t.assigneeId)) #{person.displayName}
 								.col-sm-6
 									input.form-control.form-control-sm(type="date", name="dueDate", value=t.dueDate, aria-label=ctx.t("task.dueDate"))
 								- if (!v.diagramId.length)
@@ -114,8 +114,10 @@
 												option(value=d.id, selected=(d.id == t.diagramId)) #{d.name}
 								.col-12
 									textarea.form-control.form-control-sm(name="description", rows="2", maxlength="5000", placeholder=ctx.t("task.descriptionPlaceholder")) #{t.description}
-								- if (editError)
+								- if (taskEditError)
 									.col-12.text-danger.small #{ctx.errorText(v.error)}
 								.col-12.text-end
 									button.btn.btn-sm(type="button", data-bs-toggle="collapse", data-bs-target="#taskEdit-#{t.id}") #{ctx.t("action.cancel")}
 									button.btn.btn-sm.btn-primary.ms-1(type="submit") #{ctx.t("action.save")}
+- if (v.oob)
+	span#taskCount(hx-swap-oob="innerHTML") #{v.openTasks}
