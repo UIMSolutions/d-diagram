@@ -1,5 +1,5 @@
 {
-	"name": "diagramm",
+	"name": "d-diagram",
 	"description": "Diagramm: a diagram editor in the style of draw.io. Manage projects, persons and diagrams (shapes, connectors, templates, SVG/PNG/JSON export). vibe.d backend (clean hexagonal architecture), tabler.io + htmx frontend, runs in a browser or as a WebView desktop app (German/English).",
 	"authors": ["UIMSolutions"],
 	"license": "Apache-2.0",
