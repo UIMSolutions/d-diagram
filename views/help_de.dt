@@ -22,6 +22,21 @@ p
 	| Die Suche filtert sofort während der Eingabe. <strong>Löschen</strong> entfernt das Projekt mit allen
 	| Diagrammen. Über <strong>Exportieren</strong> erhalten Sie eine JSON-Datei mit Projekt, Diagrammen und
 	| beteiligten Personen, die sich in einer anderen Installation wieder <strong>importieren</strong> lässt.
+	| Aufgaben, Kommentare und Anhänge sind darin enthalten.
+
+h2#tasks Aufgaben &amp; Kommentare
+p
+	| Projekte und Diagramme haben <strong>Aufgaben</strong> und <strong>Kommentare</strong>. Auf der
+	| Projektseite stehen sie in eigenen Reitern und zeigen auch die Einträge aller Diagramme des Projekts
+	| (mit einem Verweis auf das Diagramm). Im Editor öffnet <i class="ti ti-checklist"></i> rechts oben eine
+	| Seitenleiste mit den Aufgaben und Kommentaren des Diagramms; die Zahlen daneben sind die offenen Aufgaben
+	| und die Kommentare.
+ul
+	li <strong>Aufgaben</strong> haben einen Titel, optional eine Beschreibung, eine zuständige Person, ein Fälligkeitsdatum und eine Priorität. Das Kästchen hakt eine Aufgabe ab; über <i class="ti ti-dots-vertical"></i> setzen Sie „In Arbeit“, bearbeiten oder löschen sie. Offene Aufgaben stehen oben, nach Fälligkeit sortiert; überfällige sind rot markiert und erscheinen auch auf der Übersicht.
+	li <strong>Kommentare</strong> haben einen Verfasser aus der Personenliste (die letzte Auswahl wird gemerkt) und lassen sich bearbeiten und löschen. Die neuesten stehen oben.
+p
+	| Die Personenseite listet die Aufgaben, für die jemand zuständig ist. Wird eine Person gelöscht, bleiben
+	| ihre Aufgaben und Kommentare erhalten, nur ohne Namen.
 
 h2#persons Personen
 p
@@ -125,6 +140,14 @@ p
 	| gestrichelt, Deckkraft, Position und Größe sowie ein optionaler Link. Bei Mehrfachauswahl lassen sich
 	| Füllung und Linienfarbe für alle gleichzeitig setzen. <i class="ti ti-stack-front"></i>/<i class="ti ti-stack-back"></i>
 	| ändern die Reihenfolge (vorne/hinten).
+p
+	| <strong>Notizen und Anhänge:</strong> Ist genau eine Form oder ein Verbinder ausgewählt, stehen unten im
+	| Formatbereich <i class="ti ti-notes"></i> <em>Notizen</em> (freier Text, wird mit dem Diagramm gespeichert,
+	| aber nicht gezeichnet) und <i class="ti ti-paperclip"></i> <em>Anhänge</em>. <em>Datei anhängen</em> lädt
+	| eine oder mehrere Dateien hoch (je höchstens 15&nbsp;MB); ungespeicherte Änderungen werden vorher
+	| gespeichert. Ein Klick auf den Namen lädt die Datei herunter. Elemente mit Notizen oder Anhängen tragen im
+	| Editor kleine Symbole; in Exporten erscheinen sie nicht. Löschen Sie ein Element, bleiben seine Anhänge
+	| erhalten (ohne Auswahl unter <em>Anhänge ohne Element</em>) – Rückgängig holt das Element zurück.
 
 h2#shortcuts Tastenkürzel
 table.table.table-sm
@@ -230,6 +253,10 @@ pre.
 	POST   /api/v1/projects/{id}/diagrams   {"name": "…", "templateName": "flowchart"}
 	GET    /api/v1/diagrams/{id}
 	PUT    /api/v1/diagrams/{id}            {"document": {…}, "revision": 3}
+	GET    /api/v1/projects/{id}/tasks      · POST {"title": "…", "dueDate": "2027-01-31", "diagramId": "…"}
+	POST   /api/v1/tasks/{id}/status        {"status": "done"}
+	GET    /api/v1/projects/{id}/comments   · POST {"text": "…", "authorId": "…"}
+	GET    /api/v1/diagrams/{id}/tasks · /comments · /attachments
 	GET    /health · /metrics · /api/v1/activity
 p Ist <code>DIAGRAMM_API_TOKEN</code> gesetzt, brauchen schreibende Aufrufe den Header <code>Authorization: Bearer &lt;token&gt;</code>.
 

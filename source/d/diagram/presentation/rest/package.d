@@ -58,6 +58,44 @@ interface IDiagrammApi
 	@path("/diagrams/:id") @method(HTTPMethod.DELETE)
 	void removeDiagram(string _id);
 
+	/// Tasks of a project, including those of its diagrams.
+	@path("/projects/:id/tasks") @method(HTTPMethod.GET)
+	Json listProjectTasks(string _id);
+
+	@path("/projects/:id/tasks") @method(HTTPMethod.POST)
+	Json addTask(string _id, string title, string description = "", string status = "open",
+			string priority = "normal", string assigneeId = "", string dueDate = "", string diagramId = "");
+
+	@path("/diagrams/:id/tasks") @method(HTTPMethod.GET)
+	Json listDiagramTasks(string _id);
+
+	@path("/tasks/:id") @method(HTTPMethod.GET)
+	Json readTask(string _id);
+
+	/// Sets the status: open, inProgress or done.
+	@path("/tasks/:id/status") @method(HTTPMethod.POST)
+	Json changeTaskStatus(string _id, string status);
+
+	@path("/tasks/:id") @method(HTTPMethod.DELETE)
+	void removeTask(string _id);
+
+	/// Comments of a project, including those of its diagrams (newest first).
+	@path("/projects/:id/comments") @method(HTTPMethod.GET)
+	Json listProjectComments(string _id);
+
+	@path("/projects/:id/comments") @method(HTTPMethod.POST)
+	Json addComment(string _id, string text, string authorId = "", string diagramId = "");
+
+	@path("/diagrams/:id/comments") @method(HTTPMethod.GET)
+	Json listDiagramComments(string _id);
+
+	@path("/comments/:id") @method(HTTPMethod.DELETE)
+	void removeComment(string _id);
+
+	/// Attachments of a diagram's elements (metadata; content at /attachments/<id>).
+	@path("/diagrams/:id/attachments") @method(HTTPMethod.GET)
+	Json listAttachments(string _id);
+
 	/// Installed diagram type plugins (summary).
 	@path("/plugins") @method(HTTPMethod.GET)
 	Json listPlugins();
@@ -129,6 +167,57 @@ class DiagrammApi : IDiagrammApi
 	}
 
 	void removeDiagram(string id) @trusted { guard(() { app.diagrams.deleteDiagram(id); return Json.undefined; }); }
+
+	Json listProjectTasks(string id) @trusted { return guard(() => serializeToJson(app.tasks.listTasks(id))); }
+
+	Json addTask(string id, string title, string description, string status, string priority, string assigneeId,
+			string dueDate, string diagramId) @trusted
+	{
+		return guard(() => serializeToJson(app.tasks.createTask(id, TaskInput(title, description, status, priority,
+				assigneeId, dueDate, diagramId))));
+	}
+
+	Json listDiagramTasks(string id) @trusted
+	{
+		return guard(() {
+			auto d = app.diagrams.getDiagram(id);
+			return serializeToJson(app.tasks.listTasks(d.projectId, d.id));
+		});
+	}
+
+	Json readTask(string id) @trusted { return guard(() => serializeToJson(app.tasks.getTask(id))); }
+
+	Json changeTaskStatus(string id, string status) @trusted
+	{
+		return guard(() => serializeToJson(app.tasks.setTaskStatus(id, status)));
+	}
+
+	void removeTask(string id) @trusted { guard(() { app.tasks.deleteTask(id); return Json.undefined; }); }
+
+	Json listProjectComments(string id) @trusted { return guard(() => serializeToJson(app.comments.listComments(id))); }
+
+	Json addComment(string id, string text, string authorId, string diagramId) @trusted
+	{
+		return guard(() => serializeToJson(app.comments.addComment(id, CommentInput(text, authorId, diagramId))));
+	}
+
+	Json listDiagramComments(string id) @trusted
+	{
+		return guard(() {
+			auto d = app.diagrams.getDiagram(id);
+			return serializeToJson(app.comments.listComments(d.projectId, d.id));
+		});
+	}
+
+	void removeComment(string id) @trusted { guard(() { app.comments.deleteComment(id); return Json.undefined; }); }
+
+	Json listAttachments(string id) @trusted
+	{
+		return guard(() {
+			app.diagrams.getDiagram(id);
+			return serializeToJson(app.attachments.listAttachments(id));
+		});
+	}
 
 	Json listPlugins() @trusted
 	{

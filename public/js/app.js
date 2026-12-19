@@ -19,4 +19,15 @@
     var el = ev.target;
     if (el.hasAttribute && el.hasAttribute("data-autosubmit") && el.form) el.form.submit();
   });
+  // tabs that follow the URL hash (project page: #tasks, #comments)
+  var hashTabs = document.querySelector("[data-hash-tabs]");
+  if (hashTabs) {
+    if (location.hash) {
+      var tab = hashTabs.querySelector('a[data-bs-toggle="tab"][href="' + location.hash.replace(/"/g, "") + '"]');
+      if (tab) tab.click();
+    }
+    hashTabs.addEventListener("shown.bs.tab", function (ev) {
+      history.replaceState(null, "", ev.target.getAttribute("href"));
+    });
+  }
 })();

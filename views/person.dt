@@ -39,7 +39,21 @@ block content
 							.datagrid-title #{ctx.t("person.notes")}
 							p.text-pre-wrap.mb-0 #{p.notes}
 		.col-lg-8
-			- if (!inv.leads.length && !inv.memberOf.length && !inv.owns.length)
+			- if (inv.tasks.length)
+				.card.mb-3
+					.card-header
+						h3.card-title
+							i.ti.ti-checklist.me-2
+							| #{ctx.t("task.assigned")}
+					.list-group.list-group-flush
+						- foreach (t; inv.tasks)
+							a.list-group-item.list-group-item-action(href="/projects/#{t.projectId}#tasks", class=(t.isDone ? "task-done" : ""))
+								.d-flex.align-items-center.gap-2
+									span.flex-fill.task-title.text-truncate #{t.title}
+									span.badge(class="bg-" ~ ctx.taskStatusColor(t.status) ~ "-lt") #{ctx.taskStatusLabel(t.status)}
+									- if (t.dueDate.length)
+										span.badge(class=(t.isOverdue(today) ? "bg-red text-red-fg" : "bg-secondary-lt")) #{ctx.date(t.dueDate)}
+			- if (!inv.leads.length && !inv.memberOf.length && !inv.owns.length && !inv.tasks.length)
 				.card
 					.card-body.text-secondary #{ctx.t("person.noInvolvement")}
 			- if (inv.leads.length)

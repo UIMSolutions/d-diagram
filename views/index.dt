@@ -49,6 +49,24 @@ block content
 						.card-body.p-2
 							.fw-bold.text-truncate #{d.name}
 							.small.text-secondary.text-truncate #{projectNames.get(d.projectId, "")}
+	- if (stats.overdueTasks.length)
+		.card.mb-3.border-danger
+			.card-header
+				h3.card-title.text-danger
+					i.ti.ti-alarm.me-2
+					| #{ctx.t("task.overdue")}
+				.card-actions.text-secondary.small #{ctx.t("task.openCount")}: #{stats.openTasks}
+			.list-group.list-group-flush
+				- foreach (t; stats.overdueTasks)
+					a.list-group-item.list-group-item-action(href="/projects/#{t.projectId}#tasks")
+						.d-flex.align-items-center.gap-2
+							span.flex-fill.text-truncate #{t.title}
+							- if (t.assigneeId.length)
+								span.small.text-secondary.text-nowrap
+									i.ti.ti-user.me-1
+									| #{names.get(t.assigneeId, "?")}
+							span.small.text-secondary.text-truncate #{projectNames.get(t.projectId, "")}
+							span.badge.bg-red.text-red-fg #{ctx.date(t.dueDate)}
 	.row.row-cards
 		.col-lg-6
 			.card

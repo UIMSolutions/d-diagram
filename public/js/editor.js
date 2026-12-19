@@ -28,6 +28,8 @@
   var mode = null;             // current pointer interaction
   var spaceDown = false;
   var editing = null;          // {id, kind: "shape"|"edge", original}
+  var attachments = data.attachments || [];   // files attached to elements (not part of the undo history)
+  var savedIds = elementIds(doc);             // element ids the server knows (attachments need a saved element)
 
   var SHAPES = [
     ["basic", ["rectangle", "rounded", "ellipse", "triangle", "hexagon", "cloud", "text"]],
@@ -44,11 +46,11 @@
   // ------------------------------------------------------------ model utils
   function shapeDefaults() {
     return { id: "", kind: "rectangle", x: 0, y: 0, w: 120, h: 60, text: "", fill: "#ffffff", stroke: "#1f2937",
-      strokeWidth: 1.5, dashed: false, textColor: "#1f2937", fontSize: 14, bold: false, italic: false, opacity: 1, link: "", type: "" };
+      strokeWidth: 1.5, dashed: false, textColor: "#1f2937", fontSize: 14, bold: false, italic: false, opacity: 1, link: "", type: "", notes: "" };
   }
   function edgeDefaults() {
     return { id: "", sourceId: "", targetId: "", label: "", routing: "orthogonal", startArrow: "none", endArrow: "arrow",
-      stroke: "#1f2937", strokeWidth: 1.5, dashed: false, fontSize: 12 };
+      stroke: "#1f2937", strokeWidth: 1.5, dashed: false, fontSize: 12, notes: "" };
   }
   function normalizeDoc(d) {
     d = d || {};
@@ -61,6 +63,13 @@
     });
     return out;
   }
+  function elementIds(d) {
+    var ids = {};
+    d.shapes.forEach(function (s) { ids[s.id] = true; });
+    d.edges.forEach(function (e) { ids[e.id] = true; });
+    return ids;
+  }
+  function attachmentsOf(id) { return attachments.filter(function (a) { return a.elementId === id; }); }
   function newId(prefix) {
     var id;
     do { id = (prefix || "x") + Math.random().toString(36).slice(2, 10); } while (findShape(id) || findEdge(id));
@@ -485,8 +494,25 @@
       if (deco) out += '<path d="' + deco + '" fill="none" stroke="' + s.stroke + '" stroke-width="' + s.strokeWidth + '"/>';
     }
     if (!(editing && editing.id === s.id)) out += shapeTextMarkup(s);
+    if (interactive) out += badgesMarkup(s.id, s.notes, s.x + s.w - 12, s.y - 13);
     return out + "</g>";
   }
+  /// Small markers (editor only) for elements with notes or attachments, right-aligned at (x, y).
+  function badgesMarkup(id, notes, x, y) {
+    var icons = [];
+    if (notes) icons.push(["\ueb6e", t("ed.notes")]);
+    var n = attachmentsOf(id).length;
+    if (n) icons.push(["\ueb02", t("ed.attachments") + ": " + n]);
+    var out = "";
+    icons.forEach(function (ic, i) {
+      var cx = x - i * 20, cy = y;
+      out += '<g class="el-badges"><title>' + esc(ic[1]) + "</title>" +
+        '<circle class="el-badge-bg" cx="' + n2(cx) + '" cy="' + n2(cy) + '" r="9"/>' +
+        '<text class="el-badge" x="' + n2(cx) + '" y="' + n2(cy + 4.5) + '" text-anchor="middle">' + ic[0] + "</text></g>";
+    });
+    return out;
+  }
+  function n2(v) { return Math.round(v * 100) / 100; }
   function edgeMarkup(e, interactive, bg) {
     var a = findShape(e.sourceId), b = findShape(e.targetId);
     if (!a || !b) return "";
@@ -503,6 +529,10 @@
       out += '<rect x="' + n(p[0] - lw / 2) + '" y="' + n(p[1] - e.fontSize * 0.75) + '" width="' + n(lw) + '" height="' + n(e.fontSize * 1.5) +
         '" fill="' + (bg === "none" ? "#ffffff" : bg) + '" opacity="0.9"' + (interactive ? ' class="edge-label"' : "") + "/>";
       out += textMarkup(e.label, p[0], p[1], e.fontSize, c, false, false, 0);
+    }
+    if (interactive && (e.notes || attachmentsOf(e.id).length)) {
+      var bp = labelPoint(a, b);
+      out += badgesMarkup(e.id, e.notes, bp[0] + 10, bp[1] - (e.label ? e.fontSize + 6 : 12));
     }
     return out + "</g>";
   }
@@ -1165,7 +1195,112 @@
   var panel = document.getElementById("formatPanel");
   function showSection(id) {
     ["fmtNone", "fmtShape", "fmtEdge", "fmtMulti"].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
+    document.getElementById("fmtInfo").hidden = id !== "fmtShape" && id !== "fmtEdge";
   }
+  var infoNotes = panel.querySelector("[data-info=notes]");
+  var attachBox = document.getElementById("attachBox");
+  var attachList = document.getElementById("attachList");
+  var attachFile = document.getElementById("attachFile");
+  var orphanBox = document.getElementById("orphanBox");
+  var orphanList = document.getElementById("orphanList");
+  function fileSize(b) {
+    if (b < 1024) return b + " B";
+    if (b < 1048576) return Math.round(b / 1024) + " KB";
+    return (b / 1048576).toFixed(1) + " MB";
+  }
+  function attachItems(list, ul) {
+    ul.innerHTML = "";
+    list.forEach(function (a) {
+      var li = document.createElement("li");
+      var icon = document.createElement("i");
+      icon.className = "ti " + (/^image\//.test(a.mimeType) ? "ti-photo" : a.mimeType === "application/pdf" ? "ti-file-type-pdf" : "ti-file");
+      var link = document.createElement("a");
+      link.className = "attach-name";
+      link.href = "/attachments/" + encodeURIComponent(a.id);
+      link.textContent = a.name;
+      link.title = a.name;
+      link.setAttribute("download", a.name);
+      var size = document.createElement("span");
+      size.className = "attach-size";
+      size.textContent = fileSize(a.size);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn btn-sm btn-ghost-danger btn-icon";
+      del.title = t("action.delete");
+      del.setAttribute("aria-label", t("action.delete") + ": " + a.name);
+      del.innerHTML = '<i class="ti ti-trash"></i>';
+      del.addEventListener("click", function () { deleteAttachment(a); });
+      li.append(icon, link, size, del);
+      ul.appendChild(li);
+    });
+  }
+  function updateInfoPanel(el) {
+    // another element: replace the text even while the field has the focus
+    if (infoNotes.dataset.for !== el.id) { infoNotes.value = el.notes || ""; infoNotes.dataset.for = el.id; }
+    else setInput(infoNotes, el.notes || "");
+    attachBox.hidden = !data.attachmentUrl;
+    if (data.attachmentUrl) attachItems(attachmentsOf(el.id), attachList);
+  }
+  function updateOrphans() {
+    var ids = elementIds(doc);
+    var orphans = attachments.filter(function (a) { return !ids[a.elementId]; });
+    orphanBox.hidden = !orphans.length;
+    attachItems(orphans, orphanList);
+  }
+  function deleteAttachment(a) {
+    if (!window.confirm(t("ed.attachDeleteConfirm").replace("%s", a.name))) return;
+    fetch("/attachments/" + encodeURIComponent(a.id) + "/delete", { method: "POST", credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .then(function () {
+        attachments = attachments.filter(function (x) { return x.id !== a.id; });
+        render();
+      })
+      .catch(function () { window.alert(t("ed.attachFailed")); });
+  }
+  /// Resolves once nothing is unsaved (attachments need the element on the server).
+  function whenSaved() {
+    return new Promise(function (resolve, reject) {
+      if (dirty || saving) save();
+      var waited = 0;
+      (function poll() {
+        if (!dirty && !saving) return resolve();
+        if ((waited += 100) > 15000) return reject(new Error("save"));
+        setTimeout(poll, 100);
+      })();
+    });
+  }
+  function uploadFiles(elementId, files) {
+    var max = 15 * 1024 * 1024;
+    var tooBig = files.filter(function (f) { return f.size > max; });
+    if (tooBig.length) window.alert(t("error.fileTooLarge") + ": " + tooBig.map(function (f) { return f.name; }).join(", "));
+    files = files.filter(function (f) { return f.size <= max; });
+    if (!files.length) return;
+    setStatus("ed.attachUploading");
+    whenSaved().then(function () {
+      if (!savedIds[elementId]) throw new Error(t("ed.saveFailed"));
+      return files.reduce(function (p, f) {
+        return p.then(function () {
+          var form = new FormData();
+          form.append("elementId", elementId);
+          form.append("file", f, f.name);
+          return fetch(data.attachmentUrl, { method: "POST", body: form, credentials: "same-origin", headers: { "Accept": "application/json" } })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+            .then(function (res) {
+              if (!res.ok) throw new Error(res.body.error || t("ed.attachFailed"));
+              attachments.push(res.body);
+              render();
+            });
+        });
+      }, Promise.resolve());
+    }).then(function () { setStatus("ed.saved", "text-success"); })
+      .catch(function (e) { setStatus("ed.attachFailed", "text-danger"); window.alert(t("ed.attachFailed") + (e && e.message ? ": " + e.message : "")); });
+  }
+  document.getElementById("attachAdd").addEventListener("click", function () { attachFile.click(); });
+  attachFile.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(attachFile.files || []);
+    attachFile.value = "";
+    if (selection.length === 1 && files.length) uploadFiles(selection[0], files);
+  });
   function setInput(el, v) {
     if (document.activeElement === el) return;
     if (el.type === "checkbox") el.checked = !!v;
@@ -1177,6 +1312,7 @@
     if (!selection.length) {
       showSection("fmtNone");
       panel.querySelectorAll("[data-doc]").forEach(function (el) { setInput(el, doc[el.dataset.doc]); });
+      updateOrphans();
     } else if (selection.length === 1 && shapes.length === 1) {
       showSection("fmtShape");
       var s = shapes[0];
@@ -1184,10 +1320,12 @@
         if (el.hasAttribute("data-none")) el.checked = s[el.dataset.prop] === "none";
         else setInput(el, s[el.dataset.prop]);
       });
+      updateInfoPanel(s);
     } else if (selection.length === 1 && edges.length === 1) {
       showSection("fmtEdge");
       var e = edges[0];
       panel.querySelectorAll("[data-eprop]").forEach(function (el) { setInput(el, e[el.dataset.eprop]); });
+      updateInfoPanel(e);
     } else {
       showSection("fmtMulti");
     }
@@ -1218,6 +1356,11 @@
       if (!e) return;
       var ep = el.dataset.eprop;
       change(function () { e[ep] = v; }, e.id + "." + ep);
+    } else if (el.dataset.info) {
+      var target = selectedShapes()[0] || selectedEdges()[0];
+      if (!target) return;
+      var ip = el.dataset.info;
+      change(function () { target[ip] = v; }, target.id + "." + ip);
     } else if (el.dataset.multi) {
       var shapes = selectedShapes();
       change(function () { shapes.forEach(function (x) { x[el.dataset.multi] = v; }); }, "multi." + el.dataset.multi);
@@ -1392,12 +1535,14 @@
     dirty = false;
     setStatus("ed.saving");
     var body = JSON.stringify({ revision: revision, document: doc });
+    var sentIds = elementIds(doc);
     fetch(data.saveUrl, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: body, credentials: "same-origin" })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
         saving = false;
         if (res.status === 200) {
           revision = res.body.revision;
+          savedIds = sentIds;
           if (dirty || saveAgain) { saveAgain = false; dirty = true; save(); }
           else setStatus("ed.saved", "text-success");
         } else if (res.status === 409) {

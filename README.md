@@ -27,7 +27,15 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
   - Export als PNG, SVG, JSON, draw.io, PowerPoint (`.pptx`) und Visio (`.vsdx`);
     Import von JSON und draw.io (`.drawio`, `.xml`, `.drawio.svg`)
 - **Projekte**: Name, Kürzel (eindeutig), Beschreibung, Status, Zeitraum, Leitung, Team; Suche und
-  Statusfilter (htmx), Projekt-Export/-Import als JSON (inkl. Diagramme und Personen)
+  Statusfilter (htmx), Projekt-Export/-Import als JSON (inkl. Diagramme, Personen, Aufgaben,
+  Kommentare und Anhänge)
+- **Aufgaben und Kommentare** für Projekte und Diagramme: Aufgaben mit Status (offen, in Arbeit,
+  erledigt), Priorität, Zuständigkeit und Fälligkeit; Kommentare mit Verfasser. Auf der Projektseite
+  (Reiter, mit den Einträgen aller Diagramme), im Editor als Seitenleiste; überfällige Aufgaben auf der
+  Übersicht, zugewiesene auf der Personenseite
+- **Notizen und Anhänge** an jeder Form und jedem Verbinder (Editor, Formatbereich): Notizen sind Teil
+  des Diagramms, Anhänge (bis 15 MB je Datei) liegen unter `<dataDir>/attachments/`; Elemente mit
+  Notizen oder Anhängen tragen im Editor eine Markierung
 - **Personen**: Titel, Name, Funktion, Organisation, Kontakt, Notizen; Personenseite mit allen
   Zuordnungen; Löschen entfernt die Zuordnungen, Projekte und Diagramme bleiben erhalten
 - **draw.io-Import** auf der Projektseite: jede Seite einer draw.io-/diagrams.net-Datei wird ein
@@ -87,15 +95,16 @@ Die Sprache der Oberfläche richtet sich nach Cookie (Umschalter oben rechts), d
 
 ```
 source/uim/diagramm/
-├── domain/          Entities (Person, Project, Diagram, CustomTemplate), Value Types (DiagramDocument, Shape, Edge,
+├── domain/          Entities (Person, Project, Diagram, CustomTemplate, Task, Comment, Attachment), Value Types (DiagramDocument, Shape, Edge,
 │                    Color, ISO-Datum), Enumerationen, reine Services (Geometrie, Vorlagen), Exceptions
-├── application/     Use Cases (Personen, Projekte, Diagramme, Vorlagen), Services (Statistik, SVG-Renderer,
+├── application/     Use Cases (Personen, Projekte, Diagramme, Vorlagen, Aufgaben, Kommentare, Anhänge), Services (Statistik, SVG-Renderer,
 │                    Beispieldaten), DTOs
 ├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
 ├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),
 │                    exporters (draw.io, PowerPoint, Visio), plugins (Manifest-Format),
 │                    monitoring, workers (Event-Bus), serialization, clients
-├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory), mappers, records
+├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory, Blob-Speicher für Anhänge),
+│                    mappers, records
 ├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http
 │                    (Middleware, statische Dateien, Health, Fehlerseiten), cli, webview (Desktop)
 └── bootstrap.d      Composition Root
@@ -125,7 +134,10 @@ Weitere Dokumentation: [docs/naf.md](docs/naf.md) (NAF-v4-Beschreibung), [docs/u
 
 ## Bekannte Einschränkungen
 
-- Kein Mehrbenutzer-Login; gedacht für lokale bzw. vertrauenswürdige Umgebungen
+- Kein Mehrbenutzer-Login; gedacht für lokale bzw. vertrauenswürdige Umgebungen. Den Verfasser eines
+  Kommentars wählt man aus der Personenliste (die Auswahl wird per Cookie gemerkt)
+- Notizen und Anhänge gehen nicht in die Exporte nach draw.io, PowerPoint und Visio; das JSON-Format und
+  der Projekt-Export enthalten sie
 - Verbindungen haben keine frei setzbaren Stützpunkte (Routing automatisch)
 - PowerPoint- und Visio-Export: Verbindungen in PowerPoint sind nicht an die Formen angeklebt;
   Visio-Beschriftungen von Verbindern haben keinen Hintergrund. Getestet mit LibreOffice, nicht mit

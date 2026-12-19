@@ -84,6 +84,40 @@ check 400 /plugins/uml/delete -X POST -H "HX-Request: true"
 check 200 /plugins/smoke/delete -X POST -H "HX-Request: true"
 check 404 /plugins/smoke
 
+# tasks and comments (htmx panels and REST), attachments of diagram elements
+for u in /projects/$P/tasks /projects/$P/comments /diagrams/$D/tasks /diagrams/$D/comments \
+	/api/v1/projects/$P/tasks /api/v1/projects/$P/comments /api/v1/diagrams/$D/tasks /api/v1/diagrams/$D/attachments; do check 200 "$u"; done
+check 200 /projects/$P/tasks -X POST -H "HX-Request: true" -d title=Smoke-Aufgabe -d priority=high -d dueDate=2026-01-31
+check 200 /diagrams/$D/tasks -X POST -H "HX-Request: true" -d title=Diagramm-Aufgabe
+check 303 /projects/$P/tasks -X POST -d title=Ohne-htmx
+curl -s -X POST -H "HX-Request: true" -d title=X -d dueDate=morgen $B/projects/$P/tasks | grep -q 'is-invalid' && echo "ok   task validation" || { echo "FAIL task validation"; FAIL=1; }
+TASK=$(curl -s $B/api/v1/projects/$P/tasks | json '[t["id"] for t in d if t["title"]=="Smoke-Aufgabe"][0]')
+check 200 /tasks/$TASK/status -X POST -H "HX-Request: true" -d status=done -d scope=p
+curl -s $B/api/v1/tasks/$TASK | json 'd["status"]' | grep -q done && echo "ok   task done" || { echo "FAIL task status"; FAIL=1; }
+check 200 /api/v1/projects/$P/tasks -X POST -H 'Content-Type: application/json' -d '{"title":"Per API","diagramId":"'$D'"}'
+check 400 /api/v1/projects/$P/tasks -X POST -H 'Content-Type: application/json' -d '{"title":"X","status":"egal"}'
+check 200 /projects/$P/comments -X POST -H "HX-Request: true" --data-urlencode "text=Smoke-Kommentar"
+check 200 /api/v1/projects/$P/comments -X POST -H 'Content-Type: application/json' -d '{"text":"Per API"}'
+COMMENT=$(curl -s $B/api/v1/projects/$P/comments | json 'd[0]["id"]')
+check 200 /comments/$COMMENT -X POST -H "HX-Request: true" --data-urlencode "text=Geändert" -d scope=p
+check 200 /comments/$COMMENT/delete -X POST -H "HX-Request: true" -d scope=p
+check 200 /tasks/$TASK/delete -X POST -H "HX-Request: true" -d scope=p
+check 404 /api/v1/tasks/$TASK
+EL=$(curl -s $B/api/v1/diagrams/$D | json 'd["document"]["shapes"][0]["id"]')
+ATT=$(mktemp)
+echo "Anhang" > "$ATT"
+check 200 /diagrams/$D/attachments -X POST -H "Accept: application/json" -F elementId=$EL -F "file=@$ATT;filename=Notiz.txt"
+check 422 /diagrams/$D/attachments -X POST -H "Accept: application/json" -F elementId=fehlt -F "file=@$ATT"
+rm -f "$ATT"
+AID=$(curl -s $B/api/v1/diagrams/$D/attachments | json 'd[0]["id"]')
+check 200 /attachments/$AID
+curl -s $B/attachments/$AID | grep -q Anhang && echo "ok   attachment content" || { echo "FAIL attachment content"; FAIL=1; }
+check 200 /attachments/$AID/delete -X POST
+check 404 /attachments/$AID
+DOCN=$(curl -s $B/api/v1/diagrams/$D | python3 -c 'import json,sys; d=json.load(sys.stdin); d["document"]["shapes"][0]["notes"]="Notiz"; print(json.dumps({"revision": d["revision"], "document": d["document"]}))')
+check 200 /diagrams/$D/content -X POST -H 'Content-Type: application/json' -d "$DOCN"
+curl -s $B/api/v1/diagrams/$D | json 'd["document"]["shapes"][0]["notes"]' | grep -q Notiz && echo "ok   element notes" || { echo "FAIL element notes"; FAIL=1; }
+
 check 200 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":"Api"}'
 check 400 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":""}'
 check 200 /diagrams/$D/delete -X POST -H "HX-Request: true"

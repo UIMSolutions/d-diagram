@@ -20,7 +20,21 @@ ul
 p
 	| The search filters while you type. <strong>Delete</strong> removes the project including all its
 	| diagrams. <strong>Export</strong> produces a JSON file with the project, its diagrams and the people
-	| involved, which you can <strong>import</strong> into another installation.
+	| involved, which you can <strong>import</strong> into another installation. Tasks, comments and
+	| attachments are included.
+
+h2#tasks Tasks &amp; comments
+p
+	| Projects and diagrams have <strong>tasks</strong> and <strong>comments</strong>. On the project page they
+	| have their own tabs and also show the entries of all the project's diagrams (with a link to the diagram).
+	| In the editor, <i class="ti ti-checklist"></i> at the top right opens a side panel with the diagram's tasks
+	| and comments; the numbers next to it are the open tasks and the comments.
+ul
+	li <strong>Tasks</strong> have a title and optionally a description, an assignee, a due date and a priority. The checkbox marks a task as done; the <i class="ti ti-dots-vertical"></i> menu sets “in progress”, edits or deletes it. Open tasks come first, sorted by due date; overdue ones are red and also appear on the dashboard.
+	li <strong>Comments</strong> have an author from the list of people (the last choice is remembered) and can be edited and deleted. The newest come first.
+p
+	| A person's page lists the tasks assigned to them. Deleting a person keeps their tasks and comments,
+	| just without the name.
 
 h2#persons People
 p

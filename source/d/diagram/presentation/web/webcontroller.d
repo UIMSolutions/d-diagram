@@ -186,7 +186,8 @@ class WebController
 		auto stats = app.statistics.dashboard();
 		auto events = app.events.recent(8);
 		auto projectNames = projectNameMap();
-		res.render!("index.dt", ctx, stats, events, projectNames);
+		auto names = nameMap(app.persons.listPersons());
+		res.render!("index.dt", ctx, stats, events, projectNames, names);
 	}
 
 	void loadDemo(HTTPServerRequest req, HTTPServerResponse res)
@@ -369,7 +370,8 @@ class WebController
 		auto inv = app.persons.involvement(req.params["id"]);
 		auto ctx = context(req, "person.title", "persons");
 		ctx.title = inv.person.displayName;
-		res.render!("person.dt", ctx, inv);
+		auto today = nowIso();
+		res.render!("person.dt", ctx, inv, today);
 	}
 
 	private void renderPersonForm(HTTPServerRequest req, HTTPServerResponse res, string id, PersonInput values, FormError error)
@@ -1071,7 +1073,7 @@ class WebController
 	/// Re-renders a panel for htmx; plain form posts go back to the page.
 	private void respondPanel(HTTPServerRequest req, HTTPServerResponse res, CollabView v, string which)
 	{
-		if (!isHtmx(req))
+		if (!isHtmx(req) && req.method != HTTPMethod.GET)
 		{
 			auto anchor = which == "task" ? "#tasks" : "#comments";
 			res.redirect(v.diagramId.length ? "/diagrams/" ~ v.diagramId : "/projects/" ~ v.projectId ~ anchor,
