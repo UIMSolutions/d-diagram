@@ -1,0 +1,37 @@
+{
+	"name": "diagramm",
+	"description": "Diagramm: a diagram editor in the style of draw.io. Manage projects, persons and diagrams (shapes, connectors, templates, SVG/PNG/JSON export). vibe.d backend (clean hexagonal architecture), tabler.io + htmx frontend, runs in a browser or as a WebView desktop app (German/English).",
+	"authors": ["UIMSolutions"],
+	"license": "Apache-2.0",
+	"copyright": "Copyright © 2026, UIMSolutions",
+	"targetPath": "build/bin",
+	"mainSourceFile": "source/app.d",
+	"sourcePaths": ["source"],
+	"importPaths": ["source"],
+	"stringImportPaths": ["views"],
+	"dependencies": {
+		"vibe-d": "~>0.10.7"
+	},
+	"buildRequirements": ["silenceDeprecations"],
+	"configurations": [
+		{
+			"name": "server",
+			"targetType": "executable",
+			"targetName": "diagramm"
+		},
+		{
+			"name": "desktop",
+			"targetType": "executable",
+			"targetName": "diagramm-desktop",
+			"versions": ["DiagrammDesktop"],
+			"dependencies": {
+				"webviewd": "~>1.0.2"
+			}
+		},
+		{
+			"name": "unittest",
+			"targetType": "executable",
+			"targetName": "diagramm-test"
+		}
+	]
+}

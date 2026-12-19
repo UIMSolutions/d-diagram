@@ -1,0 +1,16 @@
+/* Diagramm – additions to tabler.io */
+.text-pre-wrap { white-space: pre-wrap; }
+.min-w-0 { min-width: 0; }
+.diagram-card .diagram-thumb {
+  display: flex; align-items: center; justify-content: center;
+  height: 150px; padding: .75rem; background:
+    radial-gradient(circle, rgba(98,105,118,.18) 1px, transparent 1px) 0 0 / 14px 14px, var(--tblr-bg-surface-secondary, #f6f8fb);
+  border-bottom: 1px solid var(--tblr-border-color, #e6e7e9);
+  border-radius: var(--tblr-card-border-radius, 4px) var(--tblr-card-border-radius, 4px) 0 0;
+}
+.diagram-card .diagram-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.template-icon { font-size: 2rem; }
+.help-toc { top: 1rem; }
+.help-body h2 { margin-top: 2rem; padding-top: .5rem; scroll-margin-top: 1rem; }
+.help-body h2:first-child { margin-top: 0; }
+.help-body pre { background: var(--tblr-bg-surface-secondary, #f6f8fb); padding: .75rem; border-radius: 4px; }

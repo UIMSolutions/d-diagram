@@ -1,0 +1,10 @@
+extends layout
+
+block content
+	.empty
+		.empty-header #{code}
+		p.empty-title #{message}
+		.empty-action
+			a.btn.btn-primary(href="/")
+				i.ti.ti-arrow-left.me-1
+				| #{ctx.t("nav.dashboard")}

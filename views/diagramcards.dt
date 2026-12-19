@@ -1,0 +1,40 @@
+- if (list.length == 0)
+	.col-12
+		.text-secondary #{ctx.query.length ? ctx.t("common.noResults") : ctx.t("common.noEntries")}
+- foreach (d; list)
+	.col-sm-6.col-xl-4
+		.card.diagram-card
+			a.diagram-thumb(href="/diagrams/#{d.id}", title=ctx.t("diagram.openEditor"))
+				img(src="/diagrams/#{d.id}/preview.svg?r=#{d.revision}", alt=d.name, loading="lazy")
+			.card-body.p-3
+				.d-flex.align-items-start
+					.flex-fill.min-w-0
+						a.fw-bold.d-block.text-truncate(href="/diagrams/#{d.id}") #{d.name}
+						.small.text-secondary.text-truncate
+							a.link-secondary(href="/projects/#{d.projectId}") #{projectNames.get(d.projectId, "")}
+							- if (d.ownerId.length)
+								|  · #{names.get(d.ownerId, "")}
+						.small.text-secondary #{d.document.shapes.length} #{ctx.t("diagram.shapes")} · #{ctx.dateTime(d.updatedAt)}
+					.dropdown
+						a.btn.btn-sm.btn-icon.btn-ghost-secondary(href="#", data-bs-toggle="dropdown", aria-label=ctx.t("common.actions"))
+							i.ti.ti-dots-vertical
+						.dropdown-menu.dropdown-menu-end
+							a.dropdown-item(href="/diagrams/#{d.id}")
+								i.ti.ti-edit.me-2
+								| #{ctx.t("diagram.openEditor")}
+							a.dropdown-item(href="/diagrams/#{d.id}/edit")
+								i.ti.ti-settings.me-2
+								| #{ctx.t("diagram.edit")}
+							button.dropdown-item(hx-post="/diagrams/#{d.id}/duplicate")
+								i.ti.ti-copy.me-2
+								| #{ctx.t("action.duplicate")}
+							a.dropdown-item(href="/diagrams/#{d.id}/export.svg")
+								i.ti.ti-file-vector.me-2
+								| #{ctx.t("diagram.exportSvg")}
+							a.dropdown-item(href="/diagrams/#{d.id}/export.json")
+								i.ti.ti-file-code.me-2
+								| #{ctx.t("diagram.exportJson")}
+							.dropdown-divider
+							button.dropdown-item.text-danger(hx-post="/diagrams/#{d.id}/delete?card=1", hx-confirm=ctx.t("confirm.deleteDiagram"), hx-target="closest .col-sm-6", hx-swap="outerHTML")
+								i.ti.ti-trash.me-2
+								| #{ctx.t("action.delete")}

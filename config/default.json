@@ -1,0 +1,19 @@
+{
+	"host": "127.0.0.1",
+	"port": 8097,
+	"storage": "file",
+	"dataDir": "data",
+	"language": "de",
+	"logLevel": "info",
+	"tls": {
+		"enabled": false,
+		"certFile": "",
+		"keyFile": ""
+	},
+	"desktop": {
+		"title": "Diagramm",
+		"width": 1360,
+		"height": 880,
+		"debug": false
+	}
+}

@@ -1,0 +1,55 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/projects") #{ctx.t("nav.projects")}
+
+block content
+	form.card(method="post", action=(id.length ? "/projects/" ~ id : "/projects"))
+		.card-body
+			- if (error.any)
+				.alert.alert-danger #{ctx.errorText(error)}
+			.row.g-3
+				.col-md-8
+					label.form-label.required(for="name") #{ctx.t("project.name")}
+					input#name(class="form-control" ~ (error.on("name") ? " is-invalid" : ""), name="name", value=values.name, required, maxlength="150", autofocus)
+				.col-md-4
+					label.form-label(for="code") #{ctx.t("project.code")}
+					input#code(class="form-control text-uppercase" ~ (error.on("code") ? " is-invalid" : ""), name="code", value=values.code, maxlength="20")
+				.col-12
+					label.form-label(for="description") #{ctx.t("common.description")}
+					textarea#description.form-control(name="description", rows="3") #{values.description}
+				.col-md-4
+					label.form-label(for="status") #{ctx.t("project.status")}
+					select#status.form-select(name="status")
+						- import std.traits : EnumMembers;
+						- import uim.diagramm.domain.enumerations : ProjectStatus;
+						- foreach (s; [EnumMembers!ProjectStatus])
+							option(value=cast(string) s, selected=(values.status == cast(string) s)) #{ctx.statusLabel(s)}
+				.col-md-4
+					label.form-label(for="startDate") #{ctx.t("project.start")}
+					input#startDate(class="form-control" ~ (error.on("startDate") ? " is-invalid" : ""), type="date", name="startDate", value=values.startDate)
+				.col-md-4
+					label.form-label(for="endDate") #{ctx.t("project.end")}
+					input#endDate(class="form-control" ~ (error.on("endDate") ? " is-invalid" : ""), type="date", name="endDate", value=values.endDate)
+				.col-md-6
+					label.form-label(for="leadId") #{ctx.t("project.lead")}
+					select#leadId(class="form-select" ~ (error.on("leadId") ? " is-invalid" : ""), name="leadId")
+						option(value="") #{ctx.t("common.none")}
+						- foreach (pp; people)
+							option(value=pp.id, selected=(values.leadId == pp.id)) #{pp.displayName}
+				.col-md-6
+					label.form-label(for="memberIds") #{ctx.t("project.members")}
+					- import std.algorithm : canFind;
+					select#memberIds(class="form-select" ~ (error.on("memberIds") ? " is-invalid" : ""), name="memberIds", multiple, size="6")
+						- foreach (pp; people)
+							option(value=pp.id, selected=values.memberIds.canFind(pp.id)) #{pp.displayName}
+					.form-hint #{ctx.t("project.membersHint")}
+					- if (people.length == 0)
+						.form-hint
+							a(href="/persons/new") #{ctx.t("person.new")}
+		.card-footer.text-end
+			a.btn.btn-link(href=(id.length ? "/projects/" ~ id : "/projects")) #{ctx.t("action.cancel")}
+			button.btn.btn-primary(type="submit")
+				i.ti.ti-device-floppy.me-1
+				| #{ctx.t("action.save")}

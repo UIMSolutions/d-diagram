@@ -1,0 +1,177 @@
+h2#start Getting started
+p
+	| <strong>Diagramm</strong> is a diagram editor in the style of draw.io. Every diagram belongs to a
+	| <em>project</em>; <em>people</em> can be assigned to projects and diagrams.
+ol
+	li Add the people involved under <a href="/persons">People</a> (optional).
+	li Create a project under <a href="/projects">Projects</a> and choose its lead and team.
+	li In the project, click <strong>New diagram</strong>, pick a template and draw in the editor.
+p
+	| On the dashboard, <strong>Load example data</strong> creates a complete example (only while no project
+	| exists yet). Switch the language at the top right via <i class="ti ti-language"></i>; your choice is remembered.
+
+h2#projects Projects
+p A project groups related diagrams. Fields:
+ul
+	li <strong>Project name</strong> (required) and <strong>code</strong> (unique, stored in upper case)
+	li <strong>Status</strong>: planned, active, in review, completed, archived – the project list can be filtered by it
+	li <strong>Start/end</strong> – the end may not be before the start
+	li <strong>Project lead</strong> and <strong>team</strong> (multiple selection with Ctrl/Cmd)
+p
+	| The search filters while you type. <strong>Delete</strong> removes the project including all its
+	| diagrams. <strong>Export</strong> produces a JSON file with the project, its diagrams and the people
+	| involved, which you can <strong>import</strong> into another installation.
+
+h2#persons People
+p
+	| A person has a title, first and last name (required), job title, organisation, e-mail, phone and notes.
+	| The person page lists the projects the person leads or works on and the diagrams they are responsible
+	| for. Deleting a person removes all these assignments – projects and diagrams are kept.
+
+h2#diagrams Diagrams
+p
+	| When creating a diagram you choose a template: <em>Blank</em>, <em>Flowchart</em>, <em>Org chart</em> or
+	| <em>Network</em>. Each diagram card shows a preview. The <i class="ti ti-dots-vertical"></i> menu lets you
+	| edit properties, duplicate, download as SVG/JSON or delete. <a href="/diagrams">Diagrams</a> lists the
+	| diagrams of all projects.
+
+h2#editor Editor
+p The editor has three areas:
+ul
+	li <strong>Shapes</strong> (left): a click inserts a shape in the middle of the view, dragging drops it where you want it.
+	li <strong>Canvas</strong> (centre): select, move, resize, connect and edit text.
+	li <strong>Format</strong> (right): properties of the selection or of the diagram (background, grid).
+p
+	| <strong>Select:</strong> click a shape or connector; hold <kbd>Shift</kbd> to select several. Dragging on
+	| an empty area draws a selection box. <strong>Move:</strong> drag a shape or use the arrow keys.
+	| <strong>Resize:</strong> drag one of the eight handles; <kbd>Shift</kbd> keeps the aspect ratio.
+p
+	| <strong>View:</strong> <kbd>Ctrl</kbd> + mouse wheel zooms, the wheel scrolls. Hold <kbd>Space</kbd> or the
+	| middle mouse button to pan. <i class="ti ti-arrows-maximize"></i> fits the whole diagram.
+p
+	| <strong>Saving:</strong> with <em>Autosave</em> on, the editor saves one second after each change;
+	| otherwise press <kbd>Ctrl</kbd>+<kbd>S</kbd> or the <em>Save</em> button. If the diagram was changed in
+	| another window in the meantime, the editor reports a conflict instead of overwriting those changes.
+
+h2#shapes Shapes &amp; connectors
+p
+	| Available are general shapes (rectangle, rounded, ellipse, triangle, hexagon, cloud, text), flowchart
+	| shapes (start/end, subprocess, decision, input/output, document, database) plus note and actor.
+p
+	| <strong>Connect:</strong> select a shape – blue arrows appear on its four sides. Drag an arrow onto
+	| another shape to create a connector. A simple <em>click</em> on an arrow adds a copy of the shape in that
+	| direction and connects it right away.
+p
+	| Connectors follow their shapes when you move them. Routing (straight, orthogonal, curved), arrow heads at
+	| start and end, colour, width and label are set on the right.
+p
+	| <strong>Text:</strong> double-click a shape or connector (or press <kbd>F2</kbd>/<kbd>Enter</kbd>) to edit
+	| its text. <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line break, <kbd>Enter</kbd> or a click outside applies,
+	| <kbd>Esc</kbd> cancels. Double-clicking an empty spot adds a text box.
+
+h2#format Formatting
+p
+	| For shapes: text, font size and colour, bold/italic, fill (or none), line colour, width, dashed, opacity,
+	| position and size and an optional link. With several shapes selected, fill and line colour can be set for
+	| all of them at once. <i class="ti ti-stack-front"></i>/<i class="ti ti-stack-back"></i> change the order (front/back).
+
+h2#shortcuts Keyboard shortcuts
+table.table.table-sm
+	tbody
+		tr
+			td <kbd>Ctrl</kbd>+<kbd>S</kbd>
+			td Save
+		tr
+			td <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+			td Undo / redo
+		tr
+			td <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd>
+			td Copy / paste / duplicate
+		tr
+			td <kbd>Ctrl</kbd>+<kbd>A</kbd>
+			td Select all
+		tr
+			td <kbd>Del</kbd> / <kbd>Backspace</kbd>
+			td Delete selection
+		tr
+			td Arrow keys (with <kbd>Shift</kbd>)
+			td Move by 1 px (10 px)
+		tr
+			td <kbd>F2</kbd> / <kbd>Enter</kbd>
+			td Edit text
+		tr
+			td <kbd>Esc</kbd>
+			td Clear selection
+		tr
+			td <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>
+			td Fit to window
+
+h2#export Export &amp; import
+ul
+	li <strong>PNG</strong> – raster image at double resolution, e.g. for presentations
+	li <strong>SVG</strong> – vector graphic, scales without loss
+	li <strong>JSON</strong> – the complete content; load it into another diagram with <em>Import JSON</em>
+p Whole projects are exported and imported on the project page and in the project list.
+
+h2#desktop Desktop app
+p
+	| Besides the browser there is a desktop variant showing the same interface in a native window
+	| (WebView/WebKitGTK): <code>dub run -c desktop</code>. Data and features are identical.
+
+h2#config Configuration
+p Precedence (low → high): defaults → <code>config/default.json</code> → <code>~/.config/diagramm/config.json</code> → environment variables → command line.
+table.table.table-sm
+	thead
+		tr
+			th Variable
+			th Option
+			th Meaning
+	tbody
+		tr
+			td <code>DIAGRAMM_HOST</code>
+			td <code>--host</code>
+			td Bind address (default 127.0.0.1)
+		tr
+			td <code>DIAGRAMM_PORT</code>
+			td <code>--port</code>
+			td HTTP port (default 8097)
+		tr
+			td <code>DIAGRAMM_STORAGE</code>
+			td <code>--storage</code>
+			td <code>file</code> (JSON files) or <code>memory</code>
+		tr
+			td <code>DIAGRAMM_DATA_DIR</code>
+			td <code>--data-dir</code>
+			td Data directory (default <code>data</code>)
+		tr
+			td <code>DIAGRAMM_LANG</code>
+			td <code>--lang</code>
+			td Default language <code>de</code>/<code>en</code>
+		tr
+			td <code>DIAGRAMM_API_TOKEN</code>
+			td –
+			td Token for writing API calls
+		tr
+			td <code>DIAGRAMM_TLS_CERT</code>, <code>DIAGRAMM_TLS_KEY</code>
+			td –
+			td Enable HTTPS
+
+h2#api REST API
+p People, projects and diagrams are available as JSON under <code>/api/v1</code>, for example:
+pre.
+	GET    /api/v1/projects
+	GET    /api/v1/projects/{id}/diagrams
+	POST   /api/v1/projects/{id}/diagrams   {"name": "…", "templateName": "flowchart"}
+	GET    /api/v1/diagrams/{id}
+	PUT    /api/v1/diagrams/{id}            {"document": {…}, "revision": 3}
+	GET    /health · /metrics · /api/v1/activity
+p If <code>DIAGRAMM_API_TOKEN</code> is set, writing calls need the header <code>Authorization: Bearer &lt;token&gt;</code>.
+
+h2#faq FAQ
+dl
+	dt Where is my data stored?
+	dd In the data directory as <code>persons.json</code>, <code>projects.json</code> and <code>diagrams.json</code>. Copying these files is a complete backup.
+	dt Why does saving report a conflict?
+	dd The diagram was saved in another window. Reload the page; export your changes as JSON first if you want to keep them.
+	dt Can I align shapes exactly?
+	dd Yes: <em>Snap to grid</em> (right panel, nothing selected) snaps position and size; values can also be entered numerically.

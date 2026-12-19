@@ -1,0 +1,6 @@
+.yamlink/
+.dub/
+build/bin/
+*.o
+*.a
+data/*.json

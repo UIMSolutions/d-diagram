@@ -1,0 +1,213 @@
+doctype html
+html(lang=ctx.lang)
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width, initial-scale=1")
+		title #{d.name} · Diagramm
+		link(rel="icon", href="/img/favicon.svg", type="image/svg+xml")
+		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
+		link(rel="stylesheet", href="/vendor/tabler-icons/tabler-icons.min.css")
+		link(rel="stylesheet", href="/css/app.css")
+		link(rel="stylesheet", href="/css/editor.css")
+	body.editor-body
+		header.editor-toolbar
+			a.btn.btn-icon.btn-ghost-secondary(href="/projects/#{p.id}", title=ctx.t("action.back"), aria-label=ctx.t("action.back"), data-leave)
+				i.ti.ti-arrow-left
+			.editor-title.me-2
+				.small.text-secondary.text-truncate #{p.name}
+				strong.text-truncate #{d.name}
+			.vr
+			.btn-group
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="undo", title=ctx.t("ed.undo") ~ " (Ctrl+Z)", aria-label=ctx.t("ed.undo"))
+					i.ti.ti-arrow-back-up
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="redo", title=ctx.t("ed.redo") ~ " (Ctrl+Y)", aria-label=ctx.t("ed.redo"))
+					i.ti.ti-arrow-forward-up
+			.vr
+			.btn-group
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="delete", title=ctx.t("action.delete") ~ " (Del)", aria-label=ctx.t("action.delete"))
+					i.ti.ti-trash
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="duplicate", title=ctx.t("action.duplicate") ~ " (Ctrl+D)", aria-label=ctx.t("action.duplicate"))
+					i.ti.ti-copy
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="toFront", title=ctx.t("ed.toFront"), aria-label=ctx.t("ed.toFront"))
+					i.ti.ti-stack-front
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="toBack", title=ctx.t("ed.toBack"), aria-label=ctx.t("ed.toBack"))
+					i.ti.ti-stack-back
+			.vr
+			.btn-group.align-items-center
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="zoomOut", title=ctx.t("ed.zoomOut") ~ " (Ctrl+-)", aria-label=ctx.t("ed.zoomOut"))
+					i.ti.ti-zoom-out
+				button#zoomLabel.btn.btn-ghost-secondary.px-2(data-cmd="zoomReset", title=ctx.t("ed.zoomReset")) 100 %
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="zoomIn", title=ctx.t("ed.zoomIn") ~ " (Ctrl++)", aria-label=ctx.t("ed.zoomIn"))
+					i.ti.ti-zoom-in
+				button.btn.btn-icon.btn-ghost-secondary(data-cmd="zoomFit", title=ctx.t("ed.zoomFit") ~ " (Ctrl+Shift+H)", aria-label=ctx.t("ed.zoomFit"))
+					i.ti.ti-arrows-maximize
+			.vr
+			button#gridBtn.btn.btn-icon.btn-ghost-secondary(data-cmd="grid", title=ctx.t("ed.grid"), aria-label=ctx.t("ed.grid"))
+				i.ti.ti-grid-dots
+			.ms-auto
+			span#saveStatus.small.text-secondary.me-2
+			label.form-check.form-switch.mb-0.me-2.d-none.d-lg-inline-flex(title=ctx.t("ed.autosave"))
+				input#autosave.form-check-input(type="checkbox", checked)
+				span.form-check-label.small.ms-1 #{ctx.t("ed.autosave")}
+			.dropdown
+				button.btn.btn-ghost-secondary(data-bs-toggle="dropdown")
+					i.ti.ti-download.me-1
+					| #{ctx.t("action.export")}
+				.dropdown-menu.dropdown-menu-end
+					button.dropdown-item(data-cmd="exportPng")
+						i.ti.ti-photo.me-2
+						| #{ctx.t("ed.exportPng")}
+					button.dropdown-item(data-cmd="exportSvg")
+						i.ti.ti-file-vector.me-2
+						| #{ctx.t("ed.exportSvg")}
+					button.dropdown-item(data-cmd="exportJson")
+						i.ti.ti-file-code.me-2
+						| #{ctx.t("ed.exportJson")}
+					.dropdown-divider
+					button.dropdown-item(data-cmd="importJson")
+						i.ti.ti-upload.me-2
+						| #{ctx.t("ed.importJson")}
+			button.btn.btn-icon.btn-ghost-secondary(data-bs-toggle="modal", data-bs-target="#shortcutsModal", title=ctx.t("ed.shortcuts"), aria-label=ctx.t("ed.shortcuts"))
+				i.ti.ti-keyboard
+			a.btn.btn-icon.btn-ghost-secondary(href="/help#editor", target="_blank", title=ctx.t("nav.help"), aria-label=ctx.t("nav.help"))
+				i.ti.ti-help
+			button.btn.btn-primary.ms-1(data-cmd="save", title=ctx.t("action.save") ~ " (Ctrl+S)")
+				i.ti.ti-device-floppy.me-1
+				| #{ctx.t("action.save")}
+		.editor-main
+			aside#palette.editor-palette(aria-label=ctx.t("ed.shapes"))
+			#canvasWrap.editor-canvas-wrap(tabindex="0")
+				svg#canvas(xmlns="http://www.w3.org/2000/svg")
+				textarea#textEditor.editor-text(hidden, spellcheck="false")
+				.editor-hint.small.text-secondary #{ctx.t("ed.hintConnect")}
+			aside#formatPanel.editor-format
+				section#fmtNone
+					h4.editor-section #{ctx.t("ed.diagram")}
+					.mb-2
+						label.form-label.small #{ctx.t("ed.background")}
+						input.form-control.form-control-color.w-100(type="color", data-doc="background")
+					label.form-check.mb-2
+						input.form-check-input(type="checkbox", data-doc="grid")
+						span.form-check-label #{ctx.t("ed.grid")}
+					label.form-check.mb-3
+						input#snapToggle.form-check-input(type="checkbox", checked)
+						span.form-check-label #{ctx.t("ed.snap")}
+					p.small.text-secondary #{ctx.t("ed.noSelection")}
+				section#fmtShape(hidden)
+					h4.editor-section #{ctx.t("ed.text")}
+					textarea.form-control.mb-2(data-prop="text", rows="2")
+					.row.g-2.mb-2
+						.col-6
+							label.form-label.small #{ctx.t("ed.fontSize")}
+							input.form-control.form-control-sm(type="number", min="6", max="96", data-prop="fontSize")
+						.col-6
+							label.form-label.small #{ctx.t("ed.textColor")}
+							input.form-control.form-control-color.w-100(type="color", data-prop="textColor")
+					.btn-group.w-100.mb-3(role="group")
+						input#fmtBold.btn-check(type="checkbox", data-prop="bold")
+						label.btn.btn-sm(for="fmtBold", title=ctx.t("ed.bold"))
+							i.ti.ti-bold
+						input#fmtItalic.btn-check(type="checkbox", data-prop="italic")
+						label.btn.btn-sm(for="fmtItalic", title=ctx.t("ed.italic"))
+							i.ti.ti-italic
+					h4.editor-section #{ctx.t("ed.format")}
+					.row.g-2.mb-2
+						.col-6
+							label.form-label.small #{ctx.t("ed.fill")}
+							input.form-control.form-control-color.w-100(type="color", data-prop="fill")
+						.col-6
+							label.form-label.small #{ctx.t("ed.stroke")}
+							input.form-control.form-control-color.w-100(type="color", data-prop="stroke")
+					label.form-check.mb-2
+						input.form-check-input(type="checkbox", data-prop="fill", data-none)
+						span.form-check-label.small #{ctx.t("ed.noFill")}
+					.row.g-2.mb-2
+						.col-6
+							label.form-label.small #{ctx.t("ed.strokeWidth")}
+							input.form-control.form-control-sm(type="number", min="0", max="20", step="0.5", data-prop="strokeWidth")
+						.col-6.d-flex.align-items-end
+							label.form-check.mb-1
+								input.form-check-input(type="checkbox", data-prop="dashed")
+								span.form-check-label.small #{ctx.t("ed.dashed")}
+					.mb-3
+						label.form-label.small #{ctx.t("ed.opacity")}
+						input.form-range(type="range", min="0.1", max="1", step="0.05", data-prop="opacity")
+					h4.editor-section #{ctx.t("ed.arrange")}
+					.row.g-2.mb-2
+						.col-6
+							label.form-label.small X
+							input.form-control.form-control-sm(type="number", data-prop="x")
+						.col-6
+							label.form-label.small Y
+							input.form-control.form-control-sm(type="number", data-prop="y")
+						.col-6
+							label.form-label.small #{ctx.t("ed.width")}
+							input.form-control.form-control-sm(type="number", min="4", data-prop="w")
+						.col-6
+							label.form-label.small #{ctx.t("ed.height")}
+							input.form-control.form-control-sm(type="number", min="4", data-prop="h")
+					.mb-2
+						label.form-label.small #{ctx.t("ed.link")}
+						input.form-control.form-control-sm(type="text", data-prop="link", placeholder="https://")
+				section#fmtEdge(hidden)
+					h4.editor-section #{ctx.t("ed.label")}
+					input.form-control.mb-3(type="text", data-eprop="label")
+					h4.editor-section #{ctx.t("ed.format")}
+					.mb-2
+						label.form-label.small #{ctx.t("ed.routing")}
+						select.form-select.form-select-sm(data-eprop="routing")
+							option(value="orthogonal") #{ctx.t("ed.orthogonal")}
+							option(value="straight") #{ctx.t("ed.straight")}
+							option(value="curved") #{ctx.t("ed.curved")}
+					.row.g-2.mb-2
+						- foreach (end; ["startArrow", "endArrow"])
+							.col-6
+								label.form-label.small #{ctx.t("ed." ~ end)}
+								select.form-select.form-select-sm(data-eprop=end)
+									option(value="none") #{ctx.t("ed.arrowNone")}
+									option(value="arrow") #{ctx.t("ed.arrowArrow")}
+									option(value="open") #{ctx.t("ed.arrowOpen")}
+									option(value="diamond") #{ctx.t("ed.arrowDiamond")}
+									option(value="circle") #{ctx.t("ed.arrowCircle")}
+					.row.g-2.mb-2
+						.col-6
+							label.form-label.small #{ctx.t("ed.stroke")}
+							input.form-control.form-control-color.w-100(type="color", data-eprop="stroke")
+						.col-6
+							label.form-label.small #{ctx.t("ed.strokeWidth")}
+							input.form-control.form-control-sm(type="number", min="0.5", max="20", step="0.5", data-eprop="strokeWidth")
+						.col-6
+							label.form-label.small #{ctx.t("ed.fontSize")}
+							input.form-control.form-control-sm(type="number", min="6", max="96", data-eprop="fontSize")
+						.col-6.d-flex.align-items-end
+							label.form-check.mb-1
+								input.form-check-input(type="checkbox", data-eprop="dashed")
+								span.form-check-label.small #{ctx.t("ed.dashed")}
+				section#fmtMulti(hidden)
+					p.text-secondary #{ctx.t("ed.multiSelection")}
+					.row.g-2
+						.col-6
+							label.form-label.small #{ctx.t("ed.fill")}
+							input.form-control.form-control-color.w-100(type="color", data-multi="fill")
+						.col-6
+							label.form-label.small #{ctx.t("ed.stroke")}
+							input.form-control.form-control-color.w-100(type="color", data-multi="stroke")
+		#shortcutsModal.modal.modal-blur.fade(tabindex="-1")
+			.modal-dialog.modal-dialog-centered
+				.modal-content
+					.modal-header
+						h5.modal-title #{ctx.t("ed.shortcuts")}
+						button.btn-close(type="button", data-bs-dismiss="modal", aria-label=ctx.t("action.close"))
+					.modal-body
+						table.table.table-sm
+							tbody
+								- foreach (row; [["Ctrl+S", "action.save"], ["Ctrl+Z", "ed.undo"], ["Ctrl+Y / Ctrl+Shift+Z", "ed.redo"], ["Ctrl+C / Ctrl+V", "ed.copy"], ["Ctrl+D", "action.duplicate"], ["Ctrl+A", "ed.selectAll"], ["Entf / Del", "action.delete"], ["F2 / Enter", "ed.editText"], ["← ↑ → ↓ (+Shift)", "ed.nudge"], ["Ctrl + wheel", "ed.zoom"], ["Ctrl+Shift+H", "ed.zoomFit"], ["Space + drag", "ed.pan"], ["Esc", "ed.deselect"]])
+									tr
+										td
+											kbd #{row[0]}
+										td #{ctx.t(row[1])}
+		input#importFile(type="file", accept=".json,application/json", hidden)
+		script#diagram-data(type="application/json")!= diagramJson
+		script#i18n-data(type="application/json")!= i18nJson
+		script(src="/vendor/tabler/tabler.min.js")
+		script(src="/js/editor.js")

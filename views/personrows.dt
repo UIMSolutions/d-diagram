@@ -1,0 +1,20 @@
+- if (list.length == 0)
+	tr
+		td.text-secondary(colspan="5") #{ctx.query.length ? ctx.t("common.noResults") : ctx.t("common.noEntries")}
+- foreach (p; list)
+	tr
+		td
+			.d-flex.align-items-center
+				span.avatar.avatar-sm.me-2 #{p.initials}
+				a.fw-bold(href="/persons/#{p.id}") #{p.displayName}
+		td #{p.jobTitle}
+		td #{p.organization}
+		td
+			- if (p.email.length)
+				a(href="mailto:#{p.email}") #{p.email}
+		td
+			.btn-list.flex-nowrap
+				a.btn.btn-sm.btn-icon(href="/persons/#{p.id}/edit", title=ctx.t("action.edit"), aria-label=ctx.t("action.edit"))
+					i.ti.ti-pencil
+				button.btn.btn-sm.btn-icon.btn-ghost-danger(hx-post="/persons/#{p.id}/delete?row=1", hx-confirm=ctx.t("confirm.deletePerson"), hx-target="closest tr", hx-swap="outerHTML", title=ctx.t("action.delete"), aria-label=ctx.t("action.delete"))
+					i.ti.ti-trash

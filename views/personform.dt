@@ -1,0 +1,41 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/persons") #{ctx.t("nav.persons")}
+
+block content
+	form.card(method="post", action=(id.length ? "/persons/" ~ id : "/persons"))
+		.card-body
+			- if (error.any)
+				.alert.alert-danger #{ctx.errorText(error)}
+			.row.g-3
+				.col-md-2
+					label.form-label(for="rank") #{ctx.t("person.rank")}
+					input#rank.form-control(name="rank", value=values.rank, maxlength="60")
+				.col-md-5
+					label.form-label(for="firstName") #{ctx.t("person.firstName")}
+					input#firstName(class="form-control" ~ (error.on("firstName") ? " is-invalid" : ""), name="firstName", value=values.firstName, maxlength="100", autofocus)
+				.col-md-5
+					label.form-label.required(for="lastName") #{ctx.t("person.lastName")}
+					input#lastName(class="form-control" ~ (error.on("lastName") ? " is-invalid" : ""), name="lastName", value=values.lastName, maxlength="100", required)
+				.col-md-6
+					label.form-label(for="jobTitle") #{ctx.t("person.jobTitle")}
+					input#jobTitle.form-control(name="jobTitle", value=values.jobTitle, maxlength="100")
+				.col-md-6
+					label.form-label(for="organization") #{ctx.t("person.organization")}
+					input#organization.form-control(name="organization", value=values.organization, maxlength="150")
+				.col-md-6
+					label.form-label(for="email") #{ctx.t("person.email")}
+					input#email(class="form-control" ~ (error.on("email") ? " is-invalid" : ""), type="email", name="email", value=values.email, maxlength="150")
+				.col-md-6
+					label.form-label(for="phone") #{ctx.t("person.phone")}
+					input#phone.form-control(type="tel", name="phone", value=values.phone, maxlength="50")
+				.col-12
+					label.form-label(for="notes") #{ctx.t("person.notes")}
+					textarea#notes.form-control(name="notes", rows="3") #{values.notes}
+		.card-footer.text-end
+			a.btn.btn-link(href=(id.length ? "/persons/" ~ id : "/persons")) #{ctx.t("action.cancel")}
+			button.btn.btn-primary(type="submit")
+				i.ti.ti-device-floppy.me-1
+				| #{ctx.t("action.save")}

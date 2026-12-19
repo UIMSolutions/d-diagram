@@ -1,0 +1,11 @@
+extends layout
+
+block content
+	.card.mb-3
+		.card-body
+			.input-icon
+				span.input-icon-addon
+					i.ti.ti-search
+				input.form-control(type="search", name="q", value=ctx.query, placeholder=ctx.t("nav.search"), hx-get="/diagrams", hx-trigger="input changed delay:300ms, search", hx-target="#cards", autocomplete="off")
+	#cards.row.row-cards
+		include diagramcards

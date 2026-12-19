@@ -1,0 +1,46 @@
+doctype html
+html(lang=ctx.lang)
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width, initial-scale=1")
+		title #{ctx.title} · Diagramm
+		link(rel="icon", href="/img/favicon.svg", type="image/svg+xml")
+		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
+		link(rel="stylesheet", href="/vendor/tabler-icons/tabler-icons.min.css")
+		link(rel="stylesheet", href="/css/app.css")
+	body
+		.page
+			include navbar
+			.page-wrapper
+				.page-header.d-print-none
+					.container-xl
+						.row.g-2.align-items-center
+							.col
+								block pretitle
+								h2.page-title #{ctx.title}
+							.col-auto.ms-auto.d-print-none
+								.btn-list
+									block actions
+				.page-body
+					.container-xl
+						- if (ctx.flash.length)
+							.alert.alert-success.alert-dismissible(role="alert")
+								.d-flex
+									i.ti.ti-check.me-2
+									div #{ctx.flash}
+								a.btn-close(data-bs-dismiss="alert", aria-label=ctx.t("action.close"))
+						block content
+				footer.footer.footer-transparent.d-print-none
+					.container-xl
+						.row.text-center.align-items-center
+							.col-lg-auto.ms-lg-auto
+								ul.list-inline.list-inline-dots.mb-0
+									li.list-inline-item
+										a.link-secondary(href="/help") #{ctx.t("nav.help")}
+									li.list-inline-item
+										a.link-secondary(href="/api/v1/projects") REST API
+							.col-12.col-lg-auto.mt-3.mt-lg-0
+								| Diagramm #{ctx.version_} · vibe.d · tabler.io
+		script(src="/vendor/tabler/tabler.min.js")
+		script(src="/vendor/htmx/htmx.min.js")
+		script(src="/js/app.js")

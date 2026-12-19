@@ -1,0 +1,184 @@
+h2#start Erste Schritte
+p
+	| <strong>Diagramm</strong> ist ein Zeichenwerkzeug für Diagramme im Stil von draw.io. Diagramme gehören
+	| immer zu einem <em>Projekt</em>; Projekten und Diagrammen lassen sich <em>Personen</em> zuordnen.
+ol
+	li Unter <a href="/persons">Personen</a> die Beteiligten anlegen (optional).
+	li Unter <a href="/projects">Projekte</a> ein Projekt anlegen, Leitung und Team wählen.
+	li Im Projekt auf <strong>Neues Diagramm</strong> klicken, eine Vorlage wählen und im Editor zeichnen.
+p
+	| Auf der Übersicht können Sie mit <strong>Beispieldaten laden</strong> ein fertiges Beispiel erzeugen
+	| (nur solange noch kein Projekt existiert). Die Sprache wechseln Sie oben rechts über
+	| <i class="ti ti-language"></i>; die Wahl wird gespeichert.
+
+h2#projects Projekte
+p Ein Projekt bündelt zusammengehörige Diagramme. Felder:
+ul
+	li <strong>Projektname</strong> (Pflicht) und <strong>Kürzel</strong> (eindeutig, wird in Großbuchstaben gespeichert)
+	li <strong>Status</strong>: Geplant, Aktiv, In Prüfung, Abgeschlossen, Archiviert – die Projektliste lässt sich danach filtern
+	li <strong>Beginn/Ende</strong> – das Ende darf nicht vor dem Beginn liegen
+	li <strong>Projektleitung</strong> und <strong>Team</strong> (Mehrfachauswahl mit Strg/Cmd)
+p
+	| Die Suche filtert sofort während der Eingabe. <strong>Löschen</strong> entfernt das Projekt mit allen
+	| Diagrammen. Über <strong>Exportieren</strong> erhalten Sie eine JSON-Datei mit Projekt, Diagrammen und
+	| beteiligten Personen, die sich in einer anderen Installation wieder <strong>importieren</strong> lässt.
+
+h2#persons Personen
+p
+	| Personen haben Titel, Vor- und Nachname (Pflicht), Funktion, Organisation, E-Mail, Telefon und Notizen.
+	| Die Personenseite zeigt, welche Projekte jemand leitet oder mitbearbeitet und für welche Diagramme die
+	| Person verantwortlich ist. Wird eine Person gelöscht, werden alle diese Zuordnungen entfernt – Projekte
+	| und Diagramme bleiben erhalten.
+
+h2#diagrams Diagramme
+p
+	| Beim Anlegen wählen Sie eine Vorlage: <em>Leer</em>, <em>Flussdiagramm</em>, <em>Organigramm</em> oder
+	| <em>Netzplan</em>. Die Karte jedes Diagramms zeigt eine Vorschau. Über das Menü <i class="ti ti-dots-vertical"></i>
+	| können Sie Eigenschaften bearbeiten, duplizieren, als SVG/JSON herunterladen oder löschen.
+	| Unter <a href="/diagrams">Diagramme</a> finden Sie alle Diagramme aller Projekte.
+
+h2#editor Editor
+p Der Editor besteht aus drei Bereichen:
+ul
+	li <strong>Formen</strong> (links): Klick fügt eine Form in der Mitte der Ansicht ein, Ziehen legt sie an der gewünschten Stelle ab.
+	li <strong>Zeichenfläche</strong> (Mitte): auswählen, verschieben, Größe ändern, verbinden, Text bearbeiten.
+	li <strong>Format</strong> (rechts): Eigenschaften der Auswahl bzw. des Diagramms (Hintergrund, Raster).
+p
+	| <strong>Auswählen:</strong> Klick auf eine Form oder Verbindung; mit <kbd>Shift</kbd> mehrere. Ziehen auf
+	| leerer Fläche zieht einen Auswahlrahmen auf. <strong>Verschieben:</strong> Form ziehen oder Pfeiltasten.
+	| <strong>Größe:</strong> an den acht Griffen ziehen; mit <kbd>Shift</kbd> bleibt das Seitenverhältnis erhalten.
+p
+	| <strong>Ansicht:</strong> <kbd>Strg</kbd> + Mausrad zoomt, Mausrad scrollt. Mit gedrückter <kbd>Leertaste</kbd>
+	| oder der mittleren Maustaste verschieben Sie die Ansicht. <i class="ti ti-arrows-maximize"></i> passt das
+	| ganze Diagramm ein.
+p
+	| <strong>Speichern:</strong> Bei aktiviertem <em>Automatisch speichern</em> wird eine Sekunde nach jeder
+	| Änderung gespeichert; sonst mit <kbd>Strg</kbd>+<kbd>S</kbd> oder dem Knopf <em>Speichern</em>. Wurde das
+	| Diagramm inzwischen in einem anderen Fenster geändert, meldet der Editor einen Konflikt statt fremde
+	| Änderungen zu überschreiben.
+
+h2#shapes Formen &amp; Verbindungen
+p
+	| Verfügbar sind allgemeine Formen (Rechteck, abgerundet, Ellipse, Dreieck, Sechseck, Wolke, Text),
+	| Flussdiagramm-Formen (Start/Ende, Unterprozess, Entscheidung, Ein-/Ausgabe, Dokument, Datenbank) sowie
+	| Notiz und Akteur.
+p
+	| <strong>Verbinden:</strong> Wählen Sie eine Form aus – an ihren vier Seiten erscheinen blaue Pfeile.
+	| Ziehen Sie einen Pfeil auf eine andere Form, entsteht eine Verbindung. Ein einfacher <em>Klick</em> auf
+	| einen Pfeil legt eine Kopie der Form in dieser Richtung an und verbindet sie gleich mit.
+p
+	| Verbindungen folgen den Formen beim Verschieben. Verlauf (gerade, rechtwinklig, gebogen),
+	| Pfeilspitzen an Anfang und Ende, Farbe, Strichstärke und Beschriftung stellen Sie rechts ein.
+p
+	| <strong>Text:</strong> Doppelklick auf eine Form oder Verbindung (oder <kbd>F2</kbd>/<kbd>Enter</kbd>)
+	| öffnet die Bearbeitung. <kbd>Shift</kbd>+<kbd>Enter</kbd> erzeugt einen Zeilenumbruch, <kbd>Enter</kbd>
+	| oder ein Klick daneben übernimmt, <kbd>Esc</kbd> verwirft. Ein Doppelklick auf eine leere Stelle legt
+	| ein Textfeld an.
+
+h2#format Formatieren
+p
+	| Für Formen: Text, Schriftgröße und -farbe, fett/kursiv, Füllung (oder keine), Linienfarbe, -stärke,
+	| gestrichelt, Deckkraft, Position und Größe sowie ein optionaler Link. Bei Mehrfachauswahl lassen sich
+	| Füllung und Linienfarbe für alle gleichzeitig setzen. <i class="ti ti-stack-front"></i>/<i class="ti ti-stack-back"></i>
+	| ändern die Reihenfolge (vorne/hinten).
+
+h2#shortcuts Tastenkürzel
+table.table.table-sm
+	tbody
+		tr
+			td <kbd>Strg</kbd>+<kbd>S</kbd>
+			td Speichern
+		tr
+			td <kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd>
+			td Rückgängig / Wiederholen
+		tr
+			td <kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd> / <kbd>Strg</kbd>+<kbd>D</kbd>
+			td Kopieren / Einfügen / Duplizieren
+		tr
+			td <kbd>Strg</kbd>+<kbd>A</kbd>
+			td Alles auswählen
+		tr
+			td <kbd>Entf</kbd> / <kbd>Rücktaste</kbd>
+			td Auswahl löschen
+		tr
+			td Pfeiltasten (mit <kbd>Shift</kbd>)
+			td Um 1 px (10 px) verschieben
+		tr
+			td <kbd>F2</kbd> / <kbd>Enter</kbd>
+			td Text bearbeiten
+		tr
+			td <kbd>Esc</kbd>
+			td Auswahl aufheben
+		tr
+			td <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>
+			td Einpassen
+
+h2#export Export &amp; Import
+ul
+	li <strong>PNG</strong> – Rastergrafik in doppelter Auflösung, z.&nbsp;B. für Präsentationen
+	li <strong>SVG</strong> – Vektorgrafik, verlustfrei skalierbar
+	li <strong>JSON</strong> – der vollständige Inhalt; kann über <em>JSON importieren</em> in ein anderes Diagramm geladen werden
+p Ganze Projekte exportieren und importieren Sie auf der Projektseite bzw. in der Projektliste.
+
+h2#desktop Desktop-App
+p
+	| Neben dem Browserbetrieb gibt es eine Desktop-Variante, die dieselbe Oberfläche in einem nativen
+	| Fenster (WebView/WebKitGTK) zeigt: <code>dub run -c desktop</code>. Daten und Funktionen sind identisch.
+
+h2#config Konfiguration
+p Reihenfolge (niedrig → hoch): Voreinstellungen → <code>config/default.json</code> → <code>~/.config/diagramm/config.json</code> → Umgebungsvariablen → Kommandozeile.
+table.table.table-sm
+	thead
+		tr
+			th Variable
+			th Option
+			th Bedeutung
+	tbody
+		tr
+			td <code>DIAGRAMM_HOST</code>
+			td <code>--host</code>
+			td Bind-Adresse (Standard 127.0.0.1)
+		tr
+			td <code>DIAGRAMM_PORT</code>
+			td <code>--port</code>
+			td HTTP-Port (Standard 8097)
+		tr
+			td <code>DIAGRAMM_STORAGE</code>
+			td <code>--storage</code>
+			td <code>file</code> (JSON-Dateien) oder <code>memory</code>
+		tr
+			td <code>DIAGRAMM_DATA_DIR</code>
+			td <code>--data-dir</code>
+			td Datenverzeichnis (Standard <code>data</code>)
+		tr
+			td <code>DIAGRAMM_LANG</code>
+			td <code>--lang</code>
+			td Standardsprache <code>de</code>/<code>en</code>
+		tr
+			td <code>DIAGRAMM_API_TOKEN</code>
+			td –
+			td Token für schreibende API-Aufrufe
+		tr
+			td <code>DIAGRAMM_TLS_CERT</code>, <code>DIAGRAMM_TLS_KEY</code>
+			td –
+			td HTTPS aktivieren
+
+h2#api REST-API
+p Unter <code>/api/v1</code> stehen Personen, Projekte und Diagramme als JSON bereit, z.&nbsp;B.:
+pre.
+	GET    /api/v1/projects
+	GET    /api/v1/projects/{id}/diagrams
+	POST   /api/v1/projects/{id}/diagrams   {"name": "…", "templateName": "flowchart"}
+	GET    /api/v1/diagrams/{id}
+	PUT    /api/v1/diagrams/{id}            {"document": {…}, "revision": 3}
+	GET    /health · /metrics · /api/v1/activity
+p Ist <code>DIAGRAMM_API_TOKEN</code> gesetzt, brauchen schreibende Aufrufe den Header <code>Authorization: Bearer &lt;token&gt;</code>.
+
+h2#faq Häufige Fragen
+dl
+	dt Wo liegen meine Daten?
+	dd Im Datenverzeichnis als <code>persons.json</code>, <code>projects.json</code> und <code>diagrams.json</code>. Für eine Sicherung genügt es, diese Dateien zu kopieren.
+	dt Warum erscheint „Konflikt“ beim Speichern?
+	dd Das Diagramm wurde in einem anderen Fenster gespeichert. Laden Sie die Seite neu; Ihre Änderungen können Sie vorher als JSON exportieren.
+	dt Kann ich Formen exakt ausrichten?
+	dd Ja: <em>Am Raster ausrichten</em> (rechts, ohne Auswahl) rastet Position und Größe ein; Werte lassen sich auch numerisch eingeben.

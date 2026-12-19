@@ -1,0 +1,25 @@
+extends layout
+
+block actions
+	a.btn.btn-primary(href="/persons/new")
+		i.ti.ti-user-plus.me-1
+		| #{ctx.t("person.new")}
+
+block content
+	.card
+		.card-header
+			.input-icon.w-100
+				span.input-icon-addon
+					i.ti.ti-search
+				input.form-control(type="search", name="q", value=ctx.query, placeholder=ctx.t("nav.search"), hx-get="/persons", hx-trigger="input changed delay:300ms, search", hx-target="#rows", autocomplete="off")
+		.table-responsive
+			table.table.table-vcenter.card-table
+				thead
+					tr
+						th #{ctx.t("common.name")}
+						th #{ctx.t("person.jobTitle")}
+						th #{ctx.t("person.organization")}
+						th #{ctx.t("person.email")}
+						th.w-1
+				tbody#rows
+					include personrows

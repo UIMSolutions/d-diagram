@@ -1,0 +1,24 @@
+- if (list.length == 0)
+	tr
+		td.text-secondary(colspan="6") #{ctx.query.length ? ctx.t("common.noResults") : ctx.t("common.noEntries")}
+- foreach (p; list)
+	tr
+		td
+			a.fw-bold(href="/projects/#{p.id}") #{p.name}
+			- if (p.code.length)
+				.small.text-secondary #{p.code}
+		td
+			span.badge(class="bg-" ~ ctx.statusColor(p.status) ~ "-lt") #{ctx.statusLabel(p.status)}
+		td
+			- if (p.leadId.length)
+				a(href="/persons/#{p.leadId}") #{names.get(p.leadId, "?")}
+			- else
+				span.text-secondary –
+		td #{diagramCounts.get(p.id, 0)}
+		td.text-secondary #{ctx.dateTime(p.updatedAt)}
+		td
+			.btn-list.flex-nowrap
+				a.btn.btn-sm.btn-icon(href="/projects/#{p.id}/edit", title=ctx.t("action.edit"), aria-label=ctx.t("action.edit"))
+					i.ti.ti-pencil
+				button.btn.btn-sm.btn-icon.btn-ghost-danger(hx-post="/projects/#{p.id}/delete?row=1", hx-confirm=ctx.t("confirm.deleteProject"), hx-target="closest tr", hx-swap="outerHTML", title=ctx.t("action.delete"), aria-label=ctx.t("action.delete"))
+					i.ti.ti-trash

@@ -1,0 +1,48 @@
+extends layout
+
+block actions
+	button.btn(type="button", data-bs-toggle="collapse", data-bs-target="#importBox")
+		i.ti.ti-upload.me-1
+		| #{ctx.t("project.import")}
+	a.btn.btn-primary(href="/projects/new")
+		i.ti.ti-plus.me-1
+		| #{ctx.t("project.new")}
+
+block content
+	#importBox.collapse.mb-3
+		.card
+			.card-body
+				form.row.g-2.align-items-end(method="post", action="/projects/import", enctype="multipart/form-data")
+					.col-md
+						label.form-label(for="importFile") #{ctx.t("project.import")}
+						input#importFile.form-control(type="file", name="file", accept=".json,application/json", required)
+						.form-hint #{ctx.t("project.importHint")}
+					.col-md-auto
+						button.btn.btn-primary(type="submit") #{ctx.t("action.import")}
+	.card
+		.card-header
+			form.row.g-2.w-100(method="get", action="/projects")
+				.col-md
+					.input-icon
+						span.input-icon-addon
+							i.ti.ti-search
+						input.form-control(type="search", name="q", value=ctx.query, placeholder=ctx.t("nav.search"), hx-get="/projects", hx-trigger="input changed delay:300ms, search", hx-target="#rows", hx-include="[name='status']", autocomplete="off")
+				.col-md-3
+					select.form-select(name="status", hx-get="/projects", hx-trigger="change", hx-target="#rows", hx-include="[name='q']")
+						option(value="") #{ctx.t("action.all")}
+						- import std.traits : EnumMembers;
+						- import uim.diagramm.domain.enumerations : ProjectStatus;
+						- foreach (s; [EnumMembers!ProjectStatus])
+							option(value=cast(string) s, selected=(status == cast(string) s)) #{ctx.statusLabel(s)}
+		.table-responsive
+			table.table.table-vcenter.card-table
+				thead
+					tr
+						th #{ctx.t("project.name")}
+						th #{ctx.t("project.status")}
+						th #{ctx.t("project.lead")}
+						th #{ctx.t("project.diagrams")}
+						th #{ctx.t("common.updated")}
+						th.w-1
+				tbody#rows
+					include projectrows

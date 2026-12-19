@@ -1,0 +1,19 @@
+extends layout
+
+block content
+	.row.g-4
+		.col-lg-3.d-none.d-lg-block
+			.card.sticky-top.help-toc
+				.card-header
+					h3.card-title #{ctx.t("help.contents")}
+				.list-group.list-group-flush
+					- auto toc = ctx.lang == "de" ? [["start", "Erste Schritte"], ["projects", "Projekte"], ["persons", "Personen"], ["diagrams", "Diagramme"], ["editor", "Editor"], ["shapes", "Formen & Verbindungen"], ["format", "Formatieren"], ["shortcuts", "Tastenkürzel"], ["export", "Export & Import"], ["desktop", "Desktop-App"], ["config", "Konfiguration"], ["api", "REST-API"], ["faq", "Häufige Fragen"]] : [["start", "Getting started"], ["projects", "Projects"], ["persons", "People"], ["diagrams", "Diagrams"], ["editor", "Editor"], ["shapes", "Shapes & connectors"], ["format", "Formatting"], ["shortcuts", "Keyboard shortcuts"], ["export", "Export & import"], ["desktop", "Desktop app"], ["config", "Configuration"], ["api", "REST API"], ["faq", "FAQ"]];
+					- foreach (e; toc)
+						a.list-group-item.list-group-item-action(href="#" ~ e[0]) #{e[1]}
+		.col-lg-9
+			.card
+				.card-body.markdown.help-body
+					- if (ctx.lang == "de")
+						include help_de
+					- else
+						include help_en

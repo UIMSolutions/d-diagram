@@ -1,0 +1,45 @@
+header.navbar.navbar-expand-md.d-print-none
+	.container-xl
+		button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#navbar-menu", aria-controls="navbar-menu", aria-expanded="false", aria-label="Menu")
+			span.navbar-toggler-icon
+		a.navbar-brand.navbar-brand-autodark.pe-0.pe-md-3(href="/")
+			img.me-2(src="/img/favicon.svg", width="28", height="28", alt="")
+			| Diagramm
+		.navbar-nav.flex-row.order-md-last
+			.nav-item.dropdown
+				a.nav-link.px-2(href="#", data-bs-toggle="dropdown", aria-label=ctx.t("nav.language"), title=ctx.t("nav.language"))
+					i.ti.ti-language.me-1
+					span.text-uppercase #{ctx.lang}
+				.dropdown-menu.dropdown-menu-end
+					a.dropdown-item(href=ctx.langUrl("de"), class=(ctx.lang == "de" ? "active" : "")) Deutsch
+					a.dropdown-item(href=ctx.langUrl("en"), class=(ctx.lang == "en" ? "active" : "")) English
+			.nav-item
+				a.nav-link.px-2(href="/help", title=ctx.t("nav.help"), aria-label=ctx.t("nav.help"))
+					i.ti.ti-help
+		#navbar-menu.collapse.navbar-collapse
+			ul.navbar-nav
+				li.nav-item(class=(ctx.nav == "dashboard" ? "active" : ""))
+					a.nav-link(href="/")
+						span.nav-link-icon
+							i.ti.ti-home
+						span.nav-link-title #{ctx.t("nav.dashboard")}
+				li.nav-item(class=(ctx.nav == "projects" ? "active" : ""))
+					a.nav-link(href="/projects")
+						span.nav-link-icon
+							i.ti.ti-folders
+						span.nav-link-title #{ctx.t("nav.projects")}
+				li.nav-item(class=(ctx.nav == "diagrams" ? "active" : ""))
+					a.nav-link(href="/diagrams")
+						span.nav-link-icon
+							i.ti.ti-schema
+						span.nav-link-title #{ctx.t("nav.diagrams")}
+				li.nav-item(class=(ctx.nav == "persons" ? "active" : ""))
+					a.nav-link(href="/persons")
+						span.nav-link-icon
+							i.ti.ti-users
+						span.nav-link-title #{ctx.t("nav.persons")}
+				li.nav-item(class=(ctx.nav == "help" ? "active" : ""))
+					a.nav-link(href="/help")
+						span.nav-link-icon
+							i.ti.ti-lifebuoy
+						span.nav-link-title #{ctx.t("nav.help")}

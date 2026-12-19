@@ -1,0 +1,40 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/projects/#{p.id}") #{p.name}
+
+block content
+	form.card(method="post", action=(id.length ? "/diagrams/" ~ id : "/projects/" ~ p.id ~ "/diagrams"))
+		.card-body
+			- if (error.any)
+				.alert.alert-danger #{ctx.errorText(error)}
+			.row.g-3
+				.col-md-8
+					label.form-label.required(for="name") #{ctx.t("common.name")}
+					input#name(class="form-control" ~ (error.on("name") ? " is-invalid" : ""), name="name", value=values.name, required, maxlength="120", autofocus)
+				.col-md-4
+					label.form-label(for="ownerId") #{ctx.t("diagram.owner")}
+					select#ownerId.form-select(name="ownerId")
+						option(value="") #{ctx.t("common.none")}
+						- foreach (pp; people)
+							option(value=pp.id, selected=(values.ownerId == pp.id)) #{pp.displayName}
+				.col-12
+					label.form-label(for="description") #{ctx.t("common.description")}
+					textarea#description.form-control(name="description", rows="2") #{values.description}
+				- if (!id.length)
+					.col-12
+						label.form-label #{ctx.t("diagram.template")}
+						.row.g-2
+							- foreach (tpl; [["blank", "square"], ["flowchart", "arrows-split"], ["orgchart", "hierarchy-2"], ["network", "network"]])
+								.col-6.col-md-3
+									label.form-selectgroup-item.w-100
+										input.form-selectgroup-input(type="radio", name="templateName", value=tpl[0], checked=(values.templateName == tpl[0] || (tpl[0] == "blank" && !values.templateName.length)))
+										span.form-selectgroup-label.d-flex.flex-column.align-items-center.py-3
+											i.ti.mb-2.template-icon(class="ti-" ~ tpl[1])
+											| #{ctx.t("template." ~ tpl[0])}
+		.card-footer.text-end
+			a.btn.btn-link(href="/projects/#{p.id}") #{ctx.t("action.cancel")}
+			button.btn.btn-primary(type="submit")
+				i.ti.ti-device-floppy.me-1
+				| #{id.length ? ctx.t("action.save") : ctx.t("action.create")}

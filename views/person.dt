@@ -1,0 +1,71 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/persons") #{ctx.t("nav.persons")}
+
+block actions
+	a.btn(href="/persons/#{inv.person.id}/edit")
+		i.ti.ti-pencil.me-1
+		| #{ctx.t("action.edit")}
+	button.btn.btn-outline-danger(hx-post="/persons/#{inv.person.id}/delete", hx-confirm=ctx.t("confirm.deletePerson"))
+		i.ti.ti-trash.me-1
+		| #{ctx.t("action.delete")}
+
+block content
+	- auto p = inv.person;
+	.row.row-cards
+		.col-lg-4
+			.card
+				.card-body.text-center
+					span.avatar.avatar-xl.mb-3 #{p.initials}
+					h3.m-0 #{p.displayName}
+					.text-secondary #{p.jobTitle}
+					.text-secondary #{p.organization}
+				.card-body
+					.datagrid
+						.datagrid-item
+							.datagrid-title #{ctx.t("person.email")}
+							.datagrid-content
+								- if (p.email.length)
+									a(href="mailto:#{p.email}") #{p.email}
+								- else
+									| –
+						.datagrid-item
+							.datagrid-title #{ctx.t("person.phone")}
+							.datagrid-content #{p.phone.length ? p.phone : "–"}
+					- if (p.notes.length)
+						.mt-3
+							.datagrid-title #{ctx.t("person.notes")}
+							p.text-pre-wrap.mb-0 #{p.notes}
+		.col-lg-8
+			- if (!inv.leads.length && !inv.memberOf.length && !inv.owns.length)
+				.card
+					.card-body.text-secondary #{ctx.t("person.noInvolvement")}
+			- if (inv.leads.length)
+				.card.mb-3
+					.card-header
+						h3.card-title #{ctx.t("person.leads")}
+					.list-group.list-group-flush
+						- foreach (pr; inv.leads)
+							a.list-group-item.list-group-item-action.d-flex(href="/projects/#{pr.id}")
+								span.flex-fill #{pr.name}
+								span.badge(class="bg-" ~ ctx.statusColor(pr.status) ~ "-lt") #{ctx.statusLabel(pr.status)}
+			- if (inv.memberOf.length)
+				.card.mb-3
+					.card-header
+						h3.card-title #{ctx.t("person.memberOf")}
+					.list-group.list-group-flush
+						- foreach (pr; inv.memberOf)
+							a.list-group-item.list-group-item-action.d-flex(href="/projects/#{pr.id}")
+								span.flex-fill #{pr.name}
+								span.badge(class="bg-" ~ ctx.statusColor(pr.status) ~ "-lt") #{ctx.statusLabel(pr.status)}
+			- if (inv.owns.length)
+				.card
+					.card-header
+						h3.card-title #{ctx.t("person.owns")}
+					.list-group.list-group-flush
+						- foreach (d; inv.owns)
+							a.list-group-item.list-group-item-action(href="/diagrams/#{d.id}")
+								i.ti.ti-schema.me-2.text-secondary
+								| #{d.name}

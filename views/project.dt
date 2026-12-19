@@ -1,0 +1,71 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/projects") #{ctx.t("nav.projects")}
+		- if (p.code.length)
+			|  · #{p.code}
+
+block actions
+	a.btn(href="/projects/#{p.id}/export.json")
+		i.ti.ti-download.me-1
+		| #{ctx.t("action.export")}
+	a.btn(href="/projects/#{p.id}/edit")
+		i.ti.ti-pencil.me-1
+		| #{ctx.t("action.edit")}
+	button.btn.btn-outline-danger(hx-post="/projects/#{p.id}/delete", hx-confirm=ctx.t("confirm.deleteProject"))
+		i.ti.ti-trash.me-1
+		| #{ctx.t("action.delete")}
+	a.btn.btn-primary(href="/projects/#{p.id}/diagrams/new")
+		i.ti.ti-plus.me-1
+		| #{ctx.t("diagram.new")}
+
+block content
+	.row.row-cards
+		.col-lg-4
+			.card
+				.card-body
+					.datagrid
+						.datagrid-item
+							.datagrid-title #{ctx.t("project.status")}
+							.datagrid-content
+								span.badge(class="bg-" ~ ctx.statusColor(p.status) ~ "-lt") #{ctx.statusLabel(p.status)}
+						.datagrid-item
+							.datagrid-title #{ctx.t("project.period")}
+							.datagrid-content #{ctx.date(p.startDate)} – #{ctx.date(p.endDate)}
+						.datagrid-item
+							.datagrid-title #{ctx.t("project.lead")}
+							.datagrid-content
+								- if (p.leadId.length)
+									a(href="/persons/#{p.leadId}") #{names.get(p.leadId, "?")}
+								- else
+									| –
+						.datagrid-item
+							.datagrid-title #{ctx.t("common.updated")}
+							.datagrid-content #{ctx.dateTime(p.updatedAt)}
+					- if (p.description.length)
+						.mt-3
+							.datagrid-title #{ctx.t("common.description")}
+							p.text-pre-wrap.mb-0 #{p.description}
+			.card.mt-3
+				.card-header
+					h3.card-title #{ctx.t("project.members")}
+				- if (p.memberIds.length == 0)
+					.card-body.text-secondary #{ctx.t("common.noEntries")}
+				- else
+					.list-group.list-group-flush
+						- foreach (m; p.memberIds)
+							a.list-group-item.list-group-item-action.d-flex.align-items-center(href="/persons/#{m}")
+								i.ti.ti-user.me-2.text-secondary
+								| #{names.get(m, "?")}
+		.col-lg-8
+			- if (list.length == 0)
+				.card
+					.card-body.text-center.py-5
+						p.text-secondary #{ctx.t("project.noDiagrams")}
+						a.btn.btn-primary(href="/projects/#{p.id}/diagrams/new")
+							i.ti.ti-plus.me-1
+							| #{ctx.t("diagram.new")}
+			- else
+				.row.row-cards
+					include diagramcards
