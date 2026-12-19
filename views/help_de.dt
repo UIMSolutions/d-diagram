@@ -57,6 +57,28 @@ p
 	| bestehende Diagramme aus. Wird ein Projekt gelöscht, verschwinden auch seine Projektvorlagen; der
 	| Projekt-Export (JSON) enthält sie.
 
+h2#plugins Diagrammarten (Plugins)
+p
+	| Diagrammarten wie <strong>UML</strong> und <strong>BPMN 2.0</strong> werden als Plugins bereitgestellt. Ein
+	| Plugin bringt Formen, Verbinder-Stile und Beispielvorlagen mit.
+ul
+	li
+		| <a href="/plugins">Diagrammarten</a> zeigt alle Plugins. Der Schalter aktiviert oder deaktiviert ein
+		| Plugin. Die Detailseite zeigt alle Formen und Vorlagen.
+	li
+		| <em>Plugin installieren</em> lädt eine Plugin-Datei (.json) hoch. Eigene Plugins lassen sich
+		| aktualisieren und deinstallieren. Mitgelieferte Plugins lassen sich nur deaktivieren.
+	li
+		| Im Editor erscheint jedes aktive Plugin mit eigenen, aufklappbaren Gruppen in der Formenpalette. Ein
+		| Klick auf einen Verbinder (Linien-Symbol) wählt den Stil für neue Verbindungen, etwa
+		| <em>Generalisierung</em> oder <em>Nachrichtenfluss</em>. Ein zweiter Klick schaltet zurück auf den
+		| Standard. Ausgewählte Verbindungen übernehmen den Stil sofort.
+	li Beim Anlegen eines Diagramms stehen die Vorlagen der aktiven Plugins zur Auswahl.
+p
+	| Deaktivierte oder deinstallierte Plugins zerstören keine Diagramme. Deaktivierte Formen werden weiter
+	| richtig gezeichnet. Deinstallierte Formen erscheinen als einfache Grundform, bis das Plugin wieder
+	| installiert ist. Wie Sie eigene Plugins schreiben, beschreibt <code>docs/plugins.md</code>.
+
 h2#editor Editor
 p Der Editor besteht aus drei Bereichen:
 ul

@@ -32,4 +32,26 @@ struct Repositories
 	IProjectRepository projects;
 	IDiagramRepository diagrams;
 	ITemplateRepository templates;
+	IPluginStore plugins;
+}
+
+/// A plugin file that could not be loaded.
+struct PluginLoadError
+{
+	string source;
+	string message;
+}
+
+/// Driven port: installed diagram type plugins (built-in and user-installed).
+interface IPluginStore
+{
+	/// All loadable plugins with their enabled state; built-in ones first.
+	DiagramPlugin[] loadAll();
+	/// Problems found by the last loadAll.
+	PluginLoadError[] loadErrors();
+	/// Installs or replaces a user plugin.
+	void save(const ref DiagramPlugin plugin);
+	/// Removes a user plugin; built-in plugins cannot be removed.
+	void remove(string id);
+	void setEnabled(string id, bool enabled);
 }

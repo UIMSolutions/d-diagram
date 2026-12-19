@@ -1,0 +1,1472 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "uml",
+	"version": "1.0.0",
+	"name": {
+		"de": "UML",
+		"en": "UML"
+	},
+	"description": {
+		"de": "Unified Modeling Language: Klassen-, Anwendungsfall-, Aktivitäts-, Zustands-, Sequenz-, Komponenten- und Verteilungsdiagramme.",
+		"en": "Unified Modeling Language: class, use case, activity, state machine, sequence, component and deployment diagrams."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "sitemap",
+	"groups": [
+		{
+			"id": "class",
+			"name": {
+				"de": "Klassendiagramm",
+				"en": "Class diagram"
+			},
+			"shapes": [
+				"class",
+				"class-members",
+				"interface",
+				"enum",
+				"package",
+				"note"
+			],
+			"connectors": [
+				"association",
+				"directed-association",
+				"generalization",
+				"realization",
+				"dependency",
+				"aggregation",
+				"composition"
+			]
+		},
+		{
+			"id": "usecase",
+			"name": {
+				"de": "Anwendungsfalldiagramm",
+				"en": "Use case diagram"
+			},
+			"shapes": [
+				"actor",
+				"usecase",
+				"system",
+				"note"
+			],
+			"connectors": [
+				"usecase-association",
+				"include",
+				"extend",
+				"generalization"
+			]
+		},
+		{
+			"id": "activity",
+			"name": {
+				"de": "Aktivitätsdiagramm",
+				"en": "Activity diagram"
+			},
+			"shapes": [
+				"initial",
+				"action",
+				"decision",
+				"fork",
+				"final",
+				"flow-final",
+				"object",
+				"send-signal",
+				"accept-event",
+				"partition"
+			],
+			"connectors": [
+				"control-flow"
+			]
+		},
+		{
+			"id": "state",
+			"name": {
+				"de": "Zustandsdiagramm",
+				"en": "State machine diagram"
+			},
+			"shapes": [
+				"initial",
+				"state",
+				"composite-state",
+				"decision",
+				"final"
+			],
+			"connectors": [
+				"control-flow"
+			]
+		},
+		{
+			"id": "sequence",
+			"name": {
+				"de": "Sequenzdiagramm",
+				"en": "Sequence diagram"
+			},
+			"shapes": [
+				"lifeline",
+				"activation",
+				"actor",
+				"note"
+			],
+			"connectors": [
+				"message",
+				"async-message",
+				"reply"
+			]
+		},
+		{
+			"id": "component",
+			"name": {
+				"de": "Komponenten- und Verteilungsdiagramm",
+				"en": "Component and deployment diagram"
+			},
+			"shapes": [
+				"component",
+				"provided-interface",
+				"node",
+				"artifact",
+				"package",
+				"note"
+			],
+			"connectors": [
+				"dependency",
+				"association",
+				"realization"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"id": "class",
+			"name": {
+				"de": "Klasse",
+				"en": "Class"
+			},
+			"size": [
+				180,
+				110
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 28 H w M 0 28+(h-28)/2 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 28
+			},
+			"style": {
+				"fontSize": 13,
+				"bold": true
+			},
+			"label": {
+				"de": "Klasse",
+				"en": "Class"
+			},
+			"drawio": "swimlane;fontStyle=1;align=center;startSize=28;html=1;"
+		},
+		{
+			"id": "class-members",
+			"name": {
+				"de": "Klasse mit Attributen",
+				"en": "Class with members"
+			},
+			"size": [
+				200,
+				120
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 19.5 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"align": "left",
+				"valign": "top"
+			},
+			"style": {
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Kunde\n- name: String\n- kundennr: int\n+ bestellen(): void",
+				"en": "Customer\n- name: String\n- id: int\n+ order(): void"
+			}
+		},
+		{
+			"id": "interface",
+			"name": {
+				"de": "Schnittstelle",
+				"en": "Interface"
+			},
+			"size": [
+				180,
+				90
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 40 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 40
+			},
+			"style": {
+				"fontSize": 13,
+				"italic": true
+			},
+			"label": {
+				"de": "«interface»\nSchnittstelle",
+				"en": "«interface»\nInterface"
+			}
+		},
+		{
+			"id": "enum",
+			"name": {
+				"de": "Aufzählung",
+				"en": "Enumeration"
+			},
+			"size": [
+				160,
+				100
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 40 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 40
+			},
+			"style": {
+				"fontSize": 13
+			},
+			"label": {
+				"de": "«enumeration»\nStatus",
+				"en": "«enumeration»\nStatus"
+			}
+		},
+		{
+			"id": "package",
+			"name": {
+				"de": "Paket",
+				"en": "Package"
+			},
+			"size": [
+				200,
+				130
+			],
+			"paths": [
+				"M 0 0 H min(w*0.4,90) V 20 H w V h H 0 Z",
+				{
+					"d": "M 0 20 H min(w*0.4,90)",
+					"fill": false
+				}
+			],
+			"text": {
+				"y": 20,
+				"h": "h-20",
+				"valign": "top"
+			},
+			"style": {
+				"bold": true
+			},
+			"label": {
+				"de": "Paket",
+				"en": "Package"
+			}
+		},
+		{
+			"id": "note",
+			"name": {
+				"de": "Kommentar",
+				"en": "Comment"
+			},
+			"size": [
+				140,
+				70
+			],
+			"paths": [
+				"M 0 0 H w-14 L w 14 V h H 0 Z",
+				{
+					"d": "M w-14 0 V 14 H w",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff9db",
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Kommentar",
+				"en": "Comment"
+			}
+		},
+		{
+			"id": "actor",
+			"name": {
+				"de": "Akteur",
+				"en": "Actor"
+			},
+			"size": [
+				40,
+				80
+			],
+			"paths": [
+				"E w/2 min(w,h)*0.14+1 min(w,h)*0.14 min(w,h)*0.14",
+				{
+					"d": "M w/2 min(w,h)*0.28+2 V h*0.65 M w*0.1 h*0.42 H w*0.9 M w/2 h*0.65 L w*0.15 h M w/2 h*0.65 L w*0.85 h",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"label": {
+				"de": "Akteur",
+				"en": "Actor"
+			},
+			"drawio": "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;html=1;"
+		},
+		{
+			"id": "usecase",
+			"name": {
+				"de": "Anwendungsfall",
+				"en": "Use case"
+			},
+			"base": "ellipse",
+			"size": [
+				150,
+				70
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"label": {
+				"de": "Anwendungsfall",
+				"en": "Use case"
+			}
+		},
+		{
+			"id": "system",
+			"name": {
+				"de": "Systemgrenze",
+				"en": "System boundary"
+			},
+			"size": [
+				300,
+				360
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			],
+			"text": {
+				"h": 32,
+				"valign": "middle"
+			},
+			"style": {
+				"fill": "none",
+				"bold": true
+			},
+			"label": {
+				"de": "System",
+				"en": "System"
+			}
+		},
+		{
+			"id": "action",
+			"name": {
+				"de": "Aktion",
+				"en": "Action"
+			},
+			"base": "rounded",
+			"size": [
+				140,
+				60
+			],
+			"paths": [
+				"R 0 0 w h min(14,h/2)"
+			],
+			"label": {
+				"de": "Aktion",
+				"en": "Action"
+			}
+		},
+		{
+			"id": "initial",
+			"name": {
+				"de": "Startknoten",
+				"en": "Initial node"
+			},
+			"base": "ellipse",
+			"size": [
+				30,
+				30
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"style": {
+				"fill": "#1f2937"
+			}
+		},
+		{
+			"id": "final",
+			"name": {
+				"de": "Endknoten",
+				"en": "Final node"
+			},
+			"base": "ellipse",
+			"size": [
+				32,
+				32
+			],
+			"paths": [
+				{
+					"d": "E w/2 h/2 w/2 h/2",
+					"fill": false
+				},
+				{
+					"d": "E w/2 h/2 w/2-5 h/2-5",
+					"fill": "stroke"
+				}
+			]
+		},
+		{
+			"id": "flow-final",
+			"name": {
+				"de": "Ablaufende",
+				"en": "Flow final"
+			},
+			"base": "ellipse",
+			"size": [
+				30,
+				30
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "M w*0.15 h*0.15 L w*0.85 h*0.85 M w*0.85 h*0.15 L w*0.15 h*0.85",
+					"fill": false
+				}
+			]
+		},
+		{
+			"id": "decision",
+			"name": {
+				"de": "Verzweigung",
+				"en": "Decision"
+			},
+			"base": "diamond",
+			"size": [
+				44,
+				44
+			],
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z"
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			}
+		},
+		{
+			"id": "fork",
+			"name": {
+				"de": "Gabelung / Vereinigung",
+				"en": "Fork / join"
+			},
+			"size": [
+				140,
+				8
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			],
+			"style": {
+				"fill": "#1f2937"
+			},
+			"text": {
+				"x": "w/2-80",
+				"y": "h+4",
+				"w": 160,
+				"h": 32,
+				"valign": "top"
+			}
+		},
+		{
+			"id": "partition",
+			"name": {
+				"de": "Partition (Schwimmbahn)",
+				"en": "Partition (swimlane)"
+			},
+			"size": [
+				220,
+				420
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 32 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 32
+			},
+			"style": {
+				"fill": "none",
+				"bold": true
+			},
+			"label": {
+				"de": "Bereich",
+				"en": "Lane"
+			},
+			"drawio": "swimlane;startSize=32;html=1;"
+		},
+		{
+			"id": "object",
+			"name": {
+				"de": "Objektknoten",
+				"en": "Object node"
+			},
+			"size": [
+				120,
+				50
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			],
+			"label": {
+				"de": "Objekt",
+				"en": "Object"
+			}
+		},
+		{
+			"id": "send-signal",
+			"name": {
+				"de": "Signal senden",
+				"en": "Send signal"
+			},
+			"size": [
+				140,
+				50
+			],
+			"paths": [
+				"M 0 0 H w-min(20,w/3) L w h/2 L w-min(20,w/3) h H 0 Z"
+			],
+			"text": {
+				"w": "w-min(20,w/3)"
+			},
+			"label": {
+				"de": "Signal senden",
+				"en": "Send signal"
+			}
+		},
+		{
+			"id": "accept-event",
+			"name": {
+				"de": "Ereignis empfangen",
+				"en": "Accept event"
+			},
+			"size": [
+				140,
+				50
+			],
+			"paths": [
+				"M 0 0 H w V h H 0 L min(20,w/3) h/2 Z"
+			],
+			"text": {
+				"x": "min(20,w/3)",
+				"w": "w-min(20,w/3)"
+			},
+			"label": {
+				"de": "Ereignis empfangen",
+				"en": "Accept event"
+			}
+		},
+		{
+			"id": "state",
+			"name": {
+				"de": "Zustand",
+				"en": "State"
+			},
+			"base": "rounded",
+			"size": [
+				140,
+				60
+			],
+			"paths": [
+				"R 0 0 w h min(12,h/2)"
+			],
+			"label": {
+				"de": "Zustand",
+				"en": "State"
+			}
+		},
+		{
+			"id": "composite-state",
+			"name": {
+				"de": "Zusammengesetzter Zustand",
+				"en": "Composite state"
+			},
+			"base": "rounded",
+			"size": [
+				260,
+				180
+			],
+			"paths": [
+				"R 0 0 w h 12",
+				{
+					"d": "M 0 30 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 30
+			},
+			"style": {
+				"fill": "none",
+				"bold": true
+			},
+			"label": {
+				"de": "Zustand",
+				"en": "State"
+			}
+		},
+		{
+			"id": "lifeline",
+			"name": {
+				"de": "Lebenslinie",
+				"en": "Lifeline"
+			},
+			"size": [
+				120,
+				320
+			],
+			"paths": [
+				"R 0 0 w 40 0",
+				{
+					"d": "M w/2 40 V h",
+					"fill": false,
+					"dashed": true
+				}
+			],
+			"text": {
+				"h": 40
+			},
+			"label": {
+				"de": ":Objekt",
+				"en": ":Object"
+			}
+		},
+		{
+			"id": "activation",
+			"name": {
+				"de": "Aktivierung",
+				"en": "Activation"
+			},
+			"size": [
+				14,
+				80
+			],
+			"paths": [
+				"R 0 0 w h 0"
+			]
+		},
+		{
+			"id": "component",
+			"name": {
+				"de": "Komponente",
+				"en": "Component"
+			},
+			"size": [
+				170,
+				80
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				"R w-28 8 18 22 0",
+				"R w-33 12 10 5 0",
+				"R w-33 21 10 5 0"
+			],
+			"text": {
+				"w": "w-30"
+			},
+			"style": {
+				"bold": true
+			},
+			"label": {
+				"de": "Komponente",
+				"en": "Component"
+			}
+		},
+		{
+			"id": "node",
+			"name": {
+				"de": "Knoten (Verteilung)",
+				"en": "Node (deployment)"
+			},
+			"size": [
+				180,
+				110
+			],
+			"paths": [
+				"M 0 14 L 14 0 H w V h-14 L w-14 h H 0 Z",
+				{
+					"d": "M 0 14 H w-14 V h M w-14 14 L w 0",
+					"fill": false
+				}
+			],
+			"text": {
+				"y": 14,
+				"w": "w-14",
+				"h": "h-14"
+			},
+			"style": {
+				"bold": true
+			},
+			"label": {
+				"de": "Server",
+				"en": "Server"
+			}
+		},
+		{
+			"id": "artifact",
+			"name": {
+				"de": "Artefakt",
+				"en": "Artifact"
+			},
+			"size": [
+				130,
+				60
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				"M w-22 6 H w-12 L w-8 10 V 24 H w-22 Z",
+				{
+					"d": "M w-12 6 V 10 H w-8",
+					"fill": false
+				}
+			],
+			"text": {
+				"w": "w-24"
+			},
+			"label": {
+				"de": "«artifact»\napp.jar",
+				"en": "«artifact»\napp.jar"
+			}
+		},
+		{
+			"id": "provided-interface",
+			"name": {
+				"de": "Bereitgestellte Schnittstelle",
+				"en": "Provided interface"
+			},
+			"base": "ellipse",
+			"size": [
+				20,
+				20
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			}
+		}
+	],
+	"connectors": [
+		{
+			"id": "association",
+			"name": {
+				"de": "Assoziation",
+				"en": "Association"
+			},
+			"endArrow": "none"
+		},
+		{
+			"id": "directed-association",
+			"name": {
+				"de": "Gerichtete Assoziation",
+				"en": "Directed association"
+			},
+			"endArrow": "open"
+		},
+		{
+			"id": "generalization",
+			"name": {
+				"de": "Generalisierung",
+				"en": "Generalization"
+			},
+			"endArrow": "triangle"
+		},
+		{
+			"id": "realization",
+			"name": {
+				"de": "Realisierung",
+				"en": "Realization"
+			},
+			"endArrow": "triangle",
+			"dashed": true
+		},
+		{
+			"id": "dependency",
+			"name": {
+				"de": "Abhängigkeit",
+				"en": "Dependency"
+			},
+			"endArrow": "open",
+			"dashed": true
+		},
+		{
+			"id": "aggregation",
+			"name": {
+				"de": "Aggregation",
+				"en": "Aggregation"
+			},
+			"startArrow": "diamondOpen",
+			"endArrow": "none"
+		},
+		{
+			"id": "composition",
+			"name": {
+				"de": "Komposition",
+				"en": "Composition"
+			},
+			"startArrow": "diamond",
+			"endArrow": "none"
+		},
+		{
+			"id": "usecase-association",
+			"name": {
+				"de": "Assoziation (Akteur)",
+				"en": "Association (actor)"
+			},
+			"endArrow": "none",
+			"routing": "straight"
+		},
+		{
+			"id": "include",
+			"name": {
+				"de": "Einbinden «include»",
+				"en": "Include «include»"
+			},
+			"endArrow": "open",
+			"dashed": true,
+			"routing": "straight",
+			"label": {
+				"de": "«include»",
+				"en": "«include»"
+			}
+		},
+		{
+			"id": "extend",
+			"name": {
+				"de": "Erweitern «extend»",
+				"en": "Extend «extend»"
+			},
+			"endArrow": "open",
+			"dashed": true,
+			"routing": "straight",
+			"label": {
+				"de": "«extend»",
+				"en": "«extend»"
+			}
+		},
+		{
+			"id": "control-flow",
+			"name": {
+				"de": "Kontrollfluss / Transition",
+				"en": "Control flow / transition"
+			},
+			"endArrow": "open"
+		},
+		{
+			"id": "message",
+			"name": {
+				"de": "Synchrone Nachricht",
+				"en": "Synchronous message"
+			},
+			"endArrow": "arrow",
+			"routing": "straight"
+		},
+		{
+			"id": "async-message",
+			"name": {
+				"de": "Asynchrone Nachricht",
+				"en": "Asynchronous message"
+			},
+			"endArrow": "open",
+			"routing": "straight"
+		},
+		{
+			"id": "reply",
+			"name": {
+				"de": "Antwort",
+				"en": "Reply"
+			},
+			"endArrow": "open",
+			"dashed": true,
+			"routing": "straight"
+		}
+	],
+	"templates": [
+		{
+			"id": "class-diagram",
+			"name": {
+				"de": "UML-Klassendiagramm",
+				"en": "UML class diagram"
+			},
+			"description": {
+				"de": "Klassen mit Vererbung, Assoziation und Komposition",
+				"en": "Classes with inheritance, association and composition"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "c1",
+							"type": "class-members",
+							"x": 40,
+							"y": 40,
+							"text": "Person\n- name: String\n- geburtsdatum: Date\n+ alter(): int",
+							"w": 220,
+							"h": 110
+						},
+						{
+							"id": "c2",
+							"type": "class-members",
+							"x": 0,
+							"y": 240,
+							"text": "Kunde\n- kundennr: int\n+ bestellen(): Bestellung",
+							"w": 220
+						},
+						{
+							"id": "c3",
+							"type": "class-members",
+							"x": 300,
+							"y": 240,
+							"text": "Mitarbeiter\n- personalnr: int\n+ bearbeiten(b: Bestellung)",
+							"w": 240
+						},
+						{
+							"id": "c4",
+							"type": "class-members",
+							"x": 0,
+							"y": 440,
+							"text": "Bestellung\n- datum: Date\n+ summe(): Decimal",
+							"w": 220
+						},
+						{
+							"id": "c5",
+							"type": "class-members",
+							"x": 0,
+							"y": 640,
+							"text": "Position\n- menge: int",
+							"w": 220,
+							"h": 70
+						},
+						{
+							"id": "i1",
+							"type": "interface",
+							"x": 340,
+							"y": 450,
+							"text": "«interface»\nBearbeitbar"
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "c2",
+							"targetId": "c1",
+							"connector": "generalization"
+						},
+						{
+							"id": "e2",
+							"sourceId": "c3",
+							"targetId": "c1",
+							"connector": "generalization"
+						},
+						{
+							"id": "e3",
+							"sourceId": "c2",
+							"targetId": "c4",
+							"connector": "association",
+							"label": "1 … *"
+						},
+						{
+							"id": "e4",
+							"sourceId": "c4",
+							"targetId": "c5",
+							"connector": "composition"
+						},
+						{
+							"id": "e5",
+							"sourceId": "c4",
+							"targetId": "i1",
+							"connector": "realization"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "c1",
+							"type": "class-members",
+							"x": 40,
+							"y": 40,
+							"text": "Person\n- name: String\n- birthDate: Date\n+ age(): int",
+							"w": 220,
+							"h": 110
+						},
+						{
+							"id": "c2",
+							"type": "class-members",
+							"x": 0,
+							"y": 240,
+							"text": "Customer\n- customerNo: int\n+ order(): Order",
+							"w": 220
+						},
+						{
+							"id": "c3",
+							"type": "class-members",
+							"x": 300,
+							"y": 240,
+							"text": "Employee\n- staffNo: int\n+ process(o: Order)",
+							"w": 240
+						},
+						{
+							"id": "c4",
+							"type": "class-members",
+							"x": 0,
+							"y": 440,
+							"text": "Order\n- date: Date\n+ total(): Decimal",
+							"w": 220
+						},
+						{
+							"id": "c5",
+							"type": "class-members",
+							"x": 0,
+							"y": 640,
+							"text": "Line item\n- quantity: int",
+							"w": 220,
+							"h": 70
+						},
+						{
+							"id": "i1",
+							"type": "interface",
+							"x": 340,
+							"y": 450,
+							"text": "«interface»\nProcessable"
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "c2",
+							"targetId": "c1",
+							"connector": "generalization"
+						},
+						{
+							"id": "e2",
+							"sourceId": "c3",
+							"targetId": "c1",
+							"connector": "generalization"
+						},
+						{
+							"id": "e3",
+							"sourceId": "c2",
+							"targetId": "c4",
+							"connector": "association",
+							"label": "1 … *"
+						},
+						{
+							"id": "e4",
+							"sourceId": "c4",
+							"targetId": "c5",
+							"connector": "composition"
+						},
+						{
+							"id": "e5",
+							"sourceId": "c4",
+							"targetId": "i1",
+							"connector": "realization"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "usecase-diagram",
+			"name": {
+				"de": "UML-Anwendungsfalldiagramm",
+				"en": "UML use case diagram"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "b",
+							"type": "system",
+							"x": 160,
+							"y": 20,
+							"text": "Onlineshop",
+							"w": 320,
+							"h": 420
+						},
+						{
+							"id": "a1",
+							"type": "actor",
+							"x": 40,
+							"y": 120,
+							"text": "Kunde"
+						},
+						{
+							"id": "a2",
+							"type": "actor",
+							"x": 560,
+							"y": 260,
+							"text": "Zahlungsdienst"
+						},
+						{
+							"id": "u1",
+							"type": "usecase",
+							"x": 245,
+							"y": 80,
+							"text": "Artikel suchen"
+						},
+						{
+							"id": "u2",
+							"type": "usecase",
+							"x": 245,
+							"y": 190,
+							"text": "Bestellung aufgeben"
+						},
+						{
+							"id": "u3",
+							"type": "usecase",
+							"x": 245,
+							"y": 300,
+							"text": "Bezahlen"
+						},
+						{
+							"id": "u4",
+							"type": "usecase",
+							"x": 245,
+							"y": 380,
+							"text": "Gutschein einlösen",
+							"h": 50
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "a1",
+							"targetId": "u1",
+							"connector": "usecase-association"
+						},
+						{
+							"id": "e2",
+							"sourceId": "a1",
+							"targetId": "u2",
+							"connector": "usecase-association"
+						},
+						{
+							"id": "e3",
+							"sourceId": "u2",
+							"targetId": "u3",
+							"connector": "include",
+							"label": "«include»"
+						},
+						{
+							"id": "e4",
+							"sourceId": "u4",
+							"targetId": "u3",
+							"connector": "extend",
+							"label": "«extend»"
+						},
+						{
+							"id": "e5",
+							"sourceId": "u3",
+							"targetId": "a2",
+							"connector": "usecase-association"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "b",
+							"type": "system",
+							"x": 160,
+							"y": 20,
+							"text": "Online shop",
+							"w": 320,
+							"h": 420
+						},
+						{
+							"id": "a1",
+							"type": "actor",
+							"x": 40,
+							"y": 120,
+							"text": "Customer"
+						},
+						{
+							"id": "a2",
+							"type": "actor",
+							"x": 560,
+							"y": 260,
+							"text": "Payment service"
+						},
+						{
+							"id": "u1",
+							"type": "usecase",
+							"x": 245,
+							"y": 80,
+							"text": "Search items"
+						},
+						{
+							"id": "u2",
+							"type": "usecase",
+							"x": 245,
+							"y": 190,
+							"text": "Place order"
+						},
+						{
+							"id": "u3",
+							"type": "usecase",
+							"x": 245,
+							"y": 300,
+							"text": "Pay"
+						},
+						{
+							"id": "u4",
+							"type": "usecase",
+							"x": 245,
+							"y": 380,
+							"text": "Redeem voucher",
+							"h": 50
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "a1",
+							"targetId": "u1",
+							"connector": "usecase-association"
+						},
+						{
+							"id": "e2",
+							"sourceId": "a1",
+							"targetId": "u2",
+							"connector": "usecase-association"
+						},
+						{
+							"id": "e3",
+							"sourceId": "u2",
+							"targetId": "u3",
+							"connector": "include",
+							"label": "«include»"
+						},
+						{
+							"id": "e4",
+							"sourceId": "u4",
+							"targetId": "u3",
+							"connector": "extend",
+							"label": "«extend»"
+						},
+						{
+							"id": "e5",
+							"sourceId": "u3",
+							"targetId": "a2",
+							"connector": "usecase-association"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "activity-diagram",
+			"name": {
+				"de": "UML-Aktivitätsdiagramm",
+				"en": "UML activity diagram"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "s",
+							"type": "initial",
+							"x": 125,
+							"y": 20
+						},
+						{
+							"id": "a1",
+							"type": "action",
+							"x": 70,
+							"y": 90,
+							"text": "Bestellung prüfen"
+						},
+						{
+							"id": "d",
+							"type": "decision",
+							"x": 118,
+							"y": 200,
+							"text": "verfügbar?"
+						},
+						{
+							"id": "a2",
+							"type": "action",
+							"x": 70,
+							"y": 300,
+							"text": "Ware versenden"
+						},
+						{
+							"id": "a3",
+							"type": "action",
+							"x": 300,
+							"y": 192,
+							"text": "Kunden informieren"
+						},
+						{
+							"id": "f",
+							"type": "final",
+							"x": 124,
+							"y": 410
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "s",
+							"targetId": "a1",
+							"connector": "control-flow"
+						},
+						{
+							"id": "e2",
+							"sourceId": "a1",
+							"targetId": "d",
+							"connector": "control-flow"
+						},
+						{
+							"id": "e3",
+							"sourceId": "d",
+							"targetId": "a2",
+							"connector": "control-flow",
+							"label": "[ja]"
+						},
+						{
+							"id": "e4",
+							"sourceId": "d",
+							"targetId": "a3",
+							"connector": "control-flow",
+							"label": "[nein]"
+						},
+						{
+							"id": "e5",
+							"sourceId": "a2",
+							"targetId": "f",
+							"connector": "control-flow"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "s",
+							"type": "initial",
+							"x": 125,
+							"y": 20
+						},
+						{
+							"id": "a1",
+							"type": "action",
+							"x": 70,
+							"y": 90,
+							"text": "Check order"
+						},
+						{
+							"id": "d",
+							"type": "decision",
+							"x": 118,
+							"y": 200,
+							"text": "available?"
+						},
+						{
+							"id": "a2",
+							"type": "action",
+							"x": 70,
+							"y": 300,
+							"text": "Ship goods"
+						},
+						{
+							"id": "a3",
+							"type": "action",
+							"x": 300,
+							"y": 192,
+							"text": "Notify customer"
+						},
+						{
+							"id": "f",
+							"type": "final",
+							"x": 124,
+							"y": 410
+						}
+					],
+					"edges": [
+						{
+							"id": "e1",
+							"sourceId": "s",
+							"targetId": "a1",
+							"connector": "control-flow"
+						},
+						{
+							"id": "e2",
+							"sourceId": "a1",
+							"targetId": "d",
+							"connector": "control-flow"
+						},
+						{
+							"id": "e3",
+							"sourceId": "d",
+							"targetId": "a2",
+							"connector": "control-flow",
+							"label": "[yes]"
+						},
+						{
+							"id": "e4",
+							"sourceId": "d",
+							"targetId": "a3",
+							"connector": "control-flow",
+							"label": "[no]"
+						},
+						{
+							"id": "e5",
+							"sourceId": "a2",
+							"targetId": "f",
+							"connector": "control-flow"
+						}
+					]
+				}
+			}
+		}
+	]
+}

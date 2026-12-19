@@ -52,9 +52,72 @@ private string htmlLabel(string text) @safe
 	return esc(text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>"));
 }
 
+/// draw.io stencil (mxGraph shape XML, raw-deflated, base64) of a plugin shape.
+private string drawioStencil(const ShapeDef def, const ref Shape s) @trusted
+{
+	import std.base64 : Base64;
+	import std.zlib : compress;
+
+	auto a = appender!string;
+	a ~= format(`<shape w="%s" h="%s" aspect="variable" strokewidth="inherit"><foreground>`, num(s.w, 2), num(s.h, 2));
+	foreach (p; def.paths(s.w, s.h))
+	{
+		if (p.dashed)
+			a ~= `<dashed dashed="1"/>`;
+		if (p.strokeFill)
+			a ~= format(`<fillcolor color="%s"/>`, s.stroke == "none" ? "#000000" : s.stroke);
+		a ~= "<path>";
+		foreach (sg; p.segs)
+		{
+			auto q = sg.pts;
+			final switch (sg.kind)
+			{
+			case SegKind.move: a ~= format(`<move x="%s" y="%s"/>`, num(q[0][0], 2), num(q[0][1], 2)); break;
+			case SegKind.line: a ~= format(`<line x="%s" y="%s"/>`, num(q[0][0], 2), num(q[0][1], 2)); break;
+			case SegKind.cubic:
+				a ~= format(`<curve x1="%s" y1="%s" x2="%s" y2="%s" x3="%s" y3="%s"/>`, num(q[0][0], 2), num(q[0][1], 2),
+						num(q[1][0], 2), num(q[1][1], 2), num(q[2][0], 2), num(q[2][1], 2));
+				break;
+			case SegKind.quad:
+				a ~= format(`<quad x1="%s" y1="%s" x2="%s" y2="%s"/>`, num(q[0][0], 2), num(q[0][1], 2), num(q[1][0], 2), num(q[1][1], 2));
+				break;
+			case SegKind.close: a ~= "<close/>"; break;
+			}
+		}
+		a ~= p.filled ? "</path><fillstroke/>" : "</path><stroke/>";
+		if (p.strokeFill)
+			a ~= format(`<fillcolor color="%s"/>`, s.fill);
+		if (p.dashed)
+			a ~= `<dashed dashed="0"/>`;
+	}
+	a ~= "</foreground></shape>";
+	// zlib stream without its 2-byte header and 4-byte checksum = raw deflate
+	auto z = compress(cast(const(void)[]) a[], 9);
+	return "shape=stencil(" ~ cast(string) Base64.encode(cast(ubyte[]) z[2 .. $ - 4]) ~ ");";
+}
+
+/// Label placement of a plugin shape (text area inside the shape or below it).
+private string drawioLabel(const ref Shape s) @safe
+{
+	auto t = shapeTextBox(s);
+	if (!t.inside(s))
+		return t.y >= s.y + s.h - 0.5 ? "verticalLabelPosition=bottom;verticalAlign=top;" : "";
+	return format("align=%s;verticalAlign=%s;spacing=0;spacingLeft=%s;spacingTop=%s;spacingRight=%s;spacingBottom=%s;",
+			t.align_, t.valign, num(t.x - s.x + 4, 1), num(t.y - s.y + 2, 1), num(s.x + s.w - t.x - t.w + 4, 1),
+			num(s.y + s.h - t.y - t.h + 2, 1));
+}
+
 private string shapeStyle(const ref Shape s) @safe
 {
 	string st;
+	if (auto def = findShapeDef(s.type))
+	{
+		import std.algorithm : endsWith;
+
+		st = def.drawio.length ? def.drawio ~ (def.drawio.endsWith(";") ? "" : ";") : drawioStencil(def, s) ~ drawioLabel(s);
+		st ~= "ddiagramType=" ~ def.type ~ ";";
+	}
+	else
 	final switch (s.kind)
 	{
 	case ShapeKind.rectangle: st = "rounded=0;"; break;
@@ -109,6 +172,8 @@ private string arrowStyle(ArrowHead h, string side) @safe
 	case ArrowHead.open: return side ~ "Arrow=open;" ~ side ~ "Fill=0;";
 	case ArrowHead.diamond: return side ~ "Arrow=diamond;" ~ side ~ "Fill=1;";
 	case ArrowHead.circle: return side ~ "Arrow=oval;" ~ side ~ "Fill=0;";
+	case ArrowHead.triangle: return side ~ "Arrow=block;" ~ side ~ "Fill=0;";
+	case ArrowHead.diamondOpen: return side ~ "Arrow=diamondThin;" ~ side ~ "Fill=0;";
 	}
 }
 

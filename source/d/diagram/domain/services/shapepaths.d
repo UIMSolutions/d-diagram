@@ -29,11 +29,14 @@ struct ShapePath
 {
 	Seg[] segs;
 	bool filled = true; // false: stroke-only detail line
+	bool strokeFill; // filled with the stroke colour (plugin symbols)
+	bool dashed; // dashed although the shape is not (plugin shapes)
 }
 
-private enum kappa = 0.5522847498; // cubic approximation of a quarter circle
+enum kappa = 0.5522847498; // cubic approximation of a quarter circle
 
-private struct Builder
+/// Collects path segments (also used for plugin shapes).
+struct PathBuilder
 {
 @safe:
 	Seg[] segs;
@@ -86,11 +89,59 @@ private struct Builder
 		quarter(cx, cy, cx - rx, cy);
 		Z();
 	}
+
+	/// Rectangle, with rounded corners if r > 0.
+	void rect(double x, double y, double w, double h, double r)
+	{
+		r = min(r, w / 2, h / 2);
+		if (r <= 0)
+		{
+			M(x, y); L(x + w, y); L(x + w, y + h); L(x, y + h); Z();
+			return;
+		}
+		M(x + r, y); L(x + w - r, y); quarter(x + w - r, y + r, x + w, y + r);
+		L(x + w, y + h - r); quarter(x + w - r, y + h - r, x + w - r, y + h);
+		L(x + r, y + h); quarter(x + r, y + h - r, x, y + h - r);
+		L(x, y + r); quarter(x + r, y + r, x + r, y); Z();
+	}
+}
+
+private alias Builder = PathBuilder;
+
+/// SVG path data of segments, shifted by (ox, oy).
+string segsToSvg(const(Seg)[] segs, double ox, double oy) @safe
+{
+	import std.array : appender;
+	import d.diagram.domain.services.geometry : n;
+
+	auto a = appender!string;
+	foreach (ref sg; segs)
+	{
+		final switch (sg.kind)
+		{
+		case SegKind.move: a ~= "M"; break;
+		case SegKind.line: a ~= "L"; break;
+		case SegKind.cubic: a ~= "C"; break;
+		case SegKind.quad: a ~= "Q"; break;
+		case SegKind.close: a ~= "Z"; break;
+		}
+		foreach (i, pt; sg.pts)
+		{
+			if (i)
+				a ~= " ";
+			a ~= n(pt[0] + ox) ~ " " ~ n(pt[1] + oy);
+		}
+	}
+	return a[];
 }
 
 /// Outline (filled) and detail lines of a shape in local coordinates.
 ShapePath[] shapePaths(const ref Shape s) @safe
 {
+	import d.diagram.domain.services.shaperegistry : findShapeDef;
+
+	if (auto def = findShapeDef(s.type))
+		return def.paths(s.w, s.h);
 	immutable w = s.w, h = s.h, cx = w / 2, cy = h / 2;
 	Builder b;
 	ShapePath[] details;

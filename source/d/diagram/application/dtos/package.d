@@ -47,6 +47,8 @@ struct TemplateInput
 
 /// Prefix of DiagramInput.templateName for user-defined templates.
 enum customTemplatePrefix = "custom:";
+/// Template of a diagram type plugin: "plugin:<pluginId>/<templateId>".
+enum pluginTemplatePrefix = "plugin:";
 
 /// Everything a person is involved in.
 struct PersonInvolvementDto

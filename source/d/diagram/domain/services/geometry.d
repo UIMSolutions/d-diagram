@@ -8,9 +8,11 @@ import std.format : format;
 import std.math : abs, sqrt;
 
 import d.diagram.domain.enumerations;
+import d.diagram.domain.services.shapepaths : segsToSvg;
+import d.diagram.domain.services.shaperegistry : findShapeDef, ShapeDef;
 import d.diagram.domain.types;
 
-private string n(double v) @safe
+package string n(double v) @safe
 {
 	import std.math : round;
 
@@ -27,6 +29,8 @@ private string n(double v) @safe
 /// Main outline (filled) of a shape.
 string outlinePath(const ref Shape s) @safe
 {
+	if (auto def = findShapeDef(s.type))
+		return pluginPathData(def, s, true);
 	immutable x = s.x, y = s.y, w = s.w, h = s.h, cx = x + w / 2, cy = y + h / 2;
 	final switch (s.kind)
 	{
@@ -84,6 +88,8 @@ string outlinePath(const ref Shape s) @safe
 /// Additional stroke-only lines (inner details); empty if none.
 string decorationPath(const ref Shape s) @safe
 {
+	if (auto def = findShapeDef(s.type))
+		return pluginPathData(def, s, false);
 	immutable x = s.x, y = s.y, w = s.w, h = s.h, cx = x + w / 2;
 	switch (s.kind)
 	{
@@ -104,6 +110,16 @@ string decorationPath(const ref Shape s) @safe
 	default:
 		return "";
 	}
+}
+
+/// Filled (outline) or stroke-only paths of a plugin shape in page coordinates.
+private string pluginPathData(const ShapeDef def, const ref Shape s, bool filled) @safe
+{
+	string d;
+	foreach (p; def.paths(s.w, s.h))
+		if (p.filled == filled && !p.strokeFill)
+			d ~= segsToSvg(p.segs, s.x, s.y);
+	return d;
 }
 
 /// Point on the outline of `s` in the direction of (px, py).

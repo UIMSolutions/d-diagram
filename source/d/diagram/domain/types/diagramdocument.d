@@ -33,6 +33,9 @@ struct Shape
 	bool italic;
 	double opacity = 1;
 	string link; // optional URL or reference
+	/// Plugin shape type ("<plugin>.<shape>", e.g. "uml.class"); empty for built-in shapes.
+	/// `kind` then holds the plugin's base kind, used if the plugin is not installed.
+	string type;
 }
 
 /// A connector between two shapes.
@@ -122,6 +125,15 @@ struct DiagramDocument
 				throw new ValidationException("document", "error.color", s.id);
 			if (s.text.length > maxText || s.link.length > 500)
 				throw new ValidationException("document", "error.tooLong", s.id);
+			if (s.type.length)
+			{
+				import d.diagram.domain.services.shaperegistry : findShapeDef;
+
+				if (!isShapeType(s.type))
+					throw new ValidationException("document", "error.shapeType", s.id);
+				if (auto def = findShapeDef(s.type))
+					s.kind = def.base;
+			}
 			s.fontSize = s.fontSize < 6 ? 6 : (s.fontSize > 96 ? 96 : s.fontSize);
 			s.strokeWidth = s.strokeWidth < 0 ? 0 : (s.strokeWidth > 20 ? 20 : s.strokeWidth);
 			s.opacity = s.opacity < 0.05 ? 0.05 : (s.opacity > 1 ? 1 : s.opacity);
@@ -143,8 +155,30 @@ struct DiagramDocument
 	}
 }
 
+/// "<plugin>.<shape>" with lower-case ids.
+bool isShapeType(string t) pure nothrow @safe
+{
+	import std.string : indexOf;
+
+	auto dot = t.indexOf('.');
+	if (dot <= 0 || t.length > 70)
+		return false;
+	foreach (part; [t[0 .. dot], t[dot + 1 .. $]])
+	{
+		if (!part.length || !(part[0] >= 'a' && part[0] <= 'z'))
+			return false;
+		foreach (c; part)
+			if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'))
+				return false;
+	}
+	return true;
+}
+
 unittest
 {
+	assert(isShapeType("uml.class") && isShapeType("bpmn-2.task-1"));
+	assert(!isShapeType("uml") && !isShapeType(".x") && !isShapeType("a.b.c") && !isShapeType("A.b"));
+
 	DiagramDocument d;
 	d.shapes = [Shape("a"), Shape("b", ShapeKind.ellipse, 200, 0)];
 	d.edges = [Edge("e", "a", "b")];

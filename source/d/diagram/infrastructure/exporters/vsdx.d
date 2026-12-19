@@ -54,13 +54,13 @@ private void lineCells(ref Appender!string a, string color, double widthPx, bool
 		a ~= cell("LineColorTrans", 1 - opacity);
 }
 
-private void charSection(ref Appender!string a, int fontPx, string color, bool bold, bool italic) @safe
+private void charSection(ref Appender!string a, int fontPx, string color, bool bold, bool italic, string align_ = "center") @safe
 {
 	a ~= `<Section N="Character"><Row IX="0">`;
 	a ~= cell("Color", color == "none" ? "#000000" : color);
 	a ~= cell("Size", fontPx / pxPerIn, "PT");
 	a ~= cell("Style", (bold ? 1 : 0) | (italic ? 2 : 0));
-	a ~= `</Row></Section><Section N="Paragraph"><Row IX="0">` ~ cell("HorzAlign", 1) ~ `</Row></Section>`;
+	a ~= `</Row></Section><Section N="Paragraph"><Row IX="0">` ~ cell("HorzAlign", align_ == "left" ? 0 : align_ == "right" ? 2 : 1) ~ `</Row></Section>`;
 }
 
 private string geometrySection(const ref Shape s, ShapePath p, int ix, bool noFill, bool noLine) @safe
@@ -107,8 +107,9 @@ private string shapeXml(const ref Shape s, int id, const ref Page pg) @safe
 {
 	auto a = appender!string;
 	immutable w = s.w / pxPerIn, h = s.h / pxPerIn;
+	auto shapeName = esc(s.type.length ? s.type : cast(string) s.kind);
 	a ~= format(`<Shape ID="%s" NameU="%s.%s" Name="%s.%s" Type="Shape" LineStyle="0" FillStyle="0" TextStyle="0">`,
-			id, cast(string) s.kind, id, cast(string) s.kind, id);
+			id, shapeName, id, shapeName, id);
 	a ~= cell("PinX", pg.x(s.x + s.w / 2), "IN") ~ cell("PinY", pg.y(s.y + s.h / 2), "IN");
 	a ~= cell("Width", w, "IN") ~ cell("Height", h, "IN");
 	a ~= cellF("LocPinX", w / 2, "Width*0.5") ~ cellF("LocPinY", h / 2, "Height*0.5");
@@ -128,8 +129,19 @@ private string shapeXml(const ref Shape s, int id, const ref Page pg) @safe
 				a ~= cell("FillForegndTrans", 1 - s.opacity);
 		}
 	}
-	a ~= cell("VerticalAlign", s.kind == ShapeKind.actor ? 0 : 1);
-	if (s.kind == ShapeKind.actor && s.text.length)
+	auto def = findShapeDef(s.type);
+	auto tb = shapeTextBox(s);
+	a ~= cell("VerticalAlign", def !is null ? (tb.valign == "top" ? 0 : tb.valign == "bottom" ? 2 : 1)
+			: s.kind == ShapeKind.actor ? 0 : 1);
+	if (def !is null)
+	{
+		// text block = text area of the plugin shape (Visio y axis points up)
+		immutable tw = tb.w / pxPerIn, th = tb.h / pxPerIn;
+		a ~= cell("TxtPinX", (tb.x - s.x + tb.w / 2) / pxPerIn, "IN") ~ cell("TxtPinY", (s.y + s.h - tb.y - tb.h / 2) / pxPerIn, "IN");
+		a ~= cell("TxtWidth", tw, "IN") ~ cell("TxtHeight", th, "IN");
+		a ~= cell("TxtLocPinX", tw / 2, "IN") ~ cell("TxtLocPinY", th / 2, "IN");
+	}
+	else if (s.kind == ShapeKind.actor && s.text.length)
 	{
 		// label below the figure
 		immutable tw = max(s.w * 3, 120.0) / pxPerIn, th = s.fontSize * 2.4 / pxPerIn;
@@ -137,7 +149,7 @@ private string shapeXml(const ref Shape s, int id, const ref Page pg) @safe
 		a ~= cell("TxtWidth", tw, "IN") ~ cell("TxtHeight", th, "IN");
 		a ~= cell("TxtLocPinX", tw / 2, "IN") ~ cell("TxtLocPinY", th / 2, "IN");
 	}
-	charSection(a, s.fontSize, s.textColor, s.bold, s.italic);
+	charSection(a, s.fontSize, s.textColor, s.bold, s.italic, def !is null ? tb.align_ : "center");
 	if (s.link.length && isExternalLink(s.link))
 		a ~= `<Section N="Hyperlink"><Row N="Row_1">` ~ cell("Address", s.link) ~ cell("Default", 1) ~ `</Row></Section>`;
 	foreach (i, p; shapePaths(s))
@@ -155,8 +167,10 @@ private int arrowCode(ArrowHead h) @safe
 	case ArrowHead.none: return 0;
 	case ArrowHead.arrow: return 4;
 	case ArrowHead.open: return 1;
-	case ArrowHead.diamond: return 22;
+	case ArrowHead.diamond: return 11;
 	case ArrowHead.circle: return 20;
+	case ArrowHead.triangle: return 14; // hollow triangle
+	case ArrowHead.diamondOpen: return 22; // hollow diamond
 	}
 }
 

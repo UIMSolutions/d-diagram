@@ -57,6 +57,14 @@ interface IDiagrammApi
 
 	@path("/diagrams/:id") @method(HTTPMethod.DELETE)
 	void removeDiagram(string _id);
+
+	/// Installed diagram type plugins (summary).
+	@path("/plugins") @method(HTTPMethod.GET)
+	Json listPlugins();
+
+	/// Manifest of a plugin.
+	@path("/plugins/:id") @method(HTTPMethod.GET)
+	Json readPlugin(string _id);
 }
 
 /// Adapter: maps the REST interface onto the use cases and domain errors onto HTTP codes.
@@ -121,6 +129,38 @@ class DiagrammApi : IDiagrammApi
 	}
 
 	void removeDiagram(string id) @trusted { guard(() { app.diagrams.deleteDiagram(id); return Json.undefined; }); }
+
+	Json listPlugins() @trusted
+	{
+		return guard(() {
+			auto a = Json.emptyArray;
+			foreach (p; app.plugins.listPlugins())
+			{
+				auto o = Json.emptyObject;
+				o["id"] = p.id;
+				o["version"] = p.version_;
+				o["name"] = serializeToJson(p.name);
+				o["builtin"] = p.builtin;
+				o["enabled"] = p.enabled;
+				o["shapes"] = p.shapes.length;
+				o["connectors"] = p.connectors.length;
+				o["templates"] = p.templates.length;
+				a ~= o;
+			}
+			return a;
+		});
+	}
+
+	Json readPlugin(string id) @trusted
+	{
+		return guard(() {
+			auto p = app.plugins.getPlugin(id);
+			auto j = parseJsonString(pluginManifest(p));
+			j["builtin"] = p.builtin;
+			j["enabled"] = p.enabled;
+			return j;
+		});
+	}
 }
 
 void registerApi(URLRouter r, Application app, AppConfig cfg)

@@ -55,6 +55,33 @@ check 422 /templates -X POST -d name=Falsch -d projectId= -d base=custom:$T
 check 200 /templates/$T/delete -X POST -H "HX-Request: true"
 check 404 /templates/$T
 
+# diagram type plugins (built-in UML and BPMN, upload, enable/disable, uninstall)
+for u in /plugins /plugins/uml /plugins/bpmn /plugins/uml/plugin.json /plugins/uml/shapes/class/preview.svg \
+	/plugins/bpmn/templates/order-process/preview.svg /api/v1/plugins /api/v1/plugins/bpmn; do check 200 "$u"; done
+check 404 /plugins/nope
+curl -s $B/diagrams/$D | grep -q '"uml.class"' && echo "ok   editor has plugin shapes" || { echo "FAIL editor plugin data"; FAIL=1; }
+check 303 /projects/$P/diagrams -X POST -d name=UML -d templateName=plugin:uml/class-diagram
+check 422 /projects/$P/diagrams -X POST -d name=X -d templateName=plugin:uml/nope
+PLUG=$(mktemp)
+cat > "$PLUG" <<'JSON'
+{"format": "d-diagram-plugin/1", "id": "smoke", "name": "Smoke", "version": "1.0",
+ "shapes": [{"id": "box", "paths": ["R 0 0 w h 8", {"d": "M 0 20 H w", "fill": false}], "text": {"h": 20}}],
+ "connectors": [{"id": "dep", "endArrow": "triangle", "dashed": true}]}
+JSON
+check 303 /plugins -X POST -F "file=@$PLUG;type=application/json"
+check 200 /plugins/smoke
+echo '{"format": "d-diagram-plugin/1", "id": "uml", "name": "X", "connectors": [{"id": "c"}]}' > "$PLUG"
+check 422 /plugins -X POST -F "file=@$PLUG;type=application/json"
+echo 'kein json' > "$PLUG"
+check 422 /plugins -X POST -F "file=@$PLUG;type=application/json"
+rm -f "$PLUG"
+check 303 /plugins/smoke/enabled -X POST -d enabled=0
+curl -s $B/api/v1/plugins | json '[p["enabled"] for p in d if p["id"]=="smoke"][0]' | grep -q False && echo "ok   plugin disabled" || { echo "FAIL plugin disable"; FAIL=1; }
+check 422 /projects/$P/diagrams -X POST -d name=X -d templateName=plugin:smoke/x
+check 400 /plugins/uml/delete -X POST -H "HX-Request: true"
+check 200 /plugins/smoke/delete -X POST -H "HX-Request: true"
+check 404 /plugins/smoke
+
 check 200 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":"Api"}'
 check 400 /api/v1/persons -X POST -H 'Content-Type: application/json' -d '{"lastName":""}'
 check 200 /diagrams/$D/delete -X POST -H "HX-Request: true"

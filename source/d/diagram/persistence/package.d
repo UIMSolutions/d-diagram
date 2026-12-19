@@ -9,10 +9,14 @@ public import d.diagram.persistence.records;
 import d.diagram.domain.entities;
 import d.diagram.ports.repositories;
 
-/// Creates all repositories: `file` (JSON in dataDir) or `memory`.
-Repositories createRepositories(string storage, string dataDir)
+/// Creates all repositories: `file` (JSON in dataDir) or `memory`. Built-in
+/// diagram type plugins are read from `pluginDir` (may be empty).
+Repositories createRepositories(string storage, string dataDir, string pluginDir = null)
 {
+	import std.path : buildPath;
+
 	Repositories r;
+	r.plugins = new PluginStore(pluginDir, storage == "memory" ? null : buildPath(dataDir, "plugins"));
 	if (storage == "memory")
 	{
 		r.persons = new MemoryRepository!Person;

@@ -44,7 +44,7 @@
   // ------------------------------------------------------------ model utils
   function shapeDefaults() {
     return { id: "", kind: "rectangle", x: 0, y: 0, w: 120, h: 60, text: "", fill: "#ffffff", stroke: "#1f2937",
-      strokeWidth: 1.5, dashed: false, textColor: "#1f2937", fontSize: 14, bold: false, italic: false, opacity: 1, link: "" };
+      strokeWidth: 1.5, dashed: false, textColor: "#1f2937", fontSize: 14, bold: false, italic: false, opacity: 1, link: "", type: "" };
   }
   function edgeDefaults() {
     return { id: "", sourceId: "", targetId: "", label: "", routing: "orthogonal", startArrow: "none", endArrow: "arrow",
@@ -119,6 +119,134 @@
     markDirty();
     render();
   }
+
+  // ------------------------------------------------ diagram type plugins
+  // Formula and path language of plugin shapes; mirrors
+  // source/d/diagram/domain/services/shapeformula.d.
+  function compileFormula(text) {
+    var i = 0, code = [];
+    function fail() { throw new Error("formula: " + text); }
+    function skip() { while (i < text.length && (text[i] === " " || text[i] === "\t")) i++; }
+    function eat(c) { skip(); if (text[i] === c) { i++; return true; } return false; }
+    function expr() {
+      term();
+      for (;;) { if (eat("+")) { term(); code.push("+"); } else if (eat("-")) { term(); code.push("-"); } else break; }
+    }
+    function term() {
+      factor();
+      for (;;) { if (eat("*")) { factor(); code.push("*"); } else if (eat("/")) { factor(); code.push("/"); } else break; }
+    }
+    function factor() {
+      skip();
+      if (i >= text.length) fail();
+      if (eat("-")) { factor(); code.push("neg"); return; }
+      if (eat("(")) { expr(); if (!eat(")")) fail(); return; }
+      var m = /^[0-9.]+/.exec(text.slice(i));
+      if (m) { var v = parseFloat(m[0]); if (isNaN(v)) fail(); code.push(v); i += m[0].length; return; }
+      m = /^[a-z]+/.exec(text.slice(i));
+      if (!m) fail();
+      i += m[0].length;
+      if (m[0] === "w" || m[0] === "h") { code.push(m[0]); return; }
+      if (m[0] !== "min" && m[0] !== "max") fail();
+      if (!eat("(")) fail();
+      expr(); if (!eat(",")) fail(); expr(); if (!eat(")")) fail();
+      code.push(m[0]);
+    }
+    text = String(text);
+    expr(); skip();
+    if (i !== text.length) fail();
+    return function (w, h) {
+      var st = [];
+      for (var k = 0; k < code.length; k++) {
+        var c = code[k], b;
+        if (typeof c === "number") st.push(c);
+        else if (c === "w") st.push(w);
+        else if (c === "h") st.push(h);
+        else if (c === "neg") st.push(-st.pop());
+        else {
+          b = st.pop();
+          var a = st.pop();
+          st.push(c === "+" ? a + b : c === "-" ? a - b : c === "*" ? a * b : c === "/" ? a / b : c === "min" ? Math.min(a, b) : Math.max(a, b));
+        }
+      }
+      var r = st.length ? st[0] : 0;
+      return isFinite(r) ? r : 0;
+    };
+  }
+  var ARITY = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, Z: 0, E: 4, R: 5 };
+  function pathTokens(d) {
+    var out = [], depth = 0, cur = "";
+    for (var i = 0; i < d.length; i++) {
+      var ch = d[i];
+      if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+      if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function isCmd(tok) { return tok.length === 1 && ARITY.hasOwnProperty(tok); }
+  /// Compiles a plugin path to a function (x, y, w, h) → SVG path data.
+  function compilePath(d) {
+    var toks = pathTokens(String(d)), i = 0, cmds = [];
+    while (i < toks.length) {
+      var c = toks[i++], first = true;
+      if (!isCmd(c)) throw new Error("path: " + d);
+      do {
+        var args = [];
+        for (var k = 0; k < ARITY[c]; k++) {
+          if (i >= toks.length || isCmd(toks[i])) throw new Error("path: " + d);
+          args.push(compileFormula(toks[i++]));
+        }
+        cmds.push({ c: !first && c === "M" ? "L" : c, a: args });
+        first = false;
+      } while (ARITY[c] > 0 && i < toks.length && !isCmd(toks[i]));
+    }
+    return function (x, y, w, h) {
+      var out = "", cx = 0, cy = 0;
+      function P(px, py) { cx = px; cy = py; return n(x + px) + " " + n(y + py); }
+      cmds.forEach(function (cmd) {
+        var v = cmd.a.map(function (f) { return f(w, h); });
+        switch (cmd.c) {
+          case "M": out += "M" + P(v[0], v[1]); break;
+          case "L": out += "L" + P(v[0], v[1]); break;
+          case "H": out += "L" + P(v[0], cy); break;
+          case "V": out += "L" + P(cx, v[0]); break;
+          case "C": out += "C" + n(x + v[0]) + " " + n(y + v[1]) + " " + n(x + v[2]) + " " + n(y + v[3]) + " " + P(v[4], v[5]); break;
+          case "Q": out += "Q" + n(x + v[0]) + " " + n(y + v[1]) + " " + P(v[2], v[3]); break;
+          case "Z": out += "Z"; break;
+          case "E":
+            out += "M" + P(v[0] - v[2], v[1]) + "A" + n(v[2]) + " " + n(v[3]) + " 0 1 1 " + P(v[0] + v[2], v[1]) +
+              "A" + n(v[2]) + " " + n(v[3]) + " 0 1 1 " + P(v[0] - v[2], v[1]) + "Z";
+            break;
+          case "R":
+            var rx = v[0], ry = v[1], rw = v[2], rh = v[3], r = Math.max(0, Math.min(v[4], rw / 2, rh / 2));
+            if (r <= 0) { out += "M" + P(rx, ry) + "L" + P(rx + rw, ry) + "L" + P(rx + rw, ry + rh) + "L" + P(rx, ry + rh) + "Z"; break; }
+            var A = "A" + n(r) + " " + n(r) + " 0 0 1 ";
+            out += "M" + P(rx + r, ry) + "L" + P(rx + rw - r, ry) + A + P(rx + rw, ry + r) + "L" + P(rx + rw, ry + rh - r) + A + P(rx + rw - r, ry + rh) +
+              "L" + P(rx + r, ry + rh) + A + P(rx, ry + rh - r) + "L" + P(rx, ry + r) + A + P(rx + r, ry) + "Z";
+            break;
+        }
+      });
+      return out;
+    };
+  }
+  var PLUGINS = data.plugins || [], PSHAPES = {}, PCONN = {};
+  PLUGINS.forEach(function (p) {
+    Object.keys(p.shapes || {}).forEach(function (type) {
+      var def = p.shapes[type];
+      try {
+        def.cpaths = def.paths.map(function (pp) { return { fn: compilePath(pp.d), fill: pp.fill, dashed: !!pp.dashed }; });
+        def.ctext = { x: compileFormula(def.text.x), y: compileFormula(def.text.y), w: compileFormula(def.text.w),
+          h: compileFormula(def.text.h), align: def.text.align, valign: def.text.valign };
+        def.type = type;
+        PSHAPES[type] = def;
+      } catch (e) { if (window.console) console.warn(e); }
+    });
+    Object.keys(p.connectors || {}).forEach(function (k) { PCONN[k] = p.connectors[k]; });
+  });
+  function shapeDef(s) { return s.type ? PSHAPES[s.type] || null : null; }
 
   // --------------------------------------------------------------- geometry
   function n(v) { return Math.round(v * 100) / 100; }
@@ -231,6 +359,29 @@
   }
   function labelPoint(a, b) { return [(a.x + a.w / 2 + b.x + b.w / 2) / 2, (a.y + a.h / 2 + b.y + b.h / 2) / 2]; }
   function contains(s, x, y) { return x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h; }
+  /// Text area (same as shaperegistry.shapeTextBox).
+  function textBox(s) {
+    var def = shapeDef(s);
+    if (def) {
+      var t = def.ctext;
+      return { x: s.x + t.x(s.w, s.h), y: s.y + t.y(s.w, s.h), w: t.w(s.w, s.h), h: t.h(s.w, s.h), align: t.align, valign: t.valign };
+    }
+    if (s.kind === "actor") {
+      var tw = Math.max(s.w * 3, 120);
+      return { x: s.x + s.w / 2 - tw / 2, y: s.y + s.h + s.fontSize * 0.4 - 4, w: tw, h: Math.max(s.fontSize * 2.4, 30), align: "center", valign: "top" };
+    }
+    return { x: s.x, y: s.y, w: s.w, h: s.h, align: "center", valign: "middle" };
+  }
+  function boxInside(t, s) { return t.x >= s.x - 0.5 && t.y >= s.y - 0.5 && t.x + t.w <= s.x + s.w + 0.5 && t.y + t.h <= s.y + s.h + 0.5; }
+  /// Shape bounds including text outside of it.
+  function extent(s) {
+    var b = [s.x, s.y, s.x + s.w, s.y + s.h];
+    if (!s.text) return b;
+    if (s.kind === "actor" && !shapeDef(s)) { b[3] = Math.max(b[3], s.y + s.h + s.fontSize * 2); return b; }
+    var t = textBox(s);
+    if (boxInside(t, s)) return b;
+    return [Math.min(b[0], t.x), Math.min(b[1], t.y), Math.max(b[2], t.x + t.w), Math.max(b[3], t.y + t.h)];
+  }
 
   /// Greedy word wrap with an average glyph width (same heuristic as the server).
   function wrapLines(text, maxWidth, fontSize) {
@@ -263,9 +414,11 @@
       case "open": shape = '<path d="M0 0L10 5L0 10" fill="none" stroke="' + color + '" stroke-width="1.5"/>'; break;
       case "diamond": shape = '<path d="M0 5L5 0L10 5L5 10Z" fill="' + color + '"/>'; break;
       case "circle": shape = '<circle cx="5" cy="5" r="4" fill="#ffffff" stroke="' + color + '" stroke-width="1.5"/>'; break;
+      case "triangle": shape = '<path d="M1 1L10 5L1 9Z" fill="#ffffff" stroke="' + color + '" stroke-width="1.2"/>'; break;
+      case "diamondOpen": shape = '<path d="M0.5 5L5 1L9.5 5L5 9Z" fill="#ffffff" stroke="' + color + '" stroke-width="1.2"/>'; break;
       default: return "";
     }
-    return '<marker id="' + markerId(kind, color, start) + '" viewBox="0 0 10 10" refX="' + (kind === "circle" ? 5 : 9) +
+    return '<marker id="' + markerId(kind, color, start) + '" viewBox="0 0 10 10" refX="' + (kind === "circle" ? 5 : kind === "diamondOpen" ? 9.5 : 9) +
       '" refY="5" markerWidth="9" markerHeight="9" orient="' + (start ? "auto-start-reverse" : "auto") + '" markerUnits="userSpaceOnUse">' + shape + "</marker>";
   }
   function markersMarkup(edges) {
@@ -280,28 +433,48 @@
     });
     return out;
   }
-  function textMarkup(text, cx, cy, fontSize, color, bold, italic, maxWidth) {
+  function textMarkup(text, cx, cy, fontSize, color, bold, italic, maxWidth, anchor) {
     if (!text) return "";
     var lines = maxWidth ? wrapLines(text, maxWidth, fontSize) : String(text).split("\n");
     var lh = fontSize * 1.2, top = cy - (lines.length - 1) * lh / 2;
     var s = '<text x="' + n(cx) + '" y="' + n(top) + '" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="' + fontSize +
-      '" fill="' + color + '" text-anchor="middle" dominant-baseline="central"' + (bold ? ' font-weight="bold"' : "") +
+      '" fill="' + color + '" text-anchor="' + (anchor || "middle") + '" dominant-baseline="central"' + (bold ? ' font-weight="bold"' : "") +
       (italic ? ' font-style="italic"' : "") + ' pointer-events="none">';
     lines.forEach(function (l, i) { s += '<tspan x="' + n(cx) + '" dy="' + (i === 0 ? 0 : n(lh)) + '">' + esc(l) + "</tspan>"; });
     return s + "</text>";
   }
-  function textWidthFor(s) { return s.kind === "actor" ? Math.max(s.w * 3, 120) : Math.max(s.w - 10, 10); }
+  /// Text of a shape in its text area (same as svgrenderer.shapeText).
+  function shapeTextMarkup(s) {
+    if (!s.text) return "";
+    var t = textBox(s), wrapW = Math.max(t.w - 10, 10);
+    var lines = wrapLines(s.text, wrapW, s.fontSize), block = lines.length * s.fontSize * 1.2;
+    var cy = t.valign === "top" ? t.y + 4 + block / 2 : t.valign === "bottom" ? t.y + t.h - 4 - block / 2 : t.y + t.h / 2;
+    var x = t.align === "left" ? t.x + 5 : t.align === "right" ? t.x + t.w - 5 : t.x + t.w / 2;
+    var anchor = t.align === "left" ? "start" : t.align === "right" ? "end" : "middle";
+    return textMarkup(s.text, x, cy, s.fontSize, s.textColor, s.bold, s.italic, wrapW, anchor);
+  }
+  function pluginPathsMarkup(def, s, x, y, w, h, strokeWidth) {
+    var out = "", sc = s.stroke === "none" ? "#000000" : s.stroke;
+    def.cpaths.forEach(function (p) {
+      var fill = p.fill === "none" ? "none" : p.fill === "stroke" ? sc : s.fill;
+      out += '<path d="' + p.fn(x, y, w, h) + '" fill="' + fill + '" stroke="' + s.stroke + '" stroke-width="' + strokeWidth + '"' +
+        (s.dashed || p.dashed ? ' stroke-dasharray="6 4"' : "") + "/>";
+    });
+    return out;
+  }
   function shapeMarkup(s, interactive) {
     var out = '<g' + (interactive ? ' class="shape" data-id="' + esc(s.id) + '"' : "") + ' opacity="' + s.opacity + '">';
     if (interactive) out += '<rect class="shape-hit" x="' + n(s.x) + '" y="' + n(s.y) + '" width="' + n(s.w) + '" height="' + n(s.h) + '"/>';
-    if (s.kind !== "text")
-      out += '<path d="' + outlinePath(s) + '" fill="' + s.fill + '" stroke="' + s.stroke + '" stroke-width="' + s.strokeWidth + '"' +
-        (s.dashed ? ' stroke-dasharray="6 4"' : "") + "/>";
-    var deco = decorationPath(s);
-    if (deco) out += '<path d="' + deco + '" fill="none" stroke="' + s.stroke + '" stroke-width="' + s.strokeWidth + '"/>';
-    var ty = s.kind === "actor" ? s.y + s.h + s.fontSize : s.y + s.h / 2;
-    if (!(editing && editing.id === s.id))
-      out += textMarkup(s.text, s.x + s.w / 2, ty, s.fontSize, s.textColor, s.bold, s.italic, textWidthFor(s));
+    var def = shapeDef(s);
+    if (def) out += pluginPathsMarkup(def, s, s.x, s.y, s.w, s.h, s.strokeWidth);
+    else {
+      if (s.kind !== "text")
+        out += '<path d="' + outlinePath(s) + '" fill="' + s.fill + '" stroke="' + s.stroke + '" stroke-width="' + s.strokeWidth + '"' +
+          (s.dashed ? ' stroke-dasharray="6 4"' : "") + "/>";
+      var deco = decorationPath(s);
+      if (deco) out += '<path d="' + deco + '" fill="none" stroke="' + s.stroke + '" stroke-width="' + s.strokeWidth + '"/>';
+    }
+    if (!(editing && editing.id === s.id)) out += shapeTextMarkup(s);
     return out + "</g>";
   }
   function edgeMarkup(e, interactive, bg) {
@@ -342,8 +515,8 @@
     if (!shapes.length) return [0, 0, 0, 0];
     var b = [Infinity, Infinity, -Infinity, -Infinity];
     shapes.forEach(function (s) {
-      b[0] = Math.min(b[0], s.x); b[1] = Math.min(b[1], s.y);
-      b[2] = Math.max(b[2], s.x + s.w); b[3] = Math.max(b[3], s.y + s.h + (s.kind === "actor" && s.text ? s.fontSize * 2 : 0));
+      var e = extent(s);
+      b[0] = Math.min(b[0], e[0]); b[1] = Math.min(b[1], e[1]); b[2] = Math.max(b[2], e[2]); b[3] = Math.max(b[3], e[3]);
     });
     return b;
   }
@@ -486,12 +659,25 @@
   }
 
   // ------------------------------------------------------------ operations
+  /// Size of a new shape of a built-in kind or plugin type.
+  function defaultSize(kind) {
+    var def = PSHAPES[kind];
+    return def ? [def.w, def.h] : DEFAULTS[kind] || [120, 60];
+  }
+  /// Adds a shape; `kind` is a built-in kind or a plugin shape type ("uml.class").
   function addShape(kind, cx, cy) {
-    var size = DEFAULTS[kind] || [120, 60];
-    var s = Object.assign(shapeDefaults(), { id: newId("s"), kind: kind, w: size[0], h: size[1] });
+    var def = PSHAPES[kind], size = defaultSize(kind);
+    var s = Object.assign(shapeDefaults(), { id: newId("s"), kind: def ? def.base : kind, w: size[0], h: size[1] });
+    if (def) {
+      s.type = kind;
+      ["fill", "stroke", "strokeWidth", "dashed", "textColor", "fontSize", "bold", "italic"].forEach(function (k) {
+        if (def.style[k] !== undefined) s[k] = def.style[k];
+      });
+      s.text = def.label || "";
+    }
     s.x = snap(cx - s.w / 2);
     s.y = snap(cy - s.h / 2);
-    if (DEFAULT_FILL[kind]) s.fill = DEFAULT_FILL[kind];
+    if (!def && DEFAULT_FILL[kind]) s.fill = DEFAULT_FILL[kind];
     if (kind === "text") { s.fill = "none"; s.stroke = "none"; s.text = t("ed.newText"); }
     change(function () { doc.shapes.push(s); selection = [s.id]; });
     return s;
@@ -559,9 +745,17 @@
       doc.shapes = front ? rest.concat(moved) : moved.concat(rest);
     });
   }
+  var connectorPreset = null; // key of a plugin connector style for new connectors
+  function applyPreset(e, key) {
+    var c = PCONN[key];
+    if (!c) return;
+    e.routing = c.routing; e.startArrow = c.startArrow; e.endArrow = c.endArrow; e.dashed = !!c.dashed; e.strokeWidth = c.strokeWidth;
+    if (c.label && !e.label) e.label = c.label;
+  }
   function connect(sourceId, targetId) {
     if (sourceId === targetId) return;
     var e = Object.assign(edgeDefaults(), { id: newId("e"), sourceId: sourceId, targetId: targetId });
+    if (connectorPreset) applyPreset(e, connectorPreset);
     doc.edges.push(e);
     return e;
   }
@@ -589,11 +783,13 @@
     var s = findShape(id), e = s ? null : findEdge(id);
     if (!s && !e) return;
     var r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), z = view.zoom, box, fs, value;
+    var valign = "middle";
+    textEditor.style.textAlign = "center";
     if (s) {
-      var tw = s.kind === "actor" ? Math.max(s.w * 3, 120) : s.w;
-      var ty = s.kind === "actor" ? s.y + s.h + 4 : s.y;
-      var th = s.kind === "actor" ? Math.max(s.fontSize * 2.4, 30) : s.h;
-      box = [s.x + s.w / 2 - tw / 2, ty, tw, th];
+      var tb = textBox(s);
+      box = [tb.x, tb.y, tb.w, tb.h];
+      valign = tb.valign;
+      textEditor.style.textAlign = tb.align;
       fs = s.fontSize; value = s.text;
       textEditor.style.color = s.textColor === "none" ? "#000" : s.textColor;
       textEditor.style.fontWeight = s.bold ? "bold" : "normal";
@@ -612,7 +808,8 @@
     textEditor.style.width = Math.max(box[2] * z, 60) + "px";
     textEditor.style.height = Math.max(box[3] * z, fs * z * 1.6) + "px";
     textEditor.style.fontSize = (fs * z) + "px";
-    textEditor.style.paddingTop = Math.max(0, (box[3] * z - fs * z * 1.2 * Math.max(1, value.split("\n").length)) / 2) + "px";
+    var free = Math.max(0, box[3] * z - fs * z * 1.2 * Math.max(1, value.split("\n").length));
+    textEditor.style.paddingTop = (valign === "top" ? Math.min(free, 4 * z) : valign === "bottom" ? free : free / 2) + "px";
     render();
     textEditor.focus();
     textEditor.select();
@@ -840,26 +1037,88 @@
 
   // -------------------------------------------------------------- palette
   var palette = document.getElementById("palette");
-  (function buildPalette() {
+  var collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem("diagramm.palette") || "{}") || {}; } catch (e) { collapsed = {}; }
+  function pluginIcon(type) {
+    var def = PSHAPES[type], w = def.w, h = def.h;
+    // text placed outside (e.g. below events) does not count for the icon
+    var sc = 32 / Math.max(w, h), sw = Math.max(1.2 / sc, 0.8);
+    var s = Object.assign(shapeDefaults(), { fill: def.style.fill || "#ffffff", stroke: def.style.stroke || "#1f2937", dashed: !!def.style.dashed });
+    if (s.stroke === "none") s.stroke = "#1f2937";
+    var vb = n(-sw) + " " + n(-sw) + " " + n(w + 2 * sw) + " " + n(h + 2 * sw);
+    return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet">' + pluginPathsMarkup(def, s, 0, 0, w, h, n(sw)) + "</svg>";
+  }
+  function connectorIcon(c) {
+    var stroke = "#1f2937", m = "";
+    var defs = '<defs>' + markerDef(c.startArrow, stroke, true) + markerDef(c.endArrow, stroke, false) + "</defs>";
+    if (c.startArrow !== "none") m += ' marker-start="url(#' + markerId(c.startArrow, stroke, true) + ')"';
+    if (c.endArrow !== "none") m += ' marker-end="url(#' + markerId(c.endArrow, stroke, false) + ')"';
+    // markers in the palette use their own ids so they do not clash with the canvas
+    defs = defs.replace(/id="m-/g, 'id="pm-'); m = m.replace(/#m-/g, "#pm-");
+    return '<svg viewBox="0 0 40 40">' + defs + '<path d="M6 34L34 6" fill="none" stroke="' + stroke + '" stroke-width="1.5"' +
+      (c.dashed ? ' stroke-dasharray="4 3"' : "") + m + "/></svg>";
+  }
+  function section(id, title, inner) {
+    return '<details class="palette-section" data-section="' + esc(id) + '"' + (collapsed[id] ? "" : " open") + "><summary>" + esc(title) +
+      "</summary>" + inner + "</details>";
+  }
+  function renderPalette() {
     var html = "";
     SHAPES.forEach(function (group) {
-      html += "<h4>" + esc(t("ed." + group[0])) + '</h4><div class="palette-grid">';
+      var inner = '<div class="palette-grid">';
       group[1].forEach(function (kind) {
         var size = DEFAULTS[kind], sc = 32 / Math.max(size[0], size[1]);
         var s = Object.assign(shapeDefaults(), { kind: kind, x: 4 + (32 - size[0] * sc) / 2, y: 4 + (32 - size[1] * sc) / 2, w: size[0] * sc, h: size[1] * sc,
           fill: DEFAULT_FILL[kind] || "#ffffff", strokeWidth: 1.2 });
-        var inner = kind === "text"
+        var svgInner = kind === "text"
           ? '<text x="20" y="21" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#1f2937">Aa</text>'
           : '<path d="' + outlinePath(s) + '" fill="' + s.fill + '" stroke="#1f2937" stroke-width="1.2"/>' +
             (decorationPath(s) ? '<path d="' + decorationPath(s) + '" fill="none" stroke="#1f2937" stroke-width="1.2"/>' : "");
-        html += '<button type="button" class="palette-item" draggable="true" data-kind="' + kind + '" title="' + esc(t("shape." + kind)) +
-          '" aria-label="' + esc(t("shape." + kind)) + '"><svg viewBox="0 0 40 40">' + inner + "</svg></button>";
+        inner += '<button type="button" class="palette-item" draggable="true" data-kind="' + kind + '" title="' + esc(t("shape." + kind)) +
+          '" aria-label="' + esc(t("shape." + kind)) + '"><svg viewBox="0 0 40 40">' + svgInner + "</svg></button>";
       });
-      html += "</div>";
+      html += section(group[0], t("ed." + group[0]), inner + "</div>");
     });
+    PLUGINS.forEach(function (p) {
+      if (!p.enabled) return;
+      (p.groups || []).forEach(function (g) {
+        var inner = '<div class="palette-grid">';
+        g.shapes.forEach(function (type) {
+          var def = PSHAPES[type];
+          if (!def) return;
+          inner += '<button type="button" class="palette-item" draggable="true" data-kind="' + esc(type) + '" title="' + esc(def.name) +
+            '" aria-label="' + esc(def.name) + '">' + pluginIcon(type) + "</button>";
+        });
+        g.connectors.forEach(function (key) {
+          var c = PCONN[key];
+          if (!c) return;
+          inner += '<button type="button" class="palette-item palette-connector' + (connectorPreset === key ? " active" : "") + '" data-connector="' +
+            esc(key) + '" title="' + esc(c.name + " – " + t("ed.connectorPreset")) + '" aria-label="' + esc(c.name) + '" aria-pressed="' +
+            (connectorPreset === key) + '">' + connectorIcon(c) + "</button>";
+        });
+        html += section(g.id, p.name + " · " + g.name, inner + "</div>");
+      });
+    });
+    html += '<a class="palette-manage small" href="/plugins" target="_blank"><i class="ti ti-puzzle me-1"></i>' + esc(t("ed.managePlugins")) + "</a>";
     palette.innerHTML = html;
-  })();
+  }
+  renderPalette();
+  palette.addEventListener("toggle", function (ev) {
+    var d = ev.target;
+    if (!d.dataset || !d.dataset.section) return;
+    collapsed[d.dataset.section] = !d.open;
+    try { localStorage.setItem("diagramm.palette", JSON.stringify(collapsed)); } catch (e) { /* ignore */ }
+  }, true);
   palette.addEventListener("click", function (ev) {
+    var cb = ev.target.closest(".palette-connector");
+    if (cb) {
+      var key = cb.dataset.connector;
+      connectorPreset = connectorPreset === key ? null : key;
+      var edges = selectedEdges();
+      if (connectorPreset && edges.length) change(function () { edges.forEach(function (e) { applyPreset(e, key); }); });
+      renderPalette();
+      return;
+    }
     var b = ev.target.closest(".palette-item");
     if (!b) return;
     var c = viewCenter();
@@ -867,7 +1126,7 @@
     // place next to the selected shape if there is one, otherwise in the centre
     if (sel.length === 1) {
       var s = sel[0];
-      var size = DEFAULTS[b.dataset.kind];
+      var size = defaultSize(b.dataset.kind);
       var ns = addShape(b.dataset.kind, s.x + s.w + 60 + size[0] / 2, s.y + s.h / 2);
       change(function () { connect(s.id, ns.id); }, null);
       return;
@@ -876,7 +1135,7 @@
   });
   palette.addEventListener("dragstart", function (ev) {
     var b = ev.target.closest(".palette-item");
-    if (!b) return;
+    if (!b || !b.dataset.kind) return;
     ev.dataTransfer.setData("text/plain", "shape:" + b.dataset.kind);
     ev.dataTransfer.effectAllowed = "copy";
   });
@@ -886,7 +1145,7 @@
     var v = ev.dataTransfer.getData("text/plain") || "";
     if (v.indexOf("shape:") !== 0) return;
     var kind = v.slice(6);
-    if (!DEFAULTS[kind]) return;
+    if (!DEFAULTS[kind] && !PSHAPES[kind]) return;
     var w = toWorld(ev);
     addShape(kind, w[0], w[1]);
     wrap.focus();

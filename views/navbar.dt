@@ -38,6 +38,11 @@ header.navbar.navbar-expand-md.d-print-none
 						span.nav-link-icon
 							i.ti.ti-template
 						span.nav-link-title #{ctx.t("nav.templates")}
+				li.nav-item(class=(ctx.nav == "plugins" ? "active" : ""))
+					a.nav-link(href="/plugins")
+						span.nav-link-icon
+							i.ti.ti-puzzle
+						span.nav-link-title #{ctx.t("nav.plugins")}
 				li.nav-item(class=(ctx.nav == "persons" ? "active" : ""))
 					a.nav-link(href="/persons")
 						span.nav-link-icon

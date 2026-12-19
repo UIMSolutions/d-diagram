@@ -16,4 +16,6 @@ enum ArrowHead : string
 	open = "open",
 	diamond = "diamond",
 	circle = "circle",
+	triangle = "triangle", // hollow triangle (UML generalization)
+	diamondOpen = "diamondOpen", // hollow diamond (UML aggregation)
 }

@@ -33,6 +33,21 @@ block content
 										span.form-selectgroup-label.d-flex.flex-column.align-items-center.py-3
 											i.ti.mb-2.template-icon(class="ti-" ~ tpl[1])
 											| #{ctx.t("template." ~ tpl[0])}
+						- import d.diagram.application.dtos : pluginTemplatePrefix;
+						- foreach (pl; pluginList)
+							- if (pl.templates.length)
+								label.form-label.mt-3
+									i.ti.me-1(class="ti-" ~ pl.icon)
+									| #{pl.name.get(ctx.lang)}
+								.row.g-2
+									- foreach (pt; pl.templates)
+										- auto key = pluginTemplatePrefix ~ pl.id ~ "/" ~ pt.id;
+										.col-6.col-md-3
+											label.form-selectgroup-item.w-100
+												input.form-selectgroup-input(type="radio", name="templateName", value=key, checked=(values.templateName == key))
+												span.form-selectgroup-label.d-flex.flex-column.align-items-center.p-2(title=pt.description.get(ctx.lang))
+													img.template-thumb.mb-1(src="/plugins/#{pl.id}/templates/#{pt.id}/preview.svg", alt="", loading="lazy")
+													span.text-truncate.mw-100 #{pt.name.get(ctx.lang)}
 						- if (customs.length)
 							label.form-label.mt-3 #{ctx.t("template.custom")}
 							.row.g-2

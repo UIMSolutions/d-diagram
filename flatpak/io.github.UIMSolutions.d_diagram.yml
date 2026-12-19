@@ -39,7 +39,7 @@ modules:
       - install -Dm755 build/bin/diagramm-desktop /app/bin/diagramm-desktop
       - install -Dm755 flatpak/d-diagram.sh /app/bin/d-diagram
       - mkdir -p /app/share/diagramm
-      - cp -r public config /app/share/diagramm/
+      - cp -r public config plugins /app/share/diagramm/
       - >-
         sed -i 's/"title": *"[^"]*"/"title": "D-Diagram"/' /app/share/diagramm/config/default.json
       # desktop integration

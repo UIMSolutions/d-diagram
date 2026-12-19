@@ -14,6 +14,7 @@ struct Application
 	IManageProjects projects;
 	IManageDiagrams diagrams;
 	IManageTemplates templates;
+	IManagePlugins plugins;
 	IStatisticsService statistics;
 	IDiagramRenderer renderer;
 	DemoDataService demo;
@@ -28,6 +29,7 @@ Application createApplication(Repositories repos, IEventPublisher events)
 	a.projects = new ProjectUseCases(repos, events);
 	a.diagrams = new DiagramUseCases(repos, events);
 	a.templates = new TemplateUseCases(repos, events);
+	a.plugins = new PluginUseCases(repos, events);
 	a.statistics = new StatisticsService(repos);
 	a.renderer = new SvgRenderer;
 	a.demo = new DemoDataService(a.persons, a.projects, a.diagrams);

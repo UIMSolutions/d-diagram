@@ -4,6 +4,7 @@ module d.diagram.ports.usecases;
 import d.diagram.application.dtos;
 import d.diagram.domain.entities;
 import d.diagram.domain.types : DiagramDocument;
+import d.diagram.ports.repositories : PluginLoadError;
 
 interface IManagePersons
 {
@@ -43,6 +44,27 @@ interface IManageDiagrams
 	Diagram saveDocument(string id, DiagramDocument document, long expectedRevision);
 	Diagram duplicateDiagram(string id, string newName);
 	void deleteDiagram(string id);
+}
+
+/// Diagram type plugins (UML, BPMN, …): shapes, connectors and templates.
+interface IManagePlugins
+{
+	/// All installed plugins, built-in ones first.
+	DiagramPlugin[] listPlugins();
+	/// Enabled plugins (palette, templates).
+	DiagramPlugin[] enabledPlugins();
+	DiagramPlugin getPlugin(string id);
+	/// Installs a validated plugin or replaces the user plugin with the same id.
+	DiagramPlugin installPlugin(DiagramPlugin plugin);
+	/// Removes a user plugin; diagrams keep its shapes (drawn as their base shape).
+	void uninstallPlugin(string id);
+	DiagramPlugin setEnabled(string id, bool enabled);
+	/// Plugin files that could not be loaded (source, message key).
+	PluginLoadError[] loadErrors();
+	/// Number of diagrams and templates that use shapes of the plugin.
+	size_t usageCount(string id);
+	/// Re-reads all plugin files.
+	void reload();
 }
 
 interface IManageTemplates

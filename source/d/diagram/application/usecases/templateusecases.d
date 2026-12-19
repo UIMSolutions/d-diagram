@@ -10,10 +10,24 @@ import d.diagram.application.usecases.common;
 import d.diagram.domain;
 import d.diagram.ports;
 
-/// Start content for a diagram or template: a built-in template name or
-/// "custom:<id>" of a template usable in `projectId` (empty: only global ones).
+/// Start content for a diagram or template: a built-in template name,
+/// "custom:<id>" of a template usable in `projectId` (empty: only global ones)
+/// or "plugin:<plugin>/<template>" of an enabled diagram type plugin.
 DiagramDocument resolveTemplateDocument(Repositories repos, string name, string projectId, string lang)
 {
+	if (name.startsWith(pluginTemplatePrefix))
+	{
+		import std.string : indexOf;
+
+		auto rest = name[pluginTemplatePrefix.length .. $];
+		auto slash = rest.indexOf('/');
+		auto p = slash > 0 ? findPlugin(rest[0 .. slash]) : null;
+		auto t = p !is null && p.enabled ? p.findTemplate(rest[slash + 1 .. $]) : null;
+		if (t is null)
+			throw new ValidationException("templateName", "error.unknownTemplate", name);
+		auto doc = t.document(lang);
+		return DiagramDocument(doc.shapes.dup, doc.edges.dup, doc.background, doc.grid, doc.gridSize);
+	}
 	if (name.startsWith(customTemplatePrefix))
 	{
 		auto t = repos.templates.findById(name[customTemplatePrefix.length .. $]);

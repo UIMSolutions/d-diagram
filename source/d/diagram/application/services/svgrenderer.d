@@ -41,9 +41,11 @@ private string markerDef(ArrowHead h, string color, bool start) @safe
 	case ArrowHead.open: shape = format(`<path d="M0 0L10 5L0 10" fill="none" stroke="%s" stroke-width="1.5"/>`, color); break;
 	case ArrowHead.diamond: shape = format(`<path d="M0 5L5 0L10 5L5 10Z" fill="%s"/>`, color); break;
 	case ArrowHead.circle: shape = format(`<circle cx="5" cy="5" r="4" fill="#ffffff" stroke="%s" stroke-width="1.5"/>`, color); break;
+	case ArrowHead.triangle: shape = format(`<path d="M1 1L10 5L1 9Z" fill="#ffffff" stroke="%s" stroke-width="1.2"/>`, color); break;
+	case ArrowHead.diamondOpen: shape = format(`<path d="M0.5 5L5 1L9.5 5L5 9Z" fill="#ffffff" stroke="%s" stroke-width="1.2"/>`, color); break;
 	}
 	return format(`<marker id="%s" viewBox="0 0 10 10" refX="%s" refY="5" markerWidth="9" markerHeight="9" orient="%s" markerUnits="userSpaceOnUse">%s</marker>`,
-			markerId(h, color, start), h == ArrowHead.circle ? "5" : "9", start ? "auto-start-reverse" : "auto", shape);
+			markerId(h, color, start), h == ArrowHead.circle ? "5" : h == ArrowHead.diamondOpen ? "9.5" : "9", start ? "auto-start-reverse" : "auto", shape);
 }
 
 /// Greedy word wrap with an average glyph width (same heuristic as editor.js).
@@ -88,7 +90,8 @@ string[] wrapLines(string text, double maxWidth, int fontSize) @safe
 }
 
 /// SVG `<text>` with one `<tspan>` per line, centred at (cx, cy); wraps if maxWidth > 0.
-string textBlock(string text, double cx, double cy, int fontSize, string color, bool bold, bool italic, double maxWidth = 0) @safe
+string textBlock(string text, double cx, double cy, int fontSize, string color, bool bold, bool italic, double maxWidth = 0,
+		string anchor = "middle") @safe
 {
 	if (!text.length)
 		return "";
@@ -96,12 +99,57 @@ string textBlock(string text, double cx, double cy, int fontSize, string color, 
 	immutable lh = fontSize * 1.2;
 	immutable top = cy - (lines.length - 1) * lh / 2;
 	auto a = appender!string;
-	a ~= format(`<text x="%s" y="%s" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="%s" fill="%s" text-anchor="middle" dominant-baseline="central"%s%s>`,
-			cx, top, fontSize, color, bold ? ` font-weight="bold"` : "", italic ? ` font-style="italic"` : "");
+	a ~= format(`<text x="%s" y="%s" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="%s" fill="%s" text-anchor="%s" dominant-baseline="central"%s%s>`,
+			cx, top, fontSize, color, anchor, bold ? ` font-weight="bold"` : "", italic ? ` font-style="italic"` : "");
 	foreach (i, l; lines)
 		a ~= format(`<tspan x="%s" dy="%s">%s</tspan>`, cx, i == 0 ? 0 : lh, xmlEscape(l));
 	a ~= "</text>";
 	return a[];
+}
+
+/// Paths of a plugin shape, one element each (fill mode and dashes per path).
+string pluginShapeSvg(const ShapeDef def, const ref Shape s) @safe
+{
+	string r;
+	immutable strokeColor = s.stroke == "none" ? "#000000" : s.stroke;
+	foreach (p; def.paths(s.w, s.h))
+	{
+		auto fill = !p.filled ? "none" : p.strokeFill ? strokeColor : s.fill;
+		r ~= format(`<path d="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>`, segsToSvg(p.segs, s.x, s.y), fill,
+				s.stroke, s.strokeWidth, s.dashed || p.dashed ? ` stroke-dasharray="6 4"` : "");
+	}
+	return r;
+}
+
+/// Text of a shape inside its text area (same placement as editor.js).
+string shapeText(const ref Shape s) @safe
+{
+	import std.algorithm : max;
+
+	if (!s.text.length)
+		return "";
+	auto t = shapeTextBox(s);
+	immutable wrapW = max(t.w - 10, 10.0);
+	auto lines = wrapLines(s.text, wrapW, s.fontSize);
+	immutable lh = s.fontSize * 1.2, block = lines.length * lh;
+	double cy = t.y + t.h / 2;
+	if (t.valign == "top")
+		cy = t.y + 4 + block / 2;
+	else if (t.valign == "bottom")
+		cy = t.y + t.h - 4 - block / 2;
+	double x = t.x + t.w / 2;
+	string anchor = "middle";
+	if (t.align_ == "left")
+	{
+		x = t.x + 5;
+		anchor = "start";
+	}
+	else if (t.align_ == "right")
+	{
+		x = t.x + t.w - 5;
+		anchor = "end";
+	}
+	return textBlock(s.text, x, cy, s.fontSize, s.textColor, s.bold, s.italic, wrapW, anchor);
 }
 
 class SvgRenderer : IDiagramRenderer
@@ -113,8 +161,12 @@ class SvgRenderer : IDiagramRenderer
 		if (!doc.shapes.length)
 			b = [0, 0, 200, 100];
 		foreach (ref s; doc.shapes)
-			if (s.kind == ShapeKind.actor && s.text.length && s.y + s.h + s.fontSize * 2 > b[3])
-				b[3] = s.y + s.h + s.fontSize * 2;
+		{
+			import std.algorithm : max, min;
+
+			auto e = shapeExtent(s);
+			b = [min(b[0], e[0]), min(b[1], e[1]), max(b[2], e[2]), max(b[3], e[3])];
+		}
 		immutable vx = b[0] - padding, vy = b[1] - padding;
 		immutable vw = b[2] - b[0] + 2 * padding, vh = b[3] - b[1] + 2 * padding;
 
@@ -171,17 +223,18 @@ class SvgRenderer : IDiagramRenderer
 		foreach (ref s; doc.shapes)
 		{
 			a ~= format(`<g opacity="%s">`, s.opacity);
-			if (s.kind != ShapeKind.text)
-				a ~= format(`<path d="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>`, outlinePath(s), s.fill,
-						s.stroke, s.strokeWidth, s.dashed ? ` stroke-dasharray="6 4"` : "");
-			auto deco = decorationPath(s);
-			if (deco.length)
-				a ~= format(`<path d="%s" fill="none" stroke="%s" stroke-width="%s"/>`, deco, s.stroke, s.strokeWidth);
-			immutable ty = s.kind == ShapeKind.actor ? s.y + s.h + s.fontSize : s.y + s.h / 2;
-			import std.algorithm : max;
-
-			immutable tw = s.kind == ShapeKind.actor ? max(s.w * 3, 120.0) : max(s.w - 10, 10.0);
-			a ~= textBlock(s.text, s.x + s.w / 2, ty, s.fontSize, s.textColor, s.bold, s.italic, tw);
+			if (auto def = findShapeDef(s.type))
+				a ~= pluginShapeSvg(def, s);
+			else
+			{
+				if (s.kind != ShapeKind.text)
+					a ~= format(`<path d="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>`, outlinePath(s), s.fill,
+							s.stroke, s.strokeWidth, s.dashed ? ` stroke-dasharray="6 4"` : "");
+				auto deco = decorationPath(s);
+				if (deco.length)
+					a ~= format(`<path d="%s" fill="none" stroke="%s" stroke-width="%s"/>`, deco, s.stroke, s.strokeWidth);
+			}
+			a ~= shapeText(s);
 			a ~= "</g>";
 		}
 		a ~= "</svg>";

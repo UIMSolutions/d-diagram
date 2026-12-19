@@ -54,6 +54,28 @@ p
 	| Diagrams receive a copy of the content; later changes to the template do not affect existing diagrams.
 	| Deleting a project also deletes its project templates; the project export (JSON) includes them.
 
+h2#plugins Diagram types (plugins)
+p
+	| Diagram types such as <strong>UML</strong> and <strong>BPMN 2.0</strong> are provided as plugins. A plugin
+	| brings shapes, connector styles and example templates.
+ul
+	li
+		| <a href="/plugins">Diagram types</a> lists all plugins. The switch enables or disables a plugin. The
+		| detail page shows all its shapes and templates.
+	li
+		| <em>Install plugin</em> uploads a plugin file (.json). Your own plugins can be updated and
+		| uninstalled. Built-in plugins can only be disabled.
+	li
+		| In the editor, every enabled plugin adds its own collapsible groups to the shape palette. Clicking a
+		| connector (line icon) selects the style for new connectors, e.g. <em>Generalization</em> or
+		| <em>Message flow</em>. Clicking it again switches back to the default. Selected connectors take on the
+		| style at once.
+	li When you create a diagram, the templates of the enabled plugins are offered.
+p
+	| Disabling or uninstalling a plugin does not break diagrams. Disabled shapes are still drawn correctly.
+	| Uninstalled shapes appear as a plain basic shape until the plugin is installed again. How to write
+	| your own plugins is described in <code>docs/plugins.md</code>.
+
 h2#editor Editor
 p The editor has three areas:
 ul

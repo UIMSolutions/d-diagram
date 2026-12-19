@@ -266,6 +266,12 @@ private DrawioPage convertModel(ref DOMEntity!string model, string name)
 		Shape s;
 		s.id = uniqueId(c.id);
 		s.kind = shapeKind(st);
+		// shapes of diagram type plugins, written by our own draw.io export
+		if (auto def = findShapeDef(st.get("ddiagramType")))
+		{
+			s.type = def.type;
+			s.kind = def.base;
+		}
 		s.x = clampCoord(ax);
 		s.y = clampCoord(ay);
 		s.w = max(4.0, min(c.w, cast(double) coordLimit));
@@ -316,8 +322,8 @@ private DrawioPage convertModel(ref DOMEntity!string model, string name)
 				label ~= (label.length ? "\n" : "") ~ p;
 		e.label = truncate(label, 500);
 		e.routing = routing(st);
-		e.endArrow = arrow(st.get("endArrow", "classic"));
-		e.startArrow = arrow(st.get("startArrow", "none"));
+		e.endArrow = arrow(st.get("endArrow", "classic"), st.get("endFill", "1") == "0");
+		e.startArrow = arrow(st.get("startArrow", "none"), st.get("startFill", "1") == "0");
 		auto stroke = color(st.get("strokeColor"), "#000000");
 		e.stroke = stroke == "none" ? "#000000" : stroke;
 		e.strokeWidth = toNumber(st.get("strokeWidth"), 1);
@@ -472,15 +478,19 @@ private EdgeRouting routing(ref const Style st)
 	return EdgeRouting.straight;
 }
 
-private ArrowHead arrow(string v)
+private ArrowHead arrow(string v, bool hollow = false)
 {
 	switch (v)
 	{
+	case "block", "blockThin":
+		return hollow ? ArrowHead.triangle : ArrowHead.arrow;
+	case "diamond", "diamondThin":
+		return hollow ? ArrowHead.diamondOpen : ArrowHead.diamond;
 	case "none", "":
 		return ArrowHead.none;
 	case "open", "openThin", "openAsync", "async", "dash", "halfCircle":
 		return ArrowHead.open;
-	case "diamond", "diamondThin", "ERmany", "ERoneToMany", "ERzeroToMany":
+	case "ERmany", "ERoneToMany", "ERzeroToMany":
 		return ArrowHead.diamond;
 	case "oval", "circle", "circlePlus", "ERzeroToOne", "ERmandOne":
 		return ArrowHead.circle;

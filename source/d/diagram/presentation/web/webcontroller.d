@@ -21,7 +21,8 @@ import d.diagram.presentation.web.viewmodels;
 
 /// Flash message keys accepted from the `msg` query parameter.
 private immutable flashKeys = ["common.saved", "common.deleted", "dash.demoLoaded", "project.imported",
-	"diagram.imported", "diagram.importedPartial", "tpl.created"];
+	"diagram.imported", "diagram.importedPartial", "tpl.created", "plugin.flashInstalled", "plugin.updated",
+	"plugin.flashEnabled", "plugin.flashDisabled", "plugin.reloaded"];
 
 class WebController
 {
@@ -92,6 +93,16 @@ class WebController
 		r.get("/templates/:id/preview.svg", wrap(&templatePreviewSvg));
 		r.get("/templates/:id/use", wrap(&useTemplate));
 		r.post("/templates/:id/export/:format", wrap(&exportTemplateContent));
+
+		r.get("/plugins", wrap(&plugins));
+		r.post("/plugins", wrap(&installPlugin));
+		r.post("/plugins/reload", wrap(&reloadPlugins));
+		r.get("/plugins/:id", wrap(&plugin));
+		r.post("/plugins/:id/enabled", wrap(&setPluginEnabled));
+		r.post("/plugins/:id/delete", wrap(&uninstallPlugin));
+		r.get("/plugins/:id/plugin.json", wrap(&exportPlugin));
+		r.get("/plugins/:id/shapes/:shape/preview.svg", wrap(&pluginShapePreview));
+		r.get("/plugins/:id/templates/:template/preview.svg", wrap(&pluginTemplatePreview));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -422,9 +433,10 @@ class WebController
 		auto ctx = context(req, id.length ? "diagram.edit" : "diagram.new", "diagrams");
 		auto people = app.persons.listPersons();
 		auto customs = id.length ? null : app.templates.availableTemplates(p.id);
+		auto pluginList = id.length ? null : app.plugins.enabledPlugins();
 		if (error.any)
 			res.statusCode = HTTPStatus.unprocessableEntity;
-		res.render!("diagramform.dt", ctx, p, id, values, error, people, customs);
+		res.render!("diagramform.dt", ctx, p, id, values, error, people, customs, pluginList);
 	}
 
 	private DiagramInput diagramInput(HTTPServerRequest req)
@@ -581,6 +593,7 @@ class WebController
 		payload["document"] = serializeToJson(d.document);
 		payload["saveUrl"] = "/diagrams/" ~ d.id ~ "/content";
 		payload["exportUrl"] = "/diagrams/" ~ d.id ~ "/export/";
+		payload["plugins"] = editorPlugins(app.plugins.listPlugins(), ctx.lang);
 		auto diagramJson = scriptSafeJson(payload.toString);
 		auto i18nJson = editorI18n(ctx);
 		auto view = EditorView(d.name, p.name, "/projects/" ~ p.id, "/diagrams/" ~ d.id ~ "/save-template", false);
@@ -835,6 +848,7 @@ class WebController
 		payload["document"] = serializeToJson(t.document);
 		payload["saveUrl"] = "/templates/" ~ t.id ~ "/content";
 		payload["exportUrl"] = "/templates/" ~ t.id ~ "/export/";
+		payload["plugins"] = editorPlugins(app.plugins.listPlugins(), ctx.lang);
 		auto diagramJson = scriptSafeJson(payload.toString);
 		auto i18nJson = editorI18n(ctx);
 		auto scope_ = ctx.t("tpl.title") ~ " · " ~ (t.isGlobal ? ctx.t("tpl.global")
@@ -886,6 +900,219 @@ class WebController
 		auto doc = postedDocument(req);
 		sendExport(res, req.params["format"], t.name, doc);
 	}
+
+	// ---------------------------------------------------------------- plugins
+
+	private void renderPlugins(HTTPServerRequest req, HTTPServerResponse res, string error = null)
+	{
+		auto ctx = context(req, "plugin.title", "plugins");
+		auto list = app.plugins.listPlugins();
+		auto loadErrors = app.plugins.loadErrors();
+		size_t[string] usage;
+		foreach (ref p; list)
+			usage[p.id] = app.plugins.usageCount(p.id);
+		if (error.length)
+			res.statusCode = HTTPStatus.unprocessableEntity;
+		res.render!("plugins.dt", ctx, list, loadErrors, usage, error);
+	}
+
+	void plugins(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		renderPlugins(req, res);
+	}
+
+	/// Upload of a plugin manifest (form field "file").
+	void installPlugin(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		import std.file : getSize, readText;
+
+		auto t = context(req, "", "").t;
+		auto f = "file" in req.files;
+		if (f is null)
+			return renderPlugins(req, res, t("error.pluginFormat"));
+		try
+		{
+			if (getSize(f.tempPath.toString) > maxManifestSize)
+				throw new ValidationException("plugin", "error.pluginTooLarge");
+			auto parsed = parsePluginManifest(readText(f.tempPath.toString));
+			immutable update = app.plugins.listPlugins().canFind!(x => x.id == parsed.id);
+			auto p = app.plugins.installPlugin(parsed);
+			go(req, res, "/plugins/" ~ p.id ~ "?msg=" ~ (update ? "plugin.updated" : "plugin.flashInstalled"));
+		}
+		catch (ValidationException e)
+			renderPlugins(req, res, t(e.key) ~ (e.arg.length ? " (" ~ e.arg ~ ")" : ""));
+		catch (Exception e)
+			renderPlugins(req, res, t("error.pluginFormat"));
+	}
+
+	void reloadPlugins(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		app.plugins.reload();
+		go(req, res, "/plugins?msg=plugin.reloaded");
+	}
+
+	void plugin(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.plugins.getPlugin(req.params["id"]);
+		auto ctx = context(req, "plugin.title", "plugins");
+		ctx.title = p.name.get(ctx.lang);
+		auto usage = app.plugins.usageCount(p.id);
+		res.render!("plugin.dt", ctx, p, usage);
+	}
+
+	void setPluginEnabled(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		immutable on = req.form.get("enabled", "") == "1";
+		auto p = app.plugins.setEnabled(req.params["id"], on);
+		auto back = req.form.get("back", "") == "list" ? "/plugins" : "/plugins/" ~ p.id;
+		go(req, res, back ~ "?msg=" ~ (on ? "plugin.flashEnabled" : "plugin.flashDisabled"));
+	}
+
+	void uninstallPlugin(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		try
+			app.plugins.uninstallPlugin(req.params["id"]);
+		catch (ValidationException e)
+			throw new HTTPStatusException(HTTPStatus.badRequest, e.key);
+		go(req, res, "/plugins?msg=common.deleted");
+	}
+
+	void exportPlugin(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.plugins.getPlugin(req.params["id"]);
+		res.headers["Content-Disposition"] = `attachment; filename="` ~ safeFileName(p.id) ~ `.json"`;
+		res.writeBody(pluginManifest(p), "application/json; charset=utf-8");
+	}
+
+	void pluginShapePreview(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.plugins.getPlugin(req.params["id"]);
+		auto ps = p.findShape(req.params["shape"]);
+		if (ps is null)
+			throw new HTTPStatusException(HTTPStatus.notFound, "error.notFound");
+		auto lang = context(req, "", "").lang;
+		Diagram d;
+		d.name = ps.name.get(lang);
+		d.document.background = "none";
+		d.document.shapes = [pluginShapeInstance(p, *ps, lang)];
+		res.headers["Cache-Control"] = "no-cache";
+		res.writeBody(app.renderer.toSvg(d, 6), "image/svg+xml; charset=utf-8");
+	}
+
+	void pluginTemplatePreview(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.plugins.getPlugin(req.params["id"]);
+		auto t = p.findTemplate(req.params["template"]);
+		if (t is null)
+			throw new HTTPStatusException(HTTPStatus.notFound, "error.notFound");
+		auto lang = context(req, "", "").lang;
+		Diagram d;
+		d.name = t.name.get(lang);
+		auto doc = t.document(lang);
+		d.document = DiagramDocument(doc.shapes.dup, doc.edges.dup, doc.background, doc.grid, doc.gridSize);
+		res.headers["Cache-Control"] = "no-cache";
+		res.writeBody(app.renderer.toSvg(d, 12), "image/svg+xml; charset=utf-8");
+	}
+}
+
+/// Plugin data for the editor: palette groups, shape definitions and connector
+/// presets with texts in `lang`. Disabled plugins are included (their shapes may
+/// be used in the diagram) but not shown in the palette.
+Json editorPlugins(DiagramPlugin[] list, string lang)
+{
+	auto arr = Json.emptyArray;
+	foreach (ref p; list)
+	{
+		auto o = Json.emptyObject;
+		o["id"] = p.id;
+		o["name"] = p.name.get(lang);
+		o["enabled"] = p.enabled;
+		auto groups = Json.emptyArray;
+		foreach (ref g; p.groups)
+		{
+			auto go = Json.emptyObject;
+			go["id"] = p.id ~ "." ~ g.id;
+			go["name"] = g.name.get(lang);
+			auto shapes = Json.emptyArray;
+			foreach (s; g.shapes)
+				shapes ~= Json(p.shapeType(s));
+			auto conns = Json.emptyArray;
+			foreach (c; g.connectors)
+				conns ~= Json(p.id ~ "." ~ c);
+			go["shapes"] = shapes;
+			go["connectors"] = conns;
+			groups ~= go;
+		}
+		o["groups"] = groups;
+		auto shapes = Json.emptyObject;
+		foreach (ref s; p.shapes)
+		{
+			auto so = Json.emptyObject;
+			so["name"] = s.name.get(lang);
+			so["base"] = cast(string) s.base;
+			so["w"] = s.w;
+			so["h"] = s.h;
+			auto paths = Json.emptyArray;
+			foreach (ref pp; s.paths)
+			{
+				auto po = Json.emptyObject;
+				po["d"] = pp.d;
+				po["fill"] = cast(string) pp.fill;
+				po["dashed"] = pp.dashed;
+				paths ~= po;
+			}
+			so["paths"] = paths;
+			auto t = Json.emptyObject;
+			t["x"] = s.text.x;
+			t["y"] = s.text.y;
+			t["w"] = s.text.w;
+			t["h"] = s.text.h;
+			t["align"] = s.text.align_;
+			t["valign"] = s.text.valign;
+			so["text"] = t;
+			so["style"] = serializeToJson(s.style);
+			so["label"] = s.label.get(lang);
+			shapes[p.shapeType(s.id)] = so;
+		}
+		o["shapes"] = shapes;
+		auto conns = Json.emptyObject;
+		foreach (ref c; p.connectors)
+		{
+			auto co = Json.emptyObject;
+			co["name"] = c.name.get(lang);
+			co["routing"] = cast(string) c.routing;
+			co["startArrow"] = cast(string) c.startArrow;
+			co["endArrow"] = cast(string) c.endArrow;
+			co["dashed"] = c.dashed;
+			co["strokeWidth"] = c.strokeWidth;
+			co["label"] = c.label.get(lang);
+			conns[p.id ~ "." ~ c.id] = co;
+		}
+		o["connectors"] = conns;
+		arr ~= o;
+	}
+	return arr;
+}
+
+/// A new shape of a plugin shape type with its default size, style and text.
+Shape pluginShapeInstance(const ref DiagramPlugin p, const ref PluginShape ps, string lang)
+{
+	Shape s;
+	s.id = "preview";
+	s.type = p.shapeType(ps.id);
+	s.kind = ps.base;
+	s.w = ps.w;
+	s.h = ps.h;
+	s.text = ps.label.get(lang);
+	s.fill = ps.style.fill;
+	s.stroke = ps.style.stroke;
+	s.strokeWidth = ps.style.strokeWidth;
+	s.dashed = ps.style.dashed;
+	s.textColor = ps.style.textColor;
+	s.fontSize = ps.style.fontSize;
+	s.bold = ps.style.bold;
+	s.italic = ps.style.italic;
+	return s;
 }
 
 /// Diagram name from an uploaded file name: "Ablauf.drawio.svg" → "Ablauf".

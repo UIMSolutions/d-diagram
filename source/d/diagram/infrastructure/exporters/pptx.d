@@ -132,7 +132,7 @@ private string presetAdjust(const ref Shape s) @safe
 	}
 }
 
-/// Custom geometry from shape paths (used for the actor).
+/// Custom geometry from shape paths (actor, diamond, plugin shapes).
 private string customGeometry(const ref Shape s, const ref Mapper m) @safe
 {
 	immutable w = m.len(s.w), h = m.len(s.h);
@@ -140,7 +140,7 @@ private string customGeometry(const ref Shape s, const ref Mapper m) @safe
 	a ~= `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst>`;
 	foreach (p; shapePaths(s))
 	{
-		a ~= format(`<a:path w="%s" h="%s"%s>`, w, h, p.filled ? "" : ` fill="none"`);
+		a ~= format(`<a:path w="%s" h="%s"%s>`, w, h, !p.filled ? ` fill="none"` : p.strokeFill ? ` fill="darken"` : "");
 		foreach (sg; p.segs)
 		{
 			string pts;
@@ -162,14 +162,14 @@ private string customGeometry(const ref Shape s, const ref Mapper m) @safe
 }
 
 /// Paragraphs of a text body.
-private string paragraphs(string text, int sz, string color, bool bold, bool italic) @safe
+private string paragraphs(string text, int sz, string color, bool bold, bool italic, string algn = "ctr") @safe
 {
 	auto a = appender!string;
 	auto rpr = format(`lang="de-DE" sz="%s"%s%s dirty="0"`, sz, bold ? ` b="1"` : "", italic ? ` i="1"` : "");
 	auto fill = color == "none" ? "" : solidFill(color);
 	foreach (line; text.split("\n"))
 	{
-		a ~= `<a:p><a:pPr algn="ctr"/>`;
+		a ~= `<a:p><a:pPr algn="` ~ algn ~ `"/>`;
 		if (line.length)
 			a ~= format(`<a:r><a:rPr %s>%s<a:latin typeface="Calibri"/></a:rPr><a:t>%s</a:t></a:r>`, rpr, fill, esc(line));
 		a ~= format(`<a:endParaRPr %s/></a:p>`, rpr);
@@ -177,10 +177,22 @@ private string paragraphs(string text, int sz, string color, bool bold, bool ita
 	return a[];
 }
 
-private string textBody(string text, int sz, string color, bool bold, bool italic, string anchor = "ctr", bool wrap = true) @safe
+private string textBody(string text, int sz, string color, bool bold, bool italic, string anchor = "ctr", bool wrap = true,
+		string algn = "ctr", long[4] insets = [45720, 22860, 45720, 22860]) @safe
 {
-	return format(`<p:txBody><a:bodyPr wrap="%s" lIns="45720" tIns="22860" rIns="45720" bIns="22860" rtlCol="0" anchor="%s"><a:noAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody>`,
-			wrap ? "square" : "none", anchor, paragraphs(text.length ? text : "", sz, color, bold, italic));
+	return format(`<p:txBody><a:bodyPr wrap="%s" lIns="%s" tIns="%s" rIns="%s" bIns="%s" rtlCol="0" anchor="%s"><a:noAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody>`,
+			wrap ? "square" : "none", insets[0], insets[1], insets[2], insets[3], anchor,
+			paragraphs(text.length ? text : "", sz, color, bold, italic, algn));
+}
+
+private string pptAlign(string a) pure @safe
+{
+	return a == "left" ? "l" : a == "right" ? "r" : "ctr";
+}
+
+private string pptAnchor(string v) pure @safe
+{
+	return v == "top" ? "t" : v == "bottom" ? "b" : "ctr";
 }
 
 private struct SlideBuilder
@@ -202,7 +214,8 @@ private struct SlideBuilder
 			hyperlinks ~= s.link;
 			link = format(`<a:hlinkClick r:id="rId%s"/>`, hyperlinks.length + 1);
 		}
-		auto preset = presetFor(s.kind);
+		auto def = findShapeDef(s.type);
+		auto preset = def !is null ? null : presetFor(s.kind);
 		auto geom = preset is null ? customGeometry(s, m)
 			: format(`<a:prstGeom prst="%s"><a:avLst>%s</a:avLst></a:prstGeom>`, preset, presetAdjust(s));
 		immutable isText = s.kind == ShapeKind.text, isActor = s.kind == ShapeKind.actor;
@@ -212,8 +225,18 @@ private struct SlideBuilder
 				id, esc(cast(string) s.kind), id, s.text.length ? format(` descr="%s"`, esc(s.text)) : "", link);
 		xml ~= format(`<p:spPr><a:xfrm><a:off x="%s" y="%s"/><a:ext cx="%s" cy="%s"/></a:xfrm>%s%s%s</p:spPr>`,
 				m.x(s.x), m.y(s.y), m.len(s.w), m.len(s.h), geom, fill, ln);
-		if (isActor)
+		auto tb = shapeTextBox(s);
+		immutable outside = def !is null && !tb.inside(s);
+		if (isActor || outside)
 			xml ~= textBody("", m.font(s.fontSize), s.textColor, s.bold, s.italic);
+		else if (def !is null)
+		{
+			// text area of the plugin shape as insets
+			long ins(double px) { return cast(long) round(max(0.0, px) * m.scale); }
+			long[4] insets = [ins(tb.x - s.x + 4), ins(tb.y - s.y + 2), ins(s.x + s.w - tb.x - tb.w + 4), ins(s.y + s.h - tb.y - tb.h + 2)];
+			xml ~= textBody(s.text, m.font(s.fontSize), s.textColor, s.bold, s.italic, pptAnchor(tb.valign), true,
+					pptAlign(tb.align_), insets);
+		}
 		else
 		{
 			import std.algorithm : canFind;
@@ -222,7 +245,9 @@ private struct SlideBuilder
 			xml ~= textBody(s.text, m.font(s.fontSize), s.textColor, s.bold, s.italic, "ctr", s.text.canFind(' '));
 		}
 		xml ~= "</p:sp>";
-		if (isActor && s.text.length)
+		if (outside && s.text.length)
+			textBox(xml, s.text, tb.x, tb.y, tb.w, tb.h, s.fontSize, s.textColor, s.bold, s.italic, "none", pptAnchor(tb.valign));
+		else if (isActor && s.text.length)
 		{
 			// label below the figure, like in the editor
 			immutable tw = max(s.w * 3, 120.0);
@@ -312,6 +337,9 @@ private string arrowEnd(string tag, ArrowHead h) @safe
 	case ArrowHead.open: return format(`<a:%s type="arrow" w="med" len="med"/>`, tag);
 	case ArrowHead.diamond: return format(`<a:%s type="diamond" w="med" len="med"/>`, tag);
 	case ArrowHead.circle: return format(`<a:%s type="oval" w="med" len="med"/>`, tag);
+	// PowerPoint has no hollow line ends
+	case ArrowHead.triangle: return format(`<a:%s type="triangle" w="med" len="med"/>`, tag);
+	case ArrowHead.diamondOpen: return format(`<a:%s type="diamond" w="med" len="med"/>`, tag);
 	}
 }
 

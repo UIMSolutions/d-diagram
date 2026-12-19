@@ -1,0 +1,95 @@
+extends layout
+
+block pretitle
+	.page-pretitle
+		a(href="/plugins") #{ctx.t("plugin.title")}
+
+block actions
+	a.btn(href="/plugins/#{p.id}/plugin.json")
+		i.ti.ti-download.me-1
+		| #{ctx.t("plugin.download")}
+	form.d-inline(method="post", action="/plugins/#{p.id}/enabled")
+		input(type="hidden", name="enabled", value=(p.enabled ? "0" : "1"))
+		- if (p.enabled)
+			button.btn(type="submit")
+				i.ti.ti-player-pause.me-1
+				| #{ctx.t("plugin.disable")}
+		- else
+			button.btn.btn-success(type="submit")
+				i.ti.ti-player-play.me-1
+				| #{ctx.t("plugin.enable")}
+	- if (!p.builtin)
+		button.btn.btn-outline-danger(hx-post="/plugins/#{p.id}/delete", hx-confirm=ctx.t("confirm.deletePlugin"))
+			i.ti.ti-trash.me-1
+			| #{ctx.t("plugin.uninstall")}
+
+block content
+	.row.row-cards
+		.col-lg-4
+			.card
+				.card-body
+					p #{p.description.get(ctx.lang)}
+					dl.row.mb-0
+						dt.col-5 #{ctx.t("plugin.id")}
+						dd.col-7
+							code #{p.id}
+						dt.col-5 #{ctx.t("plugin.version")}
+						dd.col-7 #{p.version_}
+						- if (p.author.length)
+							dt.col-5 #{ctx.t("plugin.author")}
+							dd.col-7 #{p.author}
+						- if (p.license.length)
+							dt.col-5 #{ctx.t("plugin.license")}
+							dd.col-7 #{p.license}
+						- if (p.homepage.length)
+							dt.col-5 #{ctx.t("plugin.homepage")}
+							dd.col-7.text-truncate
+								- import std.algorithm : startsWith;
+								- if (p.homepage.startsWith("https://") || p.homepage.startsWith("http://"))
+									a(href=p.homepage, target="_blank", rel="noopener") #{p.homepage}
+								- else
+									| #{p.homepage}
+						dt.col-5 #{ctx.t("plugin.status")}
+						dd.col-7
+							- if (p.enabled)
+								span.badge.bg-green-lt #{ctx.t("plugin.enabled")}
+							- else
+								span.badge.bg-secondary-lt #{ctx.t("plugin.disabledBadge")}
+							|  
+							span.badge(class=(p.builtin ? "bg-azure-lt" : "bg-green-lt")) #{p.builtin ? ctx.t("plugin.builtin") : ctx.t("plugin.installed")}
+						dt.col-5 #{ctx.t("plugin.usedIn")}
+						dd.col-7 #{usage} #{ctx.t("plugin.usedInHint")}
+			- if (!p.enabled)
+				.alert.alert-info.mt-3 #{ctx.t("plugin.disabledHint")}
+		.col-lg-8
+			- foreach (g; p.groups)
+				.card.mb-3
+					.card-header
+						h3.card-title #{g.name.get(ctx.lang)}
+					.card-body
+						.row.g-2
+							- foreach (sid; g.shapes)
+								- auto ps = p.findShape(sid);
+								.col-4.col-sm-3.col-md-2
+									.plugin-shape(title=ps.name.get(ctx.lang))
+										img(src="/plugins/#{p.id}/shapes/#{sid}/preview.svg", alt="", loading="lazy")
+										.small.text-truncate #{ps.name.get(ctx.lang)}
+						- if (g.connectors.length)
+							.mt-3
+								- foreach (cid; g.connectors)
+									- foreach (c; p.connectors)
+										- if (c.id == cid)
+											span.badge.bg-secondary-lt.me-1.mb-1
+												i.ti.ti-arrow-narrow-right.me-1
+												| #{c.name.get(ctx.lang)}
+			- if (p.templates.length)
+				h3.mt-2 #{ctx.t("plugin.templates")}
+				.row.row-cards
+					- foreach (t; p.templates)
+						.col-sm-6
+							.card.diagram-card
+								.diagram-thumb
+									img(src="/plugins/#{p.id}/templates/#{t.id}/preview.svg", alt=t.name.get(ctx.lang), loading="lazy")
+								.card-body.p-3
+									.fw-bold #{t.name.get(ctx.lang)}
+									.small.text-secondary #{t.description.get(ctx.lang)}

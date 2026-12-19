@@ -14,4 +14,9 @@
     }
     window.alert(msg);
   });
+  // switches that submit their form (e.g. enabling a plugin)
+  document.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el.hasAttribute && el.hasAttribute("data-autosubmit") && el.form) el.form.submit();
+  });
 })();

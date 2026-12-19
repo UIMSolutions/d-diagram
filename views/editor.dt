@@ -188,6 +188,8 @@ html(lang=ctx.lang)
 									option(value="open") #{ctx.t("ed.arrowOpen")}
 									option(value="diamond") #{ctx.t("ed.arrowDiamond")}
 									option(value="circle") #{ctx.t("ed.arrowCircle")}
+									option(value="triangle") #{ctx.t("ed.arrowTriangle")}
+									option(value="diamondOpen") #{ctx.t("ed.arrowDiamondOpen")}
 					.row.g-2.mb-2
 						.col-6
 							label.form-label.small #{ctx.t("ed.stroke")}

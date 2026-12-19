@@ -34,7 +34,7 @@ int run(string[] args)
 	}
 	configureLogging(cfg.logLevel);
 
-	auto repos = createRepositories(cfg.storage, cfg.dataDir);
+	auto repos = createRepositories(cfg.storage, cfg.dataDir, resolveResourceDir("plugins"));
 	auto events = new InProcessEventBus;
 	auto app = createApplication(repos, events);
 	if (cfg.demo && app.demo.seedIfEmpty(cfg.language))

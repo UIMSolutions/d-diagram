@@ -1,0 +1,1162 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "bpmn",
+	"version": "1.0.0",
+	"name": {
+		"de": "BPMN 2.0",
+		"en": "BPMN 2.0"
+	},
+	"description": {
+		"de": "Business Process Model and Notation: Ereignisse, Aktivitäten, Gateways, Daten, Pools und Lanes.",
+		"en": "Business Process Model and Notation: events, activities, gateways, data, pools and lanes."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "route",
+	"groups": [
+		{
+			"id": "events",
+			"name": {
+				"de": "Ereignisse",
+				"en": "Events"
+			},
+			"shapes": [
+				"start",
+				"start-message",
+				"start-timer",
+				"intermediate",
+				"intermediate-message",
+				"intermediate-timer",
+				"end",
+				"end-message",
+				"end-error",
+				"end-terminate"
+			]
+		},
+		{
+			"id": "activities",
+			"name": {
+				"de": "Aktivitäten",
+				"en": "Activities"
+			},
+			"shapes": [
+				"task",
+				"user-task",
+				"service-task",
+				"script-task",
+				"subprocess",
+				"call-activity"
+			],
+			"connectors": [
+				"sequence-flow",
+				"default-flow"
+			]
+		},
+		{
+			"id": "gateways",
+			"name": {
+				"de": "Gateways",
+				"en": "Gateways"
+			},
+			"shapes": [
+				"gateway-exclusive",
+				"gateway-parallel",
+				"gateway-inclusive",
+				"gateway-event"
+			]
+		},
+		{
+			"id": "data",
+			"name": {
+				"de": "Daten und Artefakte",
+				"en": "Data and artifacts"
+			},
+			"shapes": [
+				"data-object",
+				"data-store",
+				"group",
+				"annotation"
+			],
+			"connectors": [
+				"association",
+				"data-association"
+			]
+		},
+		{
+			"id": "swimlanes",
+			"name": {
+				"de": "Pools und Lanes",
+				"en": "Pools and lanes"
+			},
+			"shapes": [
+				"pool",
+				"lane"
+			],
+			"connectors": [
+				"message-flow"
+			]
+		}
+	],
+	"shapes": [
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "start",
+			"name": {
+				"de": "Startereignis",
+				"en": "Start event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"style": {
+				"fill": "#d3f9d8"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "start-message",
+			"name": {
+				"de": "Nachrichten-Startereignis",
+				"en": "Message start event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				"R w*0.27 h*0.33 w*0.46 h*0.34 0",
+				{
+					"d": "M w*0.27 h*0.33 L w/2 h*0.52 L w*0.73 h*0.33",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#d3f9d8"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "start-timer",
+			"name": {
+				"de": "Zeit-Startereignis",
+				"en": "Timer start event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				"E w/2 h/2 w*0.28 h*0.28",
+				{
+					"d": "M w/2 h*0.3 V h/2 L w*0.64 h*0.58",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#d3f9d8"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "intermediate",
+			"name": {
+				"de": "Zwischenereignis",
+				"en": "Intermediate event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "E w/2 h/2 w/2-3 h/2-3",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "intermediate-message",
+			"name": {
+				"de": "Nachrichten-Zwischenereignis (empfangend)",
+				"en": "Message intermediate event (catching)"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "E w/2 h/2 w/2-3 h/2-3",
+					"fill": false
+				},
+				"R w*0.27 h*0.33 w*0.46 h*0.34 0",
+				{
+					"d": "M w*0.27 h*0.33 L w/2 h*0.52 L w*0.73 h*0.33",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "intermediate-timer",
+			"name": {
+				"de": "Zeit-Zwischenereignis",
+				"en": "Timer intermediate event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "E w/2 h/2 w/2-3 h/2-3",
+					"fill": false
+				},
+				"E w/2 h/2 w*0.28 h*0.28",
+				{
+					"d": "M w/2 h*0.3 V h/2 L w*0.64 h*0.58",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "end",
+			"name": {
+				"de": "Endereignis",
+				"en": "End event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"style": {
+				"fill": "#ffe3e3",
+				"strokeWidth": 3
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "end-message",
+			"name": {
+				"de": "Nachrichten-Endereignis",
+				"en": "Message end event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "R w*0.27 h*0.33 w*0.46 h*0.34 0",
+					"fill": "stroke"
+				},
+				{
+					"d": "M w*0.27 h*0.33 L w/2 h*0.52 L w*0.73 h*0.33",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#ffe3e3",
+				"strokeWidth": 3
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "end-error",
+			"name": {
+				"de": "Fehler-Endereignis",
+				"en": "Error end event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "M w*0.3 h*0.72 L w*0.4 h*0.3 L w*0.56 h*0.5 L w*0.68 h*0.26 L w*0.6 h*0.68 L w*0.45 h*0.48 Z",
+					"fill": "stroke"
+				}
+			],
+			"style": {
+				"fill": "#ffe3e3",
+				"strokeWidth": 3
+			}
+		},
+		{
+			"base": "ellipse",
+			"size": [
+				40,
+				40
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"id": "end-terminate",
+			"name": {
+				"de": "Terminierungs-Endereignis",
+				"en": "Terminate end event"
+			},
+			"paths": [
+				"E w/2 h/2 w/2 h/2",
+				{
+					"d": "E w/2 h/2 w*0.3 h*0.3",
+					"fill": "stroke"
+				}
+			],
+			"style": {
+				"fill": "#ffe3e3",
+				"strokeWidth": 3
+			}
+		},
+		{
+			"id": "task",
+			"name": {
+				"de": "Aufgabe",
+				"en": "Task"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"label": {
+				"de": "Aufgabe",
+				"en": "Task"
+			}
+		},
+		{
+			"id": "user-task",
+			"name": {
+				"de": "Benutzeraufgabe",
+				"en": "User task"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)",
+				"E 15 11 4 4",
+				"M 8 25 Q 8 17 15 17 Q 22 17 22 25 Z"
+			],
+			"label": {
+				"de": "Benutzeraufgabe",
+				"en": "User task"
+			}
+		},
+		{
+			"id": "service-task",
+			"name": {
+				"de": "Serviceaufgabe",
+				"en": "Service task"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)",
+				"E 15 15 7 7",
+				{
+					"d": "M 15 5 V 25 M 5 15 H 25 M 8 8 L 22 22 M 22 8 L 8 22",
+					"fill": false
+				},
+				"E 15 15 3 3"
+			],
+			"label": {
+				"de": "Serviceaufgabe",
+				"en": "Service task"
+			}
+		},
+		{
+			"id": "script-task",
+			"name": {
+				"de": "Skriptaufgabe",
+				"en": "Script task"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)",
+				"M 9 7 H 21 Q 16 12 21 17 Q 26 22 21 27 H 9 Q 14 22 9 17 Q 4 12 9 7 Z",
+				{
+					"d": "M 11 12 H 18 M 12 17 H 19 M 13 22 H 20",
+					"fill": false
+				}
+			],
+			"label": {
+				"de": "Skriptaufgabe",
+				"en": "Script task"
+			}
+		},
+		{
+			"id": "subprocess",
+			"name": {
+				"de": "Teilprozess (zugeklappt)",
+				"en": "Sub-process (collapsed)"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)",
+				"R w/2-7 h-17 14 14 0",
+				{
+					"d": "M w/2-4 h-10 H w/2+4 M w/2 h-14 V h-6",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": "h-16"
+			},
+			"label": {
+				"de": "Teilprozess",
+				"en": "Sub-process"
+			}
+		},
+		{
+			"id": "call-activity",
+			"name": {
+				"de": "Aufrufaktivität",
+				"en": "Call activity"
+			},
+			"base": "rounded",
+			"size": [
+				120,
+				80
+			],
+			"paths": [
+				"R 0 0 w h min(10,h/4)"
+			],
+			"style": {
+				"strokeWidth": 3.5
+			},
+			"label": {
+				"de": "Aufruf",
+				"en": "Call activity"
+			}
+		},
+		{
+			"id": "gateway-exclusive",
+			"name": {
+				"de": "Exklusives Gateway (XOR)",
+				"en": "Exclusive gateway (XOR)"
+			},
+			"base": "diamond",
+			"size": [
+				50,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": -36,
+				"w": 140,
+				"h": 32,
+				"valign": "bottom"
+			},
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z",
+				{
+					"d": "M w*0.36 h*0.33 L w*0.64 h*0.67 L w*0.6 h*0.67 L w*0.32 h*0.33 Z M w*0.64 h*0.33 L w*0.36 h*0.67 L w*0.4 h*0.67 L w*0.68 h*0.33 Z",
+					"fill": "stroke"
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"id": "gateway-parallel",
+			"name": {
+				"de": "Paralleles Gateway (AND)",
+				"en": "Parallel gateway (AND)"
+			},
+			"base": "diamond",
+			"size": [
+				50,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": -36,
+				"w": 140,
+				"h": 32,
+				"valign": "bottom"
+			},
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z",
+				{
+					"d": "R w/2-2 h*0.28 4 h*0.44 0 R w*0.28 h/2-2 w*0.44 4 0",
+					"fill": "stroke"
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"id": "gateway-inclusive",
+			"name": {
+				"de": "Inklusives Gateway (OR)",
+				"en": "Inclusive gateway (OR)"
+			},
+			"base": "diamond",
+			"size": [
+				50,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": -36,
+				"w": 140,
+				"h": 32,
+				"valign": "bottom"
+			},
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z",
+				{
+					"d": "E w/2 h/2 w*0.22 h*0.22",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"id": "gateway-event",
+			"name": {
+				"de": "Ereignisbasiertes Gateway",
+				"en": "Event-based gateway"
+			},
+			"base": "diamond",
+			"size": [
+				50,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": -36,
+				"w": 140,
+				"h": 32,
+				"valign": "bottom"
+			},
+			"paths": [
+				"M w/2 0 L w h/2 L w/2 h L 0 h/2 Z",
+				{
+					"d": "E w/2 h/2 w*0.25 h*0.25",
+					"fill": false
+				},
+				{
+					"d": "E w/2 h/2 w*0.2 h*0.2",
+					"fill": false
+				},
+				{
+					"d": "M w/2 h*0.37 L w*0.62 h*0.46 L w*0.58 h*0.6 L w*0.42 h*0.6 L w*0.38 h*0.46 Z",
+					"fill": false
+				}
+			],
+			"style": {
+				"fill": "#fff3bf"
+			}
+		},
+		{
+			"id": "data-object",
+			"name": {
+				"de": "Datenobjekt",
+				"en": "Data object"
+			},
+			"size": [
+				40,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"paths": [
+				"M 0 0 H w-12 L w 12 V h H 0 Z",
+				{
+					"d": "M w-12 0 V 12 H w",
+					"fill": false
+				}
+			],
+			"label": {
+				"de": "Daten",
+				"en": "Data"
+			}
+		},
+		{
+			"id": "data-store",
+			"name": {
+				"de": "Datenspeicher",
+				"en": "Data store"
+			},
+			"size": [
+				56,
+				50
+			],
+			"text": {
+				"x": "w/2-70",
+				"y": "h+4",
+				"w": 140,
+				"h": 32,
+				"valign": "top"
+			},
+			"paths": [
+				"M 0 8 Q 0 0 w/2 0 Q w 0 w 8 V h-8 Q w h w/2 h Q 0 h 0 h-8 Z",
+				{
+					"d": "M 0 8 Q 0 16 w/2 16 Q w 16 w 8 M 0 13 Q 0 21 w/2 21 Q w 21 w 13",
+					"fill": false
+				}
+			],
+			"label": {
+				"de": "Datenbank",
+				"en": "Database"
+			}
+		},
+		{
+			"id": "pool",
+			"name": {
+				"de": "Pool",
+				"en": "Pool"
+			},
+			"size": [
+				700,
+				220
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 30 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 30
+			},
+			"style": {
+				"fill": "none",
+				"bold": true
+			},
+			"label": {
+				"de": "Teilnehmer",
+				"en": "Participant"
+			},
+			"drawio": "swimlane;startSize=30;html=1;"
+		},
+		{
+			"id": "lane",
+			"name": {
+				"de": "Lane",
+				"en": "Lane"
+			},
+			"size": [
+				700,
+				150
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 26 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"h": 26,
+				"align": "left"
+			},
+			"style": {
+				"fill": "none"
+			},
+			"label": {
+				"de": "Rolle",
+				"en": "Role"
+			}
+		},
+		{
+			"id": "group",
+			"name": {
+				"de": "Gruppe",
+				"en": "Group"
+			},
+			"base": "rounded",
+			"size": [
+				240,
+				160
+			],
+			"paths": [
+				"R 0 0 w h 10"
+			],
+			"text": {
+				"h": 24,
+				"valign": "top"
+			},
+			"style": {
+				"fill": "none",
+				"dashed": true
+			},
+			"label": {
+				"de": "Gruppe",
+				"en": "Group"
+			}
+		},
+		{
+			"id": "annotation",
+			"name": {
+				"de": "Textanmerkung",
+				"en": "Text annotation"
+			},
+			"size": [
+				150,
+				60
+			],
+			"paths": [
+				{
+					"d": "M 18 0 H 0 V h H 18",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 4,
+				"w": "w-4",
+				"align": "left"
+			},
+			"style": {
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anmerkung",
+				"en": "Annotation"
+			}
+		}
+	],
+	"connectors": [
+		{
+			"id": "sequence-flow",
+			"name": {
+				"de": "Sequenzfluss",
+				"en": "Sequence flow"
+			},
+			"endArrow": "arrow"
+		},
+		{
+			"id": "default-flow",
+			"name": {
+				"de": "Standardfluss",
+				"en": "Default flow"
+			},
+			"endArrow": "arrow",
+			"label": {
+				"de": "Standard",
+				"en": "default"
+			}
+		},
+		{
+			"id": "message-flow",
+			"name": {
+				"de": "Nachrichtenfluss",
+				"en": "Message flow"
+			},
+			"startArrow": "circle",
+			"endArrow": "triangle",
+			"dashed": true
+		},
+		{
+			"id": "association",
+			"name": {
+				"de": "Assoziation",
+				"en": "Association"
+			},
+			"endArrow": "none",
+			"dashed": true,
+			"routing": "straight"
+		},
+		{
+			"id": "data-association",
+			"name": {
+				"de": "Datenassoziation",
+				"en": "Data association"
+			},
+			"endArrow": "open",
+			"dashed": true,
+			"routing": "straight"
+		}
+	],
+	"templates": [
+		{
+			"id": "order-process",
+			"name": {
+				"de": "BPMN-Prozess (Bestellung)",
+				"en": "BPMN process (order)"
+			},
+			"description": {
+				"de": "Einfacher Bestellprozess mit Gateway",
+				"en": "Simple order process with a gateway"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "pool",
+							"type": "pool",
+							"x": 0,
+							"y": 0,
+							"text": "Onlineshop",
+							"w": 900,
+							"h": 330
+						},
+						{
+							"id": "s",
+							"type": "start-message",
+							"x": 40,
+							"y": 120,
+							"text": "Bestellung eingegangen"
+						},
+						{
+							"id": "t1",
+							"type": "task",
+							"x": 130,
+							"y": 100,
+							"text": "Bestellung prüfen"
+						},
+						{
+							"id": "g1",
+							"type": "gateway-exclusive",
+							"x": 300,
+							"y": 115,
+							"text": "Ware verfügbar?"
+						},
+						{
+							"id": "t2",
+							"type": "user-task",
+							"x": 400,
+							"y": 100,
+							"text": "Ware verpacken"
+						},
+						{
+							"id": "t3",
+							"type": "service-task",
+							"x": 560,
+							"y": 100,
+							"text": "Rechnung senden"
+						},
+						{
+							"id": "e1",
+							"type": "end",
+							"x": 730,
+							"y": 120,
+							"text": "Bestellung erledigt"
+						},
+						{
+							"id": "t4",
+							"type": "task",
+							"x": 400,
+							"y": 220,
+							"text": "Kunden informieren"
+						},
+						{
+							"id": "e2",
+							"type": "end-message",
+							"x": 570,
+							"y": 240,
+							"text": "Absage gesendet"
+						},
+						{
+							"id": "d1",
+							"type": "data-store",
+							"x": 150,
+							"y": 230,
+							"text": "Warenwirtschaft"
+						}
+					],
+					"edges": [
+						{
+							"id": "f1",
+							"sourceId": "s",
+							"targetId": "t1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f2",
+							"sourceId": "t1",
+							"targetId": "g1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f3",
+							"sourceId": "g1",
+							"targetId": "t2",
+							"connector": "sequence-flow",
+							"label": "ja"
+						},
+						{
+							"id": "f4",
+							"sourceId": "t2",
+							"targetId": "t3",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f5",
+							"sourceId": "t3",
+							"targetId": "e1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f6",
+							"sourceId": "g1",
+							"targetId": "t4",
+							"connector": "sequence-flow",
+							"label": "nein"
+						},
+						{
+							"id": "f7",
+							"sourceId": "t4",
+							"targetId": "e2",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "a1",
+							"sourceId": "t1",
+							"targetId": "d1",
+							"connector": "data-association"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "pool",
+							"type": "pool",
+							"x": 0,
+							"y": 0,
+							"text": "Online shop",
+							"w": 900,
+							"h": 330
+						},
+						{
+							"id": "s",
+							"type": "start-message",
+							"x": 40,
+							"y": 120,
+							"text": "Order received"
+						},
+						{
+							"id": "t1",
+							"type": "task",
+							"x": 130,
+							"y": 100,
+							"text": "Check order"
+						},
+						{
+							"id": "g1",
+							"type": "gateway-exclusive",
+							"x": 300,
+							"y": 115,
+							"text": "In stock?"
+						},
+						{
+							"id": "t2",
+							"type": "user-task",
+							"x": 400,
+							"y": 100,
+							"text": "Pack goods"
+						},
+						{
+							"id": "t3",
+							"type": "service-task",
+							"x": 560,
+							"y": 100,
+							"text": "Send invoice"
+						},
+						{
+							"id": "e1",
+							"type": "end",
+							"x": 730,
+							"y": 120,
+							"text": "Order completed"
+						},
+						{
+							"id": "t4",
+							"type": "task",
+							"x": 400,
+							"y": 220,
+							"text": "Notify customer"
+						},
+						{
+							"id": "e2",
+							"type": "end-message",
+							"x": 570,
+							"y": 240,
+							"text": "Cancellation sent"
+						},
+						{
+							"id": "d1",
+							"type": "data-store",
+							"x": 150,
+							"y": 230,
+							"text": "Inventory"
+						}
+					],
+					"edges": [
+						{
+							"id": "f1",
+							"sourceId": "s",
+							"targetId": "t1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f2",
+							"sourceId": "t1",
+							"targetId": "g1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f3",
+							"sourceId": "g1",
+							"targetId": "t2",
+							"connector": "sequence-flow",
+							"label": "yes"
+						},
+						{
+							"id": "f4",
+							"sourceId": "t2",
+							"targetId": "t3",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f5",
+							"sourceId": "t3",
+							"targetId": "e1",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "f6",
+							"sourceId": "g1",
+							"targetId": "t4",
+							"connector": "sequence-flow",
+							"label": "no"
+						},
+						{
+							"id": "f7",
+							"sourceId": "t4",
+							"targetId": "e2",
+							"connector": "sequence-flow"
+						},
+						{
+							"id": "a1",
+							"sourceId": "t1",
+							"targetId": "d1",
+							"connector": "data-association"
+						}
+					]
+				}
+			}
+		}
+	]
+}

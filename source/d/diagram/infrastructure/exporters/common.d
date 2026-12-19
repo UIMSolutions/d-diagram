@@ -54,15 +54,19 @@ string num(double v, int digits = 4) @safe
 	return s == "-0" || s == "" ? "0" : s;
 }
 
-/// Bounding box of all shapes incl. actor labels below the figure; [x0, y0, x1, y1].
+/// Bounding box of all shapes incl. labels outside of them (actor, plugin shapes); [x0, y0, x1, y1].
 double[4] exportBounds(const ref DiagramDocument doc) @safe
 {
 	if (!doc.shapes.length)
 		return [0, 0, 200, 100];
+	import std.algorithm : max, min;
+
 	auto b = doc.bounds;
 	foreach (ref s; doc.shapes)
-		if (s.kind == ShapeKind.actor && s.text.length && s.y + s.h + s.fontSize * 2 > b[3])
-			b[3] = s.y + s.h + s.fontSize * 2;
+	{
+		auto e = shapeExtent(s);
+		b = [min(b[0], e[0]), min(b[1], e[1]), max(b[2], e[2]), max(b[3], e[3])];
+	}
 	return b;
 }
 

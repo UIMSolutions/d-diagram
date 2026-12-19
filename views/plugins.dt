@@ -1,0 +1,72 @@
+extends layout
+
+block actions
+	form.d-inline(method="post", action="/plugins/reload")
+		button.btn(type="submit", title=ctx.t("plugin.reloadHint"))
+			i.ti.ti-refresh.me-1
+			| #{ctx.t("plugin.reload")}
+	button.btn.btn-primary(type="button", data-bs-toggle="collapse", data-bs-target="#installBox")
+		i.ti.ti-upload.me-1
+		| #{ctx.t("plugin.install")}
+
+block content
+	- if (error.length)
+		.alert.alert-danger
+			i.ti.ti-alert-triangle.me-2
+			| #{error}
+	#installBox.collapse.mb-3(class=(error.length ? "show" : ""))
+		.card
+			.card-body
+				form.row.g-2.align-items-end(method="post", action="/plugins", enctype="multipart/form-data")
+					.col-md
+						label.form-label(for="pluginFile") #{ctx.t("plugin.file")}
+						input#pluginFile.form-control(type="file", name="file", accept=".json,application/json", required)
+						.form-hint #{ctx.t("plugin.installHint")}
+					.col-md-auto
+						button.btn.btn-primary(type="submit")
+							i.ti.ti-upload.me-1
+							| #{ctx.t("plugin.install")}
+	p.text-secondary #{ctx.t("plugin.intro")}
+	- if (loadErrors.length)
+		.alert.alert-warning
+			h4.alert-title #{ctx.t("plugin.loadErrors")}
+			ul.mb-0
+				- foreach (le; loadErrors)
+					li
+						code #{le.source}
+						|  – #{ctx.t(le.message)}
+	.row.row-cards
+		- if (list.length == 0)
+			.col-12
+				.text-secondary #{ctx.t("plugin.none")}
+		- foreach (p; list)
+			.col-md-6.col-xl-4
+				.card(class=(p.enabled ? "" : "card-inactive"))
+					.card-body
+						.d-flex.align-items-start.mb-2
+							span.avatar.me-3(class=(p.enabled ? "bg-primary-lt" : "bg-secondary-lt"))
+								i.ti(class="ti-" ~ p.icon)
+							.flex-fill.min-w-0
+								a.fw-bold.d-block.text-truncate(href="/plugins/#{p.id}") #{p.name.get(ctx.lang)}
+								.small.text-secondary
+									| #{ctx.t("plugin.version")} #{p.version_}
+									- if (p.author.length)
+										|  · #{p.author}
+							form(method="post", action="/plugins/#{p.id}/enabled")
+								input(type="hidden", name="back", value="list")
+								input(type="hidden", name="enabled", value=(p.enabled ? "0" : "1"))
+								label.form-check.form-switch.mb-0(title=(p.enabled ? ctx.t("plugin.disable") : ctx.t("plugin.enable")))
+									input.form-check-input(type="checkbox", checked=p.enabled, data-autosubmit, aria-label=ctx.t("plugin.enabled"))
+						.text-secondary.small.mb-2 #{p.description.get(ctx.lang)}
+						.d-flex.flex-wrap.gap-1
+							- if (p.builtin)
+								span.badge.bg-azure-lt #{ctx.t("plugin.builtin")}
+							- else
+								span.badge.bg-green-lt #{ctx.t("plugin.installed")}
+							- if (!p.enabled)
+								span.badge.bg-secondary-lt #{ctx.t("plugin.disabledBadge")}
+							span.badge.bg-secondary-lt #{p.shapes.length} #{ctx.t("plugin.shapes")}
+							span.badge.bg-secondary-lt #{p.connectors.length} #{ctx.t("plugin.connectors")}
+							span.badge.bg-secondary-lt #{p.templates.length} #{ctx.t("plugin.templates")}
+							- if (usage.get(p.id, 0) > 0)
+								span.badge.bg-purple-lt #{ctx.t("plugin.usedIn")}: #{usage[p.id]}

@@ -38,6 +38,11 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
   mitgelieferten oder eigenen Vorlage) oder ein Diagramm „Als Vorlage speichern“; Inhalt im Editor
   bearbeiten; beim Anlegen eines Diagramms wählbar. Projektvorlagen werden mit dem Projekt gelöscht
   und im Projekt-Export mitgeführt
+- **Diagrammarten als Plugins** (`/plugins`): mitgeliefert sind UML (Klassen-, Anwendungsfall-,
+  Aktivitäts-, Zustands-, Sequenz-, Komponenten- und Verteilungsdiagramme) und BPMN 2.0. Eigene Plugins
+  werden als JSON-Datei hochgeladen und lassen sich aktivieren, deaktivieren, aktualisieren und
+  deinstallieren. Ein Plugin beschreibt Formen (Pfade mit Formeln, Textbereich, Format), Verbinder-Stile,
+  Palettengruppen und Beispielvorlagen; Format in [docs/plugins.md](docs/plugins.md)
 - **Übersicht** mit Kennzahlen, letzten Diagrammen, Status und Aktivitäten
 - **REST-API** unter `/api/v1`, `/health`, `/metrics`
 
@@ -86,12 +91,13 @@ source/uim/diagramm/
 │                    Beispieldaten), DTOs
 ├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
 ├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),
-│                    exporters (draw.io, PowerPoint, Visio),
+│                    exporters (draw.io, PowerPoint, Visio), plugins (Manifest-Format),
 │                    monitoring, workers (Event-Bus), serialization, clients
 ├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory), mappers, records
 ├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http
 │                    (Middleware, statische Dateien, Health, Fehlerseiten), cli, webview (Desktop)
 └── bootstrap.d      Composition Root
+plugins/             Mitgelieferte Diagrammarten (uml.json, bpmn.json)
 views/               Diet-Templates (Seiten, htmx-Partials, Editor, Hilfe de/en)
 public/              CSS, JS (app.js, editor.js), Bilder, vendor (tabler, icons, htmx)
 ```
@@ -100,7 +106,9 @@ Abhängigkeiten zeigen nur nach innen: `presentation`/`persistence`/`infrastruct
 → `domain`. Die Domäne kennt weder vibe.d noch JSON. Die Formgeometrie existiert dreimal –
 `domain/services/geometry.d` (Server-SVG für Vorschau und Export), `domain/services/shapepaths.d`
 (Pfadsegmente für PowerPoint/Visio) und `public/js/editor.js` (Browser); alle müssen gemeinsam
-geändert werden.
+geändert werden. Formen aus Plugins beschreibt eine Formelsprache, die zweimal implementiert ist:
+in `domain/services/shapeformula.d` und in `editor.js`. Die Registry der installierten Plugins liegt in
+`domain/services/shaperegistry.d`.
 
 Weitere Dokumentation: [docs/naf.md](docs/naf.md) (NAF-v4-Beschreibung), [docs/uml.md](docs/uml.md)
 (Klassen- und Komponentendiagramme).
