@@ -24,10 +24,10 @@ unittest
 {
 	import d.diagram.domain;
 
-	auto d = Diagram("1", "p", "N");
-	d.document.shapes = [Shape("s", ShapeKind.cloud)];
-	d.document.edges = [Edge("e", "s", "s")];
-	auto r = toRecord(d);
+	auto dg = Diagram("1", "p", "N");
+	dg.document.shapes = [Shape("s", ShapeKind.cloud)];
+	dg.document.edges = [Edge("e", "s", "s")];
+	auto r = toRecord(dg);
 	assert(r["document"]["shapes"][0]["kind"].get!string == "cloud");
 	r["document"]["shapes"][0].remove("fill");
 	auto back = fromRecord!Diagram(r);

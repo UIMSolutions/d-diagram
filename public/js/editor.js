@@ -1054,15 +1054,36 @@
     var f = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      var parsed;
-      try { parsed = JSON.parse(reader.result); } catch (e) { window.alert(t("ed.importFailed")); return; }
-      var d = parsed && parsed.document ? parsed.document : parsed;
-      if (!d || !Array.isArray(d.shapes)) { window.alert(t("ed.importFailed")); return; }
-      if (doc.shapes.length && !window.confirm(t("ed.importReplace"))) return;
+    function apply(d) {
+      if (!d || !Array.isArray(d.shapes)) { window.alert(t("ed.importFailed")); return false; }
+      if (doc.shapes.length && !window.confirm(t("ed.importReplace"))) return false;
       change(function () { doc = normalizeDoc(d); selection = []; });
       zoomFit();
+      return true;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result).replace(/^\uFEFF/, "").trim();
+      if (text.charAt(0) === "<") {
+        // draw.io (.drawio, .xml, .drawio.svg): converted on the server
+        var form = new FormData();
+        form.append("file", f, f.name);
+        fetch("/import/drawio", { method: "POST", body: form, credentials: "same-origin", headers: { "Accept": "application/json" } })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) { window.alert(res.body.error || t("ed.importFailed")); return; }
+            if (!apply(res.body.document)) return;
+            var notes = [];
+            if (res.body.pages > 1) notes.push(t("ed.importPages"));
+            if (res.body.skipped > 0) notes.push(t("ed.importSkipped"));
+            if (notes.length) window.alert(notes.join("\n\n"));
+          })
+          .catch(function () { window.alert(t("ed.importFailed")); });
+        return;
+      }
+      var parsed;
+      try { parsed = JSON.parse(text); } catch (e) { window.alert(t("ed.importFailed")); return; }
+      apply(parsed && parsed.document ? parsed.document : parsed);
     };
     reader.readAsText(f);
   });

@@ -7,6 +7,9 @@ block pretitle
 			|  · #{p.code}
 
 block actions
+	button.btn(type="button", data-bs-toggle="collapse", data-bs-target="#drawioBox")
+		i.ti.ti-upload.me-1
+		| #{ctx.t("diagram.importDrawio")}
 	a.btn(href="/projects/#{p.id}/export.json")
 		i.ti.ti-download.me-1
 		| #{ctx.t("action.export")}
@@ -21,6 +24,16 @@ block actions
 		| #{ctx.t("diagram.new")}
 
 block content
+	#drawioBox.collapse.mb-3
+		.card
+			.card-body
+				form.row.g-2.align-items-end(method="post", action="/projects/#{p.id}/diagrams/import", enctype="multipart/form-data")
+					.col-md
+						label.form-label(for="drawioFile") #{ctx.t("diagram.importDrawio")}
+						input#drawioFile.form-control(type="file", name="file", accept=".drawio,.xml,.svg,.dio", required)
+						.form-hint #{ctx.t("diagram.importDrawioHint")}
+					.col-md-auto
+						button.btn.btn-primary(type="submit") #{ctx.t("action.import")}
 	.row.row-cards
 		.col-lg-4
 			.card

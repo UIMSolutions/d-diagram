@@ -47,14 +47,14 @@ unittest
 	assert(ds.length == 2);
 
 	// saving checks the revision
-	auto d = ds[0];
-	auto doc = d.document;
+	auto dg = ds[0];
+	auto doc = dg.document;
 	doc.shapes ~= Shape("new", ShapeKind.note, 10, 10);
-	auto saved = app.diagrams.saveDocument(d.id, doc, d.revision);
-	assert(saved.revision == d.revision + 1);
+	auto saved = app.diagrams.saveDocument(dg.id, doc, dg.revision);
+	assert(saved.revision == dg.revision + 1);
 	try
 	{
-		app.diagrams.saveDocument(d.id, doc, d.revision);
+		app.diagrams.saveDocument(dg.id, doc, dg.revision);
 		assert(false);
 	}
 	catch (ConflictException) {}

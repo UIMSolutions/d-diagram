@@ -24,11 +24,13 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
   - Format-Panel: Füllung, Linie, Strichart, Schrift, Deckkraft, Position/Größe, Link, Hintergrund
   - Rückgängig/Wiederholen, Kopieren/Einfügen/Duplizieren (auch zwischen Diagrammen), Reihenfolge
   - Speichern (automatisch oder Strg+S) mit Revisionsprüfung – keine stillen Überschreibungen
-  - Export als PNG, SVG und JSON, JSON-Import
+  - Export als PNG, SVG und JSON; Import von JSON und draw.io (`.drawio`, `.xml`, `.drawio.svg`)
 - **Projekte**: Name, Kürzel (eindeutig), Beschreibung, Status, Zeitraum, Leitung, Team; Suche und
   Statusfilter (htmx), Projekt-Export/-Import als JSON (inkl. Diagramme und Personen)
 - **Personen**: Titel, Name, Funktion, Organisation, Kontakt, Notizen; Personenseite mit allen
   Zuordnungen; Löschen entfernt die Zuordnungen, Projekte und Diagramme bleiben erhalten
+- **draw.io-Import** auf der Projektseite: jede Seite einer draw.io-/diagrams.net-Datei wird ein
+  Diagramm (Formen, Farben, Texte, Links, Verbindungen; keine Bilder, Drehungen, Stützpunkte)
 - **Diagramme**: Vorlagen (leer, Flussdiagramm, Organigramm, Netzplan), Vorschaubilder,
   Duplizieren, serverseitiger SVG-Export
 - **Übersicht** mit Kennzahlen, letzten Diagrammen, Status und Aktivitäten
@@ -78,7 +80,7 @@ source/uim/diagramm/
 ├── application/     Use Cases (Personen, Projekte, Diagramme), Services (Statistik, SVG-Renderer,
 │                    Beispieldaten), DTOs
 ├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
-├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token),
+├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),
 │                    monitoring, workers (Event-Bus), serialization, clients
 ├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory), mappers, records
 ├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http

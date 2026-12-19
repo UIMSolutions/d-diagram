@@ -206,7 +206,7 @@ html(lang=ctx.lang)
 										td
 											kbd #{row[0]}
 										td #{ctx.t(row[1])}
-		input#importFile(type="file", accept=".json,application/json", hidden)
+		input#importFile(type="file", accept=".json,application/json,.drawio,.xml,.svg,.dio", hidden)
 		script#diagram-data(type="application/json")!= diagramJson
 		script#i18n-data(type="application/json")!= i18nJson
 		script(src="/vendor/tabler/tabler.min.js")

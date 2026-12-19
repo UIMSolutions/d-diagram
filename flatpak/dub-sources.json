@@ -15,6 +15,13 @@
   },
   {
     "type": "archive",
+    "url": "https://code.dlang.org/packages/dxml/0.4.5.zip",
+    "sha256": "4c1e5a91b485ffa3ac1ae1d1ab3c426a9d95bf9b3ae6bd31c4a06504555206ce",
+    "dest": "dub-packages/dxml-0.4.5",
+    "archive-type": "zip"
+  },
+  {
+    "type": "archive",
     "url": "https://code.dlang.org/packages/eventcore/0.9.41.zip",
     "sha256": "aac7844947f0060fb6737c07ed99eed249c58dfcd8beda67a1306b12de1159c7",
     "dest": "dub-packages/eventcore-0.9.41",
@@ -124,6 +131,7 @@
     "commands": [
       "dub add-local dub-packages/diet-ng-1.8.4 1.8.4",
       "dub add-local dub-packages/during-0.6.0 0.6.0",
+      "dub add-local dub-packages/dxml-0.4.5 0.4.5",
       "dub add-local dub-packages/eventcore-0.9.41 0.9.41",
       "dub add-local dub-packages/mir-linux-kernel-1.2.1 1.2.1",
       "dub add-local dub-packages/openssl-3.4.0 3.4.0",

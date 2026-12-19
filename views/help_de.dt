@@ -117,8 +117,15 @@ h2#export Export &amp; Import
 ul
 	li <strong>PNG</strong> – Rastergrafik in doppelter Auflösung, z.&nbsp;B. für Präsentationen
 	li <strong>SVG</strong> – Vektorgrafik, verlustfrei skalierbar
-	li <strong>JSON</strong> – der vollständige Inhalt; kann über <em>JSON importieren</em> in ein anderes Diagramm geladen werden
+	li <strong>JSON</strong> – der vollständige Inhalt; kann über <em>Importieren (JSON, draw.io)</em> in ein anderes Diagramm geladen werden
 p Ganze Projekte exportieren und importieren Sie auf der Projektseite bzw. in der Projektliste.
+h3 draw.io-Dateien
+p
+	| Dateien aus draw.io / diagrams.net (<code>.drawio</code>, <code>.xml</code>, <code>.drawio.svg</code>) importieren Sie
+	| auf der Projektseite über <em>draw.io importieren</em>: Jede Seite der Datei wird ein eigenes Diagramm.
+	| Im Editor lädt <em>Importieren (JSON, draw.io)</em> die erste Seite in das geöffnete Diagramm.
+	| Formen, Farben, Texte, Links und Verbindungen werden übernommen; Bilder, Drehungen und Stützpunkte
+	| von Verbindungen nicht. Verbindungen ohne Start- oder Zielform werden übersprungen.
 
 h2#desktop Desktop-App
 p

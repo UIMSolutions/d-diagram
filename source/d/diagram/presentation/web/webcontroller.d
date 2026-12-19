@@ -7,7 +7,7 @@ import std.conv : to;
 import std.string : strip;
 import std.uri : encodeComponent;
 
-import vibe.core.log : logError;
+import vibe.core.log : logError, logInfo;
 import vibe.data.json;
 import vibe.http.router;
 import vibe.http.server;
@@ -20,7 +20,8 @@ import d.diagram.presentation.web.i18n;
 import d.diagram.presentation.web.viewmodels;
 
 /// Flash message keys accepted from the `msg` query parameter.
-private immutable flashKeys = ["common.saved", "common.deleted", "dash.demoLoaded", "project.imported"];
+private immutable flashKeys = ["common.saved", "common.deleted", "dash.demoLoaded", "project.imported",
+	"diagram.imported", "diagram.importedPartial"];
 
 class WebController
 {
@@ -51,6 +52,8 @@ class WebController
 		r.get("/projects/:id/export.json", wrap(&exportProject));
 		r.get("/projects/:id/diagrams/new", wrap(&newDiagram));
 		r.post("/projects/:id/diagrams", wrap(&createDiagram));
+		r.post("/projects/:id/diagrams/import", wrap(&importDrawio));
+		r.post("/import/drawio", wrap(&convertDrawio));
 
 		r.get("/persons", wrap(&persons));
 		r.get("/persons/new", wrap(&newPerson));
@@ -429,6 +432,82 @@ class WebController
 			renderDiagramForm(req, res, p, null, input, FormError(e.field, e.key, e.arg));
 	}
 
+	/// Creates one diagram per page of an uploaded draw.io file.
+	void importDrawio(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.projects.getProject(req.params["id"]);
+		auto f = "file" in req.files;
+		if (f is null)
+			throw new HTTPStatusException(HTTPStatus.badRequest, "error.badRequest");
+		auto pages = readUploadedDrawio(*f);
+		auto ctx = context(req, "", "");
+		auto fileName = f.filename.name;
+		auto base = drawioBaseName(fileName);
+		size_t skipped;
+		Diagram first;
+		foreach (i, pg; pages)
+		{
+			auto name = pages.length == 1 ? base : base ~ " – " ~ pg.name;
+			auto input = DiagramInput(shorten(name, 120), ctx.t("diagram.importedFrom") ~ " " ~ fileName);
+			try
+			{
+				auto d = app.diagrams.importDiagram(p.id, input, pg.document);
+				if (i == 0)
+					first = d;
+			}
+			catch (ValidationException e)
+				throw new HTTPStatusException(HTTPStatus.badRequest, e.key);
+			skipped += pg.skipped;
+		}
+		if (pages.length == 1 && !skipped)
+			go(req, res, "/diagrams/" ~ first.id);
+		else
+			go(req, res, "/projects/" ~ p.id ~ "?msg=" ~ (skipped ? "diagram.importedPartial" : "diagram.imported"));
+	}
+
+	/// Editor import: converts the first page of a draw.io file to a document (JSON).
+	void convertDrawio(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto t = context(req, "", "").t;
+		auto f = "file" in req.files;
+		DrawioPage[] pages;
+		try
+		{
+			if (f is null)
+				throw new HTTPStatusException(HTTPStatus.badRequest, "error.importFormat");
+			pages = readUploadedDrawio(*f);
+		}
+		catch (HTTPStatusException e)
+		{
+			res.writeJsonBody(["error": Json(t("error.importFormat"))], HTTPStatus.badRequest);
+			return;
+		}
+		auto j = Json.emptyObject;
+		j["document"] = serializeToJson(pages[0].document);
+		j["pages"] = pages.length;
+		j["skipped"] = pages[0].skipped;
+		res.writeJsonBody(j);
+	}
+
+	private static DrawioPage[] readUploadedDrawio(ref const FilePart f)
+	{
+		import std.file : getSize, readText;
+
+		try
+		{
+			if (getSize(f.tempPath.toString) > 20 * 1024 * 1024)
+				throw new HTTPStatusException(HTTPStatus.badRequest, "error.importFormat");
+			return readDrawio(readText(f.tempPath.toString));
+		}
+		catch (HTTPStatusException e)
+			throw e;
+		catch (Exception e)
+		{
+			logInfo("draw.io import failed: %s", e.msg);
+			throw new HTTPStatusException(HTTPStatus.badRequest, "error.importFormat");
+		}
+	}
+
 	void editDiagram(HTTPServerRequest req, HTTPServerResponse res)
 	{
 		auto d = app.diagrams.getDiagram(req.params["id"]);
@@ -531,6 +610,33 @@ class WebController
 	}
 }
 
+/// Diagram name from an uploaded file name: "Ablauf.drawio.svg" → "Ablauf".
+string drawioBaseName(string fileName)
+{
+	import std.path : baseName;
+	import std.uni : toLower;
+
+	auto n = baseName(fileName);
+	foreach (ext; [".drawio.svg", ".drawio.xml", ".drawio", ".xml", ".svg", ".dio"])
+		if (n.length > ext.length && n[$ - ext.length .. $].toLower == ext)
+		{
+			n = n[0 .. $ - ext.length];
+			break;
+		}
+	n = n.strip;
+	return n.length ? n : "draw.io";
+}
+
+/// Cuts a text to at most `n` characters (not bytes).
+string shorten(string s, size_t n)
+{
+	import std.range : take;
+	import std.utf : byDchar;
+	import std.conv : text;
+
+	return s.byDchar.take(n).text;
+}
+
 /// File name without characters that are unsafe in headers or file systems.
 string safeFileName(string s)
 {
@@ -545,4 +651,6 @@ string safeFileName(string s)
 unittest
 {
 	assert(safeFileName("Ablauf \"1\"/2") == "Ablauf__1__2");
+	assert(drawioBaseName("/tmp/Ablauf.drawio.SVG") == "Ablauf" && drawioBaseName(".drawio") == ".drawio");
+	assert(shorten("äöü", 2) == "äö");
 }

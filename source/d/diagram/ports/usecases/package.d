@@ -35,6 +35,8 @@ interface IManageDiagrams
 	Diagram getDiagram(string id);
 	/// Creates a diagram from a template ("blank", "flowchart", …) with texts in `lang`.
 	Diagram createDiagram(string projectId, DiagramInput input, string lang);
+	/// Creates a diagram with the given content (e.g. converted from a draw.io file).
+	Diagram importDiagram(string projectId, DiagramInput input, DiagramDocument document);
 	/// Changes name, description and owner (not the content).
 	Diagram updateDiagram(string id, DiagramInput input);
 	/// Saves new content; throws ConflictException if `expectedRevision` is outdated.

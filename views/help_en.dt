@@ -110,8 +110,15 @@ h2#export Export &amp; import
 ul
 	li <strong>PNG</strong> – raster image at double resolution, e.g. for presentations
 	li <strong>SVG</strong> – vector graphic, scales without loss
-	li <strong>JSON</strong> – the complete content; load it into another diagram with <em>Import JSON</em>
+	li <strong>JSON</strong> – the complete content; load it into another diagram with <em>Import (JSON, draw.io)</em>
 p Whole projects are exported and imported on the project page and in the project list.
+h3 draw.io files
+p
+	| Import files from draw.io / diagrams.net (<code>.drawio</code>, <code>.xml</code>, <code>.drawio.svg</code>) on the
+	| project page with <em>Import draw.io</em>: each page of the file becomes a diagram.
+	| In the editor, <em>Import (JSON, draw.io)</em> loads the first page into the open diagram.
+	| Shapes, colours, texts, links and connectors are kept; images, rotation and connector waypoints are not.
+	| Connectors without a source or target shape are skipped.
 
 h2#desktop Desktop app
 p

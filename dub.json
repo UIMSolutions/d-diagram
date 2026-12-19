@@ -10,7 +10,8 @@
 	"importPaths": ["source"],
 	"stringImportPaths": ["views"],
 	"dependencies": {
-		"vibe-d": "~>0.10.7"
+		"vibe-d": "~>0.10.7",
+		"dxml": "~>0.4.5"
 	},
 	"buildRequirements": ["silenceDeprecations"],
 	"configurations": [

@@ -55,6 +55,22 @@ class DiagramUseCases : IManageDiagrams
 		return d;
 	}
 
+	Diagram importDiagram(string projectId, DiagramInput input, DiagramDocument document)
+	{
+		requireProject(projectId);
+		document.validate();
+		Diagram d;
+		d.id = newId();
+		d.projectId = projectId;
+		d.createdAt = nowIso();
+		d.document = document;
+		apply(d, input);
+		repos.diagrams.save(d);
+		touchProject(projectId);
+		events.emit("imported", "diagram", d.id, d.name);
+		return d;
+	}
+
 	Diagram updateDiagram(string id, DiagramInput input)
 	{
 		auto d = getDiagram(id);
