@@ -18,6 +18,7 @@ enum ArrowHead : string
 	circle = "circle",
 	triangle = "triangle", // hollow triangle (UML generalization)
 	diamondOpen = "diamondOpen", // hollow diamond (UML aggregation)
+	dot = "dot", // filled circle (ArchiMate assignment)
 	// entity-relationship (crow's foot) notation
 	erOne = "erOne", // |
 	erMandOne = "erMandOne", // ||  exactly one

@@ -254,6 +254,7 @@ private static immutable string[3][] entries = [
 	["ed.arrowOpen", "Offen", "Open"],
 	["ed.arrowDiamond", "Raute", "Diamond"],
 	["ed.arrowCircle", "Kreis", "Circle"],
+	["ed.arrowDot", "Punkt", "Dot"],
 	["ed.arrowTriangle", "Dreieck (hohl)", "Triangle (hollow)"],
 	["ed.arrowDiamondOpen", "Raute (hohl)", "Diamond (hollow)"],
 	["ed.arrowEr", "ER (Krähenfuß)", "ER (crow's foot)"],

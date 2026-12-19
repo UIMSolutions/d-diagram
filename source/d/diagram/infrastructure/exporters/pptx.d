@@ -336,7 +336,7 @@ private string arrowEnd(string tag, ArrowHead h) @safe
 	case ArrowHead.arrow: return format(`<a:%s type="triangle" w="med" len="med"/>`, tag);
 	case ArrowHead.open: return format(`<a:%s type="arrow" w="med" len="med"/>`, tag);
 	case ArrowHead.diamond: return format(`<a:%s type="diamond" w="med" len="med"/>`, tag);
-	case ArrowHead.circle: return format(`<a:%s type="oval" w="med" len="med"/>`, tag);
+	case ArrowHead.circle, ArrowHead.dot: return format(`<a:%s type="oval" w="med" len="med"/>`, tag);
 	// PowerPoint has no hollow line ends
 	case ArrowHead.triangle: return format(`<a:%s type="triangle" w="med" len="med"/>`, tag);
 	case ArrowHead.diamondOpen: return format(`<a:%s type="diamond" w="med" len="med"/>`, tag);

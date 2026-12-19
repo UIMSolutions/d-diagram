@@ -127,7 +127,7 @@ Mögliche Werte:
 
 - `routing`: `straight`, `orthogonal`, `curved`
 - Pfeilspitzen: `none`, `arrow` (gefüllt), `open`, `triangle` (hohl), `diamond` (gefüllt),
-  `diamondOpen` (hohl), `circle`
+  `diamondOpen` (hohl), `circle`, `dot` (gefüllter Kreis)
 - Krähenfuß-Notation (ERD): `erOne` (eins), `erMandOne` (genau eins), `erMany` (viele),
   `erOneMany` (eins bis viele), `erZeroOne` (null oder eins), `erZeroMany` (null bis viele)
 
@@ -172,5 +172,5 @@ Beim Anlegen eines Diagramms erscheinen die Vorlagen aktivierter Plugins unter i
 - PowerPoint kennt keine hohlen Pfeilspitzen und keine Strichelung einzelner Pfade. Pfade mit
   `fill: "stroke"` werden dort abgedunkelt statt in Linienfarbe gefüllt. Visio füllt sie mit der Füllfarbe.
 
-Mitgeliefert sind `uml`, `bpmn`, `erd`, `c4`, `venn`, `mindmap` und `ishikawa` (Ordner `plugins/`). Sie
+Mitgeliefert sind `uml`, `bpmn`, `erd`, `c4`, `archimate`, `venn`, `mindmap` und `ishikawa` (Ordner `plugins/`). Sie
 sind vollständige Beispiele für das Format.

@@ -51,11 +51,12 @@ private string markerDef(ArrowHead h, string color, bool start) @safe
 	case ArrowHead.open: shape = format(`<path d="M0 0L10 5L0 10" fill="none" stroke="%s" stroke-width="1.5"/>`, color); break;
 	case ArrowHead.diamond: shape = format(`<path d="M0 5L5 0L10 5L5 10Z" fill="%s"/>`, color); break;
 	case ArrowHead.circle: shape = format(`<circle cx="5" cy="5" r="4" fill="#ffffff" stroke="%s" stroke-width="1.5"/>`, color); break;
+	case ArrowHead.dot: shape = format(`<circle cx="5" cy="5" r="3.5" fill="%s"/>`, color); break;
 	case ArrowHead.triangle: shape = format(`<path d="M1 1L10 5L1 9Z" fill="#ffffff" stroke="%s" stroke-width="1.2"/>`, color); break;
 	case ArrowHead.diamondOpen: shape = format(`<path d="M0.5 5L5 1L9.5 5L5 9Z" fill="#ffffff" stroke="%s" stroke-width="1.2"/>`, color); break;
 	}
 	return format(`<marker id="%s" viewBox="0 0 10 10" refX="%s" refY="5" markerWidth="9" markerHeight="9" orient="%s" markerUnits="userSpaceOnUse">%s</marker>`,
-			markerId(h, color, start), h == ArrowHead.circle ? "5" : h == ArrowHead.diamondOpen ? "9.5" : "9", start ? "auto-start-reverse" : "auto", shape);
+			markerId(h, color, start), h == ArrowHead.circle || h == ArrowHead.dot ? "5" : h == ArrowHead.diamondOpen ? "9.5" : "9", start ? "auto-start-reverse" : "auto", shape);
 }
 
 /// Greedy word wrap with an average glyph width (same heuristic as editor.js).

@@ -496,7 +496,9 @@ private ArrowHead arrow(string v, bool hollow = false)
 	case "ERoneToMany": return ArrowHead.erOneMany;
 	case "ERzeroToOne": return ArrowHead.erZeroOne;
 	case "ERzeroToMany": return ArrowHead.erZeroMany;
-	case "oval", "circle", "circlePlus":
+	case "oval":
+		return hollow ? ArrowHead.circle : ArrowHead.dot;
+	case "circle", "circlePlus":
 		return ArrowHead.circle;
 	default:
 		return ArrowHead.arrow; // classic, block, blockThin, …

@@ -188,6 +188,7 @@ html(lang=ctx.lang)
 									option(value="open") #{ctx.t("ed.arrowOpen")}
 									option(value="diamond") #{ctx.t("ed.arrowDiamond")}
 									option(value="circle") #{ctx.t("ed.arrowCircle")}
+									option(value="dot") #{ctx.t("ed.arrowDot")}
 									option(value="triangle") #{ctx.t("ed.arrowTriangle")}
 									option(value="diamondOpen") #{ctx.t("ed.arrowDiamondOpen")}
 									optgroup(label=ctx.t("ed.arrowEr"))

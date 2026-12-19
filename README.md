@@ -41,8 +41,8 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
 - **Diagrammarten als Plugins** (`/plugins`): mitgeliefert sind UML (Klassen-, Anwendungsfall-,
   Aktivitäts-, Zustands-, Sequenz-, Komponenten- und Verteilungsdiagramme), BPMN 2.0,
   Entity-Relationship (Krähenfuß- und Chen-Notation), C4-Modell (Systemkontext, Container,
-  Komponenten), Venn-Diagramm, Mindmap und Ishikawa (Fischgräte). Eigene Plugins
-  werden als JSON-Datei hochgeladen und lassen sich aktivieren, deaktivieren, aktualisieren und
+  Komponenten), ArchiMate 3.2 (alle Schichten, Motivation, Migration), Venn-Diagramm, Mindmap
+  und Ishikawa (Fischgräte). Eigene Plugins werden als JSON-Datei hochgeladen und lassen sich aktivieren, deaktivieren, aktualisieren und
   deinstallieren. Ein Plugin beschreibt Formen (Pfade mit Formeln, Textbereich, Format), Verbinder-Stile,
   Palettengruppen und Beispielvorlagen; Format in [docs/plugins.md](docs/plugins.md)
 - **Übersicht** mit Kennzahlen, letzten Diagrammen, Status und Aktivitäten
@@ -99,7 +99,7 @@ source/uim/diagramm/
 ├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http
 │                    (Middleware, statische Dateien, Health, Fehlerseiten), cli, webview (Desktop)
 └── bootstrap.d      Composition Root
-plugins/             Mitgelieferte Diagrammarten (UML, BPMN, ERD, C4, Venn, Mindmap, Ishikawa)
+plugins/             Mitgelieferte Diagrammarten (UML, BPMN, ERD, C4, ArchiMate, Venn, Mindmap, Ishikawa)
 views/               Diet-Templates (Seiten, htmx-Partials, Editor, Hilfe de/en)
 public/              CSS, JS (app.js, editor.js), Bilder, vendor (tabler, icons, htmx)
 ```

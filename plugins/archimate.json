@@ -1,0 +1,3605 @@
+{
+	"format": "d-diagram-plugin/1",
+	"id": "archimate",
+	"version": "1.0.0",
+	"name": {
+		"de": "ArchiMate",
+		"en": "ArchiMate"
+	},
+	"description": {
+		"de": "Unternehmensarchitektur nach ArchiMate 3.2: Strategie, Geschäft, Anwendung, Technologie, Motivation sowie Implementierung und Migration.",
+		"en": "Enterprise architecture with ArchiMate 3.2: strategy, business, application, technology, motivation, implementation and migration."
+	},
+	"author": "D-Diagram",
+	"license": "Apache-2.0",
+	"icon": "stack-2",
+	"groups": [
+		{
+			"id": "relationships",
+			"name": {
+				"de": "Beziehungen und Sonstiges",
+				"en": "Relationships and other"
+			},
+			"shapes": [
+				"location",
+				"grouping",
+				"junction",
+				"or-junction"
+			],
+			"connectors": [
+				"composition",
+				"aggregation",
+				"assignment",
+				"realization",
+				"serving",
+				"access",
+				"influence",
+				"triggering",
+				"flow",
+				"specialization",
+				"association"
+			]
+		},
+		{
+			"id": "strategy",
+			"name": {
+				"de": "Strategie",
+				"en": "Strategy"
+			},
+			"shapes": [
+				"resource",
+				"capability",
+				"value-stream",
+				"course-of-action"
+			],
+			"connectors": []
+		},
+		{
+			"id": "business",
+			"name": {
+				"de": "Geschäftsschicht",
+				"en": "Business layer"
+			},
+			"shapes": [
+				"business-actor",
+				"business-role",
+				"business-collaboration",
+				"business-interface",
+				"business-process",
+				"business-function",
+				"business-interaction",
+				"business-event",
+				"business-service",
+				"business-object",
+				"contract",
+				"representation",
+				"product"
+			],
+			"connectors": []
+		},
+		{
+			"id": "application",
+			"name": {
+				"de": "Anwendungsschicht",
+				"en": "Application layer"
+			},
+			"shapes": [
+				"application-component",
+				"application-collaboration",
+				"application-interface",
+				"application-process",
+				"application-function",
+				"application-interaction",
+				"application-event",
+				"application-service",
+				"data-object"
+			],
+			"connectors": []
+		},
+		{
+			"id": "technology",
+			"name": {
+				"de": "Technologieschicht",
+				"en": "Technology layer"
+			},
+			"shapes": [
+				"node",
+				"device",
+				"system-software",
+				"technology-collaboration",
+				"technology-interface",
+				"technology-process",
+				"technology-function",
+				"technology-interaction",
+				"technology-event",
+				"technology-service",
+				"communication-network",
+				"path",
+				"artifact"
+			],
+			"connectors": []
+		},
+		{
+			"id": "physical",
+			"name": {
+				"de": "Physische Elemente",
+				"en": "Physical elements"
+			},
+			"shapes": [
+				"equipment",
+				"facility",
+				"distribution-network",
+				"material"
+			],
+			"connectors": []
+		},
+		{
+			"id": "motivation",
+			"name": {
+				"de": "Motivation",
+				"en": "Motivation"
+			},
+			"shapes": [
+				"stakeholder",
+				"driver",
+				"assessment",
+				"goal",
+				"outcome",
+				"principle",
+				"requirement",
+				"constraint",
+				"meaning",
+				"value"
+			],
+			"connectors": []
+		},
+		{
+			"id": "implementation",
+			"name": {
+				"de": "Implementierung und Migration",
+				"en": "Implementation and migration"
+			},
+			"shapes": [
+				"work-package",
+				"deliverable",
+				"implementation-event",
+				"plateau",
+				"gap"
+			],
+			"connectors": []
+		}
+	],
+	"shapes": [
+		{
+			"id": "resource",
+			"name": {
+				"de": "Ressource",
+				"en": "Resource"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "R w-21 8 13 9 2",
+					"fill": true
+				},
+				{
+					"d": "R w-8 10.5 2.5 4 0",
+					"fill": true
+				},
+				{
+					"d": "M w-17.5 10.5 V 14.5 M w-14.5 10.5 V 14.5 M w-11.5 10.5 V 14.5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#f5deaa",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Ressource",
+				"en": "Resource"
+			}
+		},
+		{
+			"id": "capability",
+			"name": {
+				"de": "Fähigkeit",
+				"en": "Capability"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 19 V 15 H w-16 V 10 H w-11 V 5 H w-6 V 19 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-16 15 H w-6 M w-11 10 H w-6 M w-16 15 V 19 M w-11 10 V 19",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#f5deaa",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Fähigkeit",
+				"en": "Capability"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "value-stream",
+			"name": {
+				"de": "Wertstrom",
+				"en": "Value stream"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 7 H w-10 L w-5 12 L w-10 17 H w-21 L w-16 12 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#f5deaa",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Wertstrom",
+				"en": "Value stream"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "course-of-action",
+			"name": {
+				"de": "Vorgehensweise",
+				"en": "Course of action"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "E w-11 11 5 5",
+					"fill": true
+				},
+				{
+					"d": "E w-11 11 2 2",
+					"fill": "stroke"
+				},
+				{
+					"d": "M w-21 19 C w-20 14 w-18 13 w-15 14",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#f5deaa",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Vorgehensweise",
+				"en": "Course of action"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-actor",
+			"name": {
+				"de": "Geschäftsakteur",
+				"en": "Business actor"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-13 7.5 2.5 2.5",
+					"fill": true
+				},
+				{
+					"d": "M w-13 10 V 15 M w-18 12 H w-8 M w-13 15 L w-17 19.5 M w-13 15 L w-9 19.5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsakteur",
+				"en": "Business actor"
+			}
+		},
+		{
+			"id": "business-role",
+			"name": {
+				"de": "Geschäftsrolle",
+				"en": "Business role"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-16 7 H w-9 C w-3 7 w-3 17 w-9 17 H w-16 C w-22 17 w-22 7 w-16 7 Z",
+					"fill": true
+				},
+				{
+					"d": "E w-9 12 2.7 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsrolle",
+				"en": "Business role"
+			}
+		},
+		{
+			"id": "business-collaboration",
+			"name": {
+				"de": "Geschäftskollaboration",
+				"en": "Business collaboration"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-15.5 12 5 5",
+					"fill": false
+				},
+				{
+					"d": "E w-10.5 12 5 5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftskollaboration",
+				"en": "Business collaboration"
+			}
+		},
+		{
+			"id": "business-interface",
+			"name": {
+				"de": "Geschäftsschnittstelle",
+				"en": "Business interface"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-10 12 4.5 4.5",
+					"fill": true
+				},
+				{
+					"d": "M w-21 12 H w-14.5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsschnittstelle",
+				"en": "Business interface"
+			}
+		},
+		{
+			"id": "business-process",
+			"name": {
+				"de": "Geschäftsprozess",
+				"en": "Business process"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 9.5 H w-12 V 6 L w-5 12 L w-12 18 V 14.5 H w-21 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsprozess",
+				"en": "Business process"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-function",
+			"name": {
+				"de": "Geschäftsfunktion",
+				"en": "Business function"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-19 9 L w-13 5 L w-7 9 V 19 L w-13 15 L w-19 19 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsfunktion",
+				"en": "Business function"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-interaction",
+			"name": {
+				"de": "Geschäftsinteraktion",
+				"en": "Business interaction"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-14 6 C w-22 6 w-22 18 w-14 18 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-12 6 C w-4 6 w-4 18 w-12 18 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsinteraktion",
+				"en": "Business interaction"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-event",
+			"name": {
+				"de": "Geschäftsereignis",
+				"en": "Business event"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 7 H w-10 C w-4 7 w-4 17 w-10 17 H w-21 C w-18 14 w-18 10 w-21 7 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsereignis",
+				"en": "Business event"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-service",
+			"name": {
+				"de": "Geschäftsservice",
+				"en": "Business service"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "R w-21 7 16 10 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsservice",
+				"en": "Business service"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "business-object",
+			"name": {
+				"de": "Geschäftsobjekt",
+				"en": "Business object"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 14 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 16,
+				"w": "w-10",
+				"h": "h-20"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Geschäftsobjekt",
+				"en": "Business object"
+			}
+		},
+		{
+			"id": "contract",
+			"name": {
+				"de": "Vertrag",
+				"en": "Contract"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 14 H w",
+					"fill": false
+				},
+				{
+					"d": "M 0 h-14 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 16,
+				"w": "w-10",
+				"h": "h-20"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Vertrag",
+				"en": "Contract"
+			}
+		},
+		{
+			"id": "representation",
+			"name": {
+				"de": "Repräsentation",
+				"en": "Representation"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 0 0 H w V h-8 Q w*0.75 h-16 w/2 h-8 Q w/4 h 0 h-8 Z",
+				{
+					"d": "M 0 14 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 16,
+				"w": "w-10",
+				"h": "h-24"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Repräsentation",
+				"en": "Representation"
+			}
+		},
+		{
+			"id": "product",
+			"name": {
+				"de": "Produkt",
+				"en": "Product"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 14 H w*0.45 V 0",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 16,
+				"w": "w-10",
+				"h": "h-20"
+			},
+			"style": {
+				"fill": "#ffffb5",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Produkt",
+				"en": "Product"
+			}
+		},
+		{
+			"id": "application-component",
+			"name": {
+				"de": "Anwendungskomponente",
+				"en": "Application component"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "R w-17 5 12 14 0",
+					"fill": true
+				},
+				{
+					"d": "R w-20 8 7 3 0",
+					"fill": true
+				},
+				{
+					"d": "R w-20 13 7 3 0",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungskomponente",
+				"en": "Application component"
+			}
+		},
+		{
+			"id": "application-collaboration",
+			"name": {
+				"de": "Anwendungskollaboration",
+				"en": "Application collaboration"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-15.5 12 5 5",
+					"fill": false
+				},
+				{
+					"d": "E w-10.5 12 5 5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungs-\nkollaboration",
+				"en": "Application collaboration"
+			}
+		},
+		{
+			"id": "application-interface",
+			"name": {
+				"de": "Anwendungsschnittstelle",
+				"en": "Application interface"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-10 12 4.5 4.5",
+					"fill": true
+				},
+				{
+					"d": "M w-21 12 H w-14.5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungs-\nschnittstelle",
+				"en": "Application interface"
+			}
+		},
+		{
+			"id": "application-process",
+			"name": {
+				"de": "Anwendungsprozess",
+				"en": "Application process"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 9.5 H w-12 V 6 L w-5 12 L w-12 18 V 14.5 H w-21 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungsprozess",
+				"en": "Application process"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "application-function",
+			"name": {
+				"de": "Anwendungsfunktion",
+				"en": "Application function"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-19 9 L w-13 5 L w-7 9 V 19 L w-13 15 L w-19 19 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungsfunktion",
+				"en": "Application function"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "application-interaction",
+			"name": {
+				"de": "Anwendungsinteraktion",
+				"en": "Application interaction"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-14 6 C w-22 6 w-22 18 w-14 18 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-12 6 C w-4 6 w-4 18 w-12 18 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungsinteraktion",
+				"en": "Application interaction"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "application-event",
+			"name": {
+				"de": "Anwendungsereignis",
+				"en": "Application event"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 7 H w-10 C w-4 7 w-4 17 w-10 17 H w-21 C w-18 14 w-18 10 w-21 7 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungsereignis",
+				"en": "Application event"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "application-service",
+			"name": {
+				"de": "Anwendungsservice",
+				"en": "Application service"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "R w-21 7 16 10 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anwendungsservice",
+				"en": "Application service"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "data-object",
+			"name": {
+				"de": "Datenobjekt",
+				"en": "Data object"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M 0 14 H w",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 16,
+				"w": "w-10",
+				"h": "h-20"
+			},
+			"style": {
+				"fill": "#b5ffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Datenobjekt",
+				"en": "Data object"
+			}
+		},
+		{
+			"id": "node",
+			"name": {
+				"de": "Knoten",
+				"en": "Node"
+			},
+			"size": [
+				180,
+				80
+			],
+			"paths": [
+				"M 0 10 L 10 0 H w V h-10 L w-10 h H 0 Z",
+				{
+					"d": "M 0 10 H w-10 L w 0 M w-10 10 V h",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 6,
+				"y": 14,
+				"w": "w-22",
+				"h": "h-18"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Knoten",
+				"en": "Node"
+			}
+		},
+		{
+			"id": "device",
+			"name": {
+				"de": "Gerät",
+				"en": "Device"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "R w-21 5 16 10 2",
+					"fill": true
+				},
+				{
+					"d": "M w-18 15 L w-21 19 H w-5 L w-8 15",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Gerät",
+				"en": "Device"
+			}
+		},
+		{
+			"id": "system-software",
+			"name": {
+				"de": "Systemsoftware",
+				"en": "System software"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-11.5 10.5 5.5 5.5",
+					"fill": true
+				},
+				{
+					"d": "E w-14.5 13.5 5.5 5.5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Systemsoftware",
+				"en": "System software"
+			}
+		},
+		{
+			"id": "technology-collaboration",
+			"name": {
+				"de": "Technologiekollaboration",
+				"en": "Technology collaboration"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-15.5 12 5 5",
+					"fill": false
+				},
+				{
+					"d": "E w-10.5 12 5 5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologie-\nkollaboration",
+				"en": "Technology collaboration"
+			}
+		},
+		{
+			"id": "technology-interface",
+			"name": {
+				"de": "Technologieschnittstelle",
+				"en": "Technology interface"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-10 12 4.5 4.5",
+					"fill": true
+				},
+				{
+					"d": "M w-21 12 H w-14.5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologie-\nschnittstelle",
+				"en": "Technology interface"
+			}
+		},
+		{
+			"id": "technology-process",
+			"name": {
+				"de": "Technologieprozess",
+				"en": "Technology process"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 9.5 H w-12 V 6 L w-5 12 L w-12 18 V 14.5 H w-21 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologieprozess",
+				"en": "Technology process"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "technology-function",
+			"name": {
+				"de": "Technologiefunktion",
+				"en": "Technology function"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-19 9 L w-13 5 L w-7 9 V 19 L w-13 15 L w-19 19 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologiefunktion",
+				"en": "Technology function"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "technology-interaction",
+			"name": {
+				"de": "Technologieinteraktion",
+				"en": "Technology interaction"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-14 6 C w-22 6 w-22 18 w-14 18 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-12 6 C w-4 6 w-4 18 w-12 18 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologieinteraktion",
+				"en": "Technology interaction"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "technology-event",
+			"name": {
+				"de": "Technologieereignis",
+				"en": "Technology event"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 7 H w-10 C w-4 7 w-4 17 w-10 17 H w-21 C w-18 14 w-18 10 w-21 7 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologieereignis",
+				"en": "Technology event"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "technology-service",
+			"name": {
+				"de": "Technologieservice",
+				"en": "Technology service"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "R w-21 7 16 10 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Technologieservice",
+				"en": "Technology service"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "communication-network",
+			"name": {
+				"de": "Kommunikationsnetz",
+				"en": "Communication network"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-17 7 H w-5 L w-9 17 H w-21 Z",
+					"fill": false
+				},
+				{
+					"d": "E w-17 7 1.6 1.6",
+					"fill": "stroke"
+				},
+				{
+					"d": "E w-5 7 1.6 1.6",
+					"fill": "stroke"
+				},
+				{
+					"d": "E w-9 17 1.6 1.6",
+					"fill": "stroke"
+				},
+				{
+					"d": "E w-21 17 1.6 1.6",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Kommunikationsnetz",
+				"en": "Communication network"
+			}
+		},
+		{
+			"id": "path",
+			"name": {
+				"de": "Pfad",
+				"en": "Path"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-20 12 H w-6",
+					"fill": false,
+					"dashed": true
+				},
+				{
+					"d": "M w-17 8 L w-21 12 L w-17 16 M w-9 8 L w-5 12 L w-9 16",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Pfad",
+				"en": "Path"
+			}
+		},
+		{
+			"id": "artifact",
+			"name": {
+				"de": "Artefakt",
+				"en": "Artifact"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-19 5 H w-11 L w-7 9 V 19 H w-19 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-11 5 V 9 H w-7",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Artefakt",
+				"en": "Artifact"
+			}
+		},
+		{
+			"id": "equipment",
+			"name": {
+				"de": "Ausrüstung",
+				"en": "Equipment"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-15 14 4.5 4.5",
+					"fill": true
+				},
+				{
+					"d": "E w-15 14 1.5 1.5",
+					"fill": false
+				},
+				{
+					"d": "E w-8.5 8.5 3.2 3.2",
+					"fill": true
+				},
+				{
+					"d": "E w-8.5 8.5 1 1",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Ausrüstung",
+				"en": "Equipment"
+			}
+		},
+		{
+			"id": "facility",
+			"name": {
+				"de": "Einrichtung",
+				"en": "Facility"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-21 19 V 5 H w-18 V 13 L w-13 9 V 13 L w-8 9 V 13 L w-5 9 V 19 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Einrichtung",
+				"en": "Facility"
+			}
+		},
+		{
+			"id": "distribution-network",
+			"name": {
+				"de": "Verteilungsnetz",
+				"en": "Distribution network"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-18 7 L w-21 12 L w-18 17 M w-8 7 L w-5 12 L w-8 17 M w-20 10 H w-6 M w-20 14 H w-6",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Verteilungsnetz",
+				"en": "Distribution network"
+			}
+		},
+		{
+			"id": "material",
+			"name": {
+				"de": "Material",
+				"en": "Material"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-17 5 H w-9 L w-5 12 L w-9 19 H w-17 L w-21 12 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-16 7.5 H w-10 M w-8 10 L w-7 12 M w-18 14 L w-19 12",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#c9e7b7",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Material",
+				"en": "Material"
+			}
+		},
+		{
+			"id": "stakeholder",
+			"name": {
+				"de": "Stakeholder",
+				"en": "Stakeholder"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "M w-16 7 H w-9 C w-3 7 w-3 17 w-9 17 H w-16 C w-22 17 w-22 7 w-16 7 Z",
+					"fill": true
+				},
+				{
+					"d": "E w-9 12 2.7 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Stakeholder",
+				"en": "Stakeholder"
+			}
+		},
+		{
+			"id": "driver",
+			"name": {
+				"de": "Treiber",
+				"en": "Driver"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "E w-14 12 5.5 5.5",
+					"fill": true
+				},
+				{
+					"d": "M w-14 5 V 19 M w-21 12 H w-7 M w-19 7 L w-9 17 M w-9 7 L w-19 17",
+					"fill": false
+				},
+				{
+					"d": "E w-14 12 2 2",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Treiber",
+				"en": "Driver"
+			}
+		},
+		{
+			"id": "assessment",
+			"name": {
+				"de": "Bewertung",
+				"en": "Assessment"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "E w-11 10 4.5 4.5",
+					"fill": true
+				},
+				{
+					"d": "M w-14.2 13.2 L w-20 19",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Bewertung",
+				"en": "Assessment"
+			}
+		},
+		{
+			"id": "goal",
+			"name": {
+				"de": "Ziel",
+				"en": "Goal"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "E w-14 12 6.5 6.5",
+					"fill": true
+				},
+				{
+					"d": "E w-14 12 4 4",
+					"fill": true
+				},
+				{
+					"d": "E w-14 12 1.5 1.5",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Ziel",
+				"en": "Goal"
+			}
+		},
+		{
+			"id": "outcome",
+			"name": {
+				"de": "Ergebnis",
+				"en": "Outcome"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "E w-14 13 5.5 5.5",
+					"fill": true
+				},
+				{
+					"d": "E w-14 13 3 3",
+					"fill": true
+				},
+				{
+					"d": "E w-14 13 1 1",
+					"fill": "stroke"
+				},
+				{
+					"d": "M w-14 13 L w-6 5 M w-10 5 H w-6 V 9",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Ergebnis",
+				"en": "Outcome"
+			}
+		},
+		{
+			"id": "principle",
+			"name": {
+				"de": "Prinzip",
+				"en": "Principle"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "R w-19 5 12 14 1",
+					"fill": true
+				},
+				{
+					"d": "M w-13 8 V 13.5",
+					"fill": false
+				},
+				{
+					"d": "E w-13 16 1 1",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Prinzip",
+				"en": "Principle"
+			}
+		},
+		{
+			"id": "requirement",
+			"name": {
+				"de": "Anforderung",
+				"en": "Requirement"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "M w-17 7 H w-5 L w-9 17 H w-21 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Anforderung",
+				"en": "Requirement"
+			}
+		},
+		{
+			"id": "constraint",
+			"name": {
+				"de": "Einschränkung",
+				"en": "Constraint"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "M w-17 7 H w-5 L w-9 17 H w-21 Z",
+					"fill": true
+				},
+				{
+					"d": "M w-13 7 L w-17 17",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Einschränkung",
+				"en": "Constraint"
+			}
+		},
+		{
+			"id": "meaning",
+			"name": {
+				"de": "Bedeutung",
+				"en": "Meaning"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "M w-17 17 C w-21 17 w-21 11 w-17 11 C w-17 6 w-10 6 w-9 9 C w-5 8 w-3 14 w-7 16 C w-8 18 w-15 19 w-17 17 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Bedeutung",
+				"en": "Meaning"
+			}
+		},
+		{
+			"id": "value",
+			"name": {
+				"de": "Wert",
+				"en": "Value"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 9 0 H w-9 L w 9 V h-9 L w-9 h H 9 L 0 h-9 V 9 Z",
+				{
+					"d": "E w-13 12 8 5",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ccccff",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Wert",
+				"en": "Value"
+			}
+		},
+		{
+			"id": "work-package",
+			"name": {
+				"de": "Arbeitspaket",
+				"en": "Work package"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-8 12 C w-8 20 w-20 20 w-20 12 C w-20 6 w-13 5 w-10 8",
+					"fill": false
+				},
+				{
+					"d": "M w-13 8 H w-10 V 5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffe0e0",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Arbeitspaket",
+				"en": "Work package"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "deliverable",
+			"name": {
+				"de": "Liefergegenstand",
+				"en": "Deliverable"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"M 0 0 H w V h-8 Q w*0.75 h-16 w/2 h-8 Q w/4 h 0 h-8 Z"
+			],
+			"text": {
+				"x": 5,
+				"y": 4,
+				"w": "w-10",
+				"h": "h-24"
+			},
+			"style": {
+				"fill": "#ffe0e0",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Liefergegenstand",
+				"en": "Deliverable"
+			}
+		},
+		{
+			"id": "implementation-event",
+			"name": {
+				"de": "Implementierungsereignis",
+				"en": "Implementation event"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 10",
+				{
+					"d": "M w-21 7 H w-10 C w-4 7 w-4 17 w-10 17 H w-21 C w-18 14 w-18 10 w-21 7 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#ffe0e0",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Implementierungs-\nereignis",
+				"en": "Implementation event"
+			},
+			"base": "rounded"
+		},
+		{
+			"id": "plateau",
+			"name": {
+				"de": "Plateau",
+				"en": "Plateau"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-17 7 H w-5 M w-19 12 H w-7 M w-21 17 H w-9",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#e0ffe0",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Plateau",
+				"en": "Plateau"
+			}
+		},
+		{
+			"id": "gap",
+			"name": {
+				"de": "Lücke",
+				"en": "Gap"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "E w-13 12 6 6",
+					"fill": true
+				},
+				{
+					"d": "M w-21 10 H w-5 M w-21 14 H w-5",
+					"fill": false
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#e0ffe0",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Lücke",
+				"en": "Gap"
+			}
+		},
+		{
+			"id": "location",
+			"name": {
+				"de": "Standort",
+				"en": "Location"
+			},
+			"size": [
+				170,
+				70
+			],
+			"paths": [
+				"R 0 0 w h 0",
+				{
+					"d": "M w-13 19 L w-17.5 13 C w-20 9 w-17 5 w-13 5 C w-9 5 w-6 9 w-8.5 13 Z",
+					"fill": true
+				}
+			],
+			"text": {
+				"x": 5,
+				"y": 18,
+				"w": "w-10",
+				"h": "h-22"
+			},
+			"style": {
+				"fill": "#fbb875",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12
+			},
+			"label": {
+				"de": "Standort",
+				"en": "Location"
+			}
+		},
+		{
+			"id": "grouping",
+			"name": {
+				"de": "Gruppierung",
+				"en": "Grouping"
+			},
+			"size": [
+				420,
+				240
+			],
+			"paths": [
+				{
+					"d": "M 0 24 V h H w V 24 Z",
+					"dashed": true
+				},
+				{
+					"d": "M 0 24 V 0 H min(w*0.5,180) V 24",
+					"fill": false,
+					"dashed": true
+				}
+			],
+			"text": {
+				"x": 6,
+				"y": 2,
+				"w": "min(w*0.5,180)-12",
+				"h": 20,
+				"align": "left"
+			},
+			"style": {
+				"fill": "none",
+				"stroke": "#333333",
+				"strokeWidth": 1.2,
+				"fontSize": 12,
+				"bold": true
+			},
+			"label": {
+				"de": "Gruppierung",
+				"en": "Grouping"
+			}
+		},
+		{
+			"id": "junction",
+			"name": {
+				"de": "Verbindungspunkt (Und)",
+				"en": "Junction (and)"
+			},
+			"base": "ellipse",
+			"size": [
+				16,
+				16
+			],
+			"paths": [
+				{
+					"d": "E w/2 h/2 w/2 h/2",
+					"fill": "stroke"
+				}
+			],
+			"text": {
+				"y": "h+2",
+				"h": 18
+			},
+			"style": {
+				"stroke": "#333333"
+			}
+		},
+		{
+			"id": "or-junction",
+			"name": {
+				"de": "Verbindungspunkt (Oder)",
+				"en": "Junction (or)"
+			},
+			"base": "ellipse",
+			"size": [
+				16,
+				16
+			],
+			"paths": [
+				"E w/2 h/2 w/2 h/2"
+			],
+			"text": {
+				"y": "h+2",
+				"h": 18
+			},
+			"style": {
+				"fill": "#ffffff",
+				"stroke": "#333333",
+				"strokeWidth": 1.5
+			}
+		}
+	],
+	"connectors": [
+		{
+			"id": "composition",
+			"name": {
+				"de": "Komposition",
+				"en": "Composition"
+			},
+			"strokeWidth": 1.2,
+			"startArrow": "diamond",
+			"endArrow": "none"
+		},
+		{
+			"id": "aggregation",
+			"name": {
+				"de": "Aggregation",
+				"en": "Aggregation"
+			},
+			"strokeWidth": 1.2,
+			"startArrow": "diamondOpen",
+			"endArrow": "none"
+		},
+		{
+			"id": "assignment",
+			"name": {
+				"de": "Zuweisung",
+				"en": "Assignment"
+			},
+			"strokeWidth": 1.2,
+			"startArrow": "dot",
+			"endArrow": "arrow"
+		},
+		{
+			"id": "realization",
+			"name": {
+				"de": "Realisierung",
+				"en": "Realization"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "triangle",
+			"dashed": true
+		},
+		{
+			"id": "serving",
+			"name": {
+				"de": "Bedienung",
+				"en": "Serving"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "open"
+		},
+		{
+			"id": "access",
+			"name": {
+				"de": "Zugriff",
+				"en": "Access"
+			},
+			"strokeWidth": 1,
+			"endArrow": "open",
+			"dashed": true
+		},
+		{
+			"id": "influence",
+			"name": {
+				"de": "Einfluss",
+				"en": "Influence"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "open",
+			"dashed": true,
+			"label": {
+				"de": "+",
+				"en": "+"
+			}
+		},
+		{
+			"id": "triggering",
+			"name": {
+				"de": "Auslösung",
+				"en": "Triggering"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "arrow"
+		},
+		{
+			"id": "flow",
+			"name": {
+				"de": "Fluss",
+				"en": "Flow"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "arrow",
+			"dashed": true
+		},
+		{
+			"id": "specialization",
+			"name": {
+				"de": "Spezialisierung",
+				"en": "Specialization"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "triangle"
+		},
+		{
+			"id": "association",
+			"name": {
+				"de": "Assoziation",
+				"en": "Association"
+			},
+			"strokeWidth": 1.2,
+			"endArrow": "none"
+		}
+	],
+	"templates": [
+		{
+			"id": "layered",
+			"name": {
+				"de": "ArchiMate (Schichten)",
+				"en": "ArchiMate (layered view)"
+			},
+			"description": {
+				"de": "Geschäfts-, Anwendungs- und Technologieschicht",
+				"en": "Business, application and technology layer"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "gb",
+							"type": "grouping",
+							"x": 0,
+							"y": 0,
+							"text": "Geschäftsschicht",
+							"w": 920,
+							"h": 250
+						},
+						{
+							"id": "ga",
+							"type": "grouping",
+							"x": 0,
+							"y": 280,
+							"text": "Anwendungsschicht",
+							"w": 920,
+							"h": 250
+						},
+						{
+							"id": "gt",
+							"type": "grouping",
+							"x": 0,
+							"y": 560,
+							"text": "Technologieschicht",
+							"w": 920,
+							"h": 270
+						},
+						{
+							"id": "actor",
+							"type": "business-actor",
+							"x": 40,
+							"y": 50,
+							"text": "Kunde"
+						},
+						{
+							"id": "role",
+							"type": "business-role",
+							"x": 260,
+							"y": 50,
+							"text": "Besteller"
+						},
+						{
+							"id": "bsvc",
+							"type": "business-service",
+							"x": 480,
+							"y": 50,
+							"text": "Bestellabwicklung"
+						},
+						{
+							"id": "event",
+							"type": "business-event",
+							"x": 260,
+							"y": 160,
+							"text": "Bestellung eingegangen"
+						},
+						{
+							"id": "proc",
+							"type": "business-process",
+							"x": 480,
+							"y": 160,
+							"text": "Bestellung bearbeiten"
+						},
+						{
+							"id": "bobj",
+							"type": "business-object",
+							"x": 700,
+							"y": 160,
+							"text": "Bestellung"
+						},
+						{
+							"id": "asvc",
+							"type": "application-service",
+							"x": 480,
+							"y": 330,
+							"text": "Bestellverwaltung"
+						},
+						{
+							"id": "comp",
+							"type": "application-component",
+							"x": 480,
+							"y": 440,
+							"text": "Shopsystem"
+						},
+						{
+							"id": "data",
+							"type": "data-object",
+							"x": 700,
+							"y": 440,
+							"text": "Bestelldaten"
+						},
+						{
+							"id": "art",
+							"type": "artifact",
+							"x": 260,
+							"y": 610,
+							"text": "shop.jar"
+						},
+						{
+							"id": "tsvc",
+							"type": "technology-service",
+							"x": 480,
+							"y": 610,
+							"text": "Datenbankdienst"
+						},
+						{
+							"id": "node",
+							"type": "node",
+							"x": 255,
+							"y": 720,
+							"text": "Anwendungsserver"
+						},
+						{
+							"id": "sw",
+							"type": "system-software",
+							"x": 480,
+							"y": 725,
+							"text": "PostgreSQL"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "actor",
+							"targetId": "role",
+							"connector": "assignment"
+						},
+						{
+							"id": "r2",
+							"sourceId": "bsvc",
+							"targetId": "role",
+							"connector": "serving"
+						},
+						{
+							"id": "r3",
+							"sourceId": "proc",
+							"targetId": "bsvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r4",
+							"sourceId": "event",
+							"targetId": "proc",
+							"connector": "triggering"
+						},
+						{
+							"id": "r5",
+							"sourceId": "proc",
+							"targetId": "bobj",
+							"connector": "access"
+						},
+						{
+							"id": "r6",
+							"sourceId": "asvc",
+							"targetId": "proc",
+							"connector": "serving"
+						},
+						{
+							"id": "r7",
+							"sourceId": "comp",
+							"targetId": "asvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r8",
+							"sourceId": "comp",
+							"targetId": "data",
+							"connector": "access"
+						},
+						{
+							"id": "r9",
+							"sourceId": "data",
+							"targetId": "bobj",
+							"connector": "realization"
+						},
+						{
+							"id": "r10",
+							"sourceId": "tsvc",
+							"targetId": "comp",
+							"connector": "serving"
+						},
+						{
+							"id": "r11",
+							"sourceId": "sw",
+							"targetId": "tsvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r12",
+							"sourceId": "node",
+							"targetId": "sw",
+							"connector": "composition"
+						},
+						{
+							"id": "r13",
+							"sourceId": "node",
+							"targetId": "art",
+							"connector": "assignment"
+						},
+						{
+							"id": "r14",
+							"sourceId": "art",
+							"targetId": "comp",
+							"connector": "realization"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "gb",
+							"type": "grouping",
+							"x": 0,
+							"y": 0,
+							"text": "Business layer",
+							"w": 920,
+							"h": 250
+						},
+						{
+							"id": "ga",
+							"type": "grouping",
+							"x": 0,
+							"y": 280,
+							"text": "Application layer",
+							"w": 920,
+							"h": 250
+						},
+						{
+							"id": "gt",
+							"type": "grouping",
+							"x": 0,
+							"y": 560,
+							"text": "Technology layer",
+							"w": 920,
+							"h": 270
+						},
+						{
+							"id": "actor",
+							"type": "business-actor",
+							"x": 40,
+							"y": 50,
+							"text": "Customer"
+						},
+						{
+							"id": "role",
+							"type": "business-role",
+							"x": 260,
+							"y": 50,
+							"text": "Orderer"
+						},
+						{
+							"id": "bsvc",
+							"type": "business-service",
+							"x": 480,
+							"y": 50,
+							"text": "Order handling"
+						},
+						{
+							"id": "event",
+							"type": "business-event",
+							"x": 260,
+							"y": 160,
+							"text": "Order received"
+						},
+						{
+							"id": "proc",
+							"type": "business-process",
+							"x": 480,
+							"y": 160,
+							"text": "Process order"
+						},
+						{
+							"id": "bobj",
+							"type": "business-object",
+							"x": 700,
+							"y": 160,
+							"text": "Order"
+						},
+						{
+							"id": "asvc",
+							"type": "application-service",
+							"x": 480,
+							"y": 330,
+							"text": "Order management"
+						},
+						{
+							"id": "comp",
+							"type": "application-component",
+							"x": 480,
+							"y": 440,
+							"text": "Shop system"
+						},
+						{
+							"id": "data",
+							"type": "data-object",
+							"x": 700,
+							"y": 440,
+							"text": "Order data"
+						},
+						{
+							"id": "art",
+							"type": "artifact",
+							"x": 260,
+							"y": 610,
+							"text": "shop.jar"
+						},
+						{
+							"id": "tsvc",
+							"type": "technology-service",
+							"x": 480,
+							"y": 610,
+							"text": "Database service"
+						},
+						{
+							"id": "node",
+							"type": "node",
+							"x": 255,
+							"y": 720,
+							"text": "Application server"
+						},
+						{
+							"id": "sw",
+							"type": "system-software",
+							"x": 480,
+							"y": 725,
+							"text": "PostgreSQL"
+						}
+					],
+					"edges": [
+						{
+							"id": "r1",
+							"sourceId": "actor",
+							"targetId": "role",
+							"connector": "assignment"
+						},
+						{
+							"id": "r2",
+							"sourceId": "bsvc",
+							"targetId": "role",
+							"connector": "serving"
+						},
+						{
+							"id": "r3",
+							"sourceId": "proc",
+							"targetId": "bsvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r4",
+							"sourceId": "event",
+							"targetId": "proc",
+							"connector": "triggering"
+						},
+						{
+							"id": "r5",
+							"sourceId": "proc",
+							"targetId": "bobj",
+							"connector": "access"
+						},
+						{
+							"id": "r6",
+							"sourceId": "asvc",
+							"targetId": "proc",
+							"connector": "serving"
+						},
+						{
+							"id": "r7",
+							"sourceId": "comp",
+							"targetId": "asvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r8",
+							"sourceId": "comp",
+							"targetId": "data",
+							"connector": "access"
+						},
+						{
+							"id": "r9",
+							"sourceId": "data",
+							"targetId": "bobj",
+							"connector": "realization"
+						},
+						{
+							"id": "r10",
+							"sourceId": "tsvc",
+							"targetId": "comp",
+							"connector": "serving"
+						},
+						{
+							"id": "r11",
+							"sourceId": "sw",
+							"targetId": "tsvc",
+							"connector": "realization"
+						},
+						{
+							"id": "r12",
+							"sourceId": "node",
+							"targetId": "sw",
+							"connector": "composition"
+						},
+						{
+							"id": "r13",
+							"sourceId": "node",
+							"targetId": "art",
+							"connector": "assignment"
+						},
+						{
+							"id": "r14",
+							"sourceId": "art",
+							"targetId": "comp",
+							"connector": "realization"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "motivation",
+			"name": {
+				"de": "ArchiMate (Motivation)",
+				"en": "ArchiMate (motivation)"
+			},
+			"description": {
+				"de": "Stakeholder, Treiber, Ziele und Anforderungen",
+				"en": "Stakeholders, drivers, goals and requirements"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "sh",
+							"type": "stakeholder",
+							"x": 40,
+							"y": 40,
+							"text": "Vertriebsleitung"
+						},
+						{
+							"id": "dr",
+							"type": "driver",
+							"x": 260,
+							"y": 40,
+							"text": "Kundenzufriedenheit"
+						},
+						{
+							"id": "as",
+							"type": "assessment",
+							"x": 480,
+							"y": 40,
+							"text": "Lieferzeiten zu lang"
+						},
+						{
+							"id": "pr",
+							"type": "principle",
+							"x": 260,
+							"y": 180,
+							"text": "Automatisierung vor Handarbeit"
+						},
+						{
+							"id": "go",
+							"type": "goal",
+							"x": 480,
+							"y": 180,
+							"text": "Lieferzeit verkürzen"
+						},
+						{
+							"id": "va",
+							"type": "value",
+							"x": 700,
+							"y": 180,
+							"text": "Schnelle Lieferung"
+						},
+						{
+							"id": "oc",
+							"type": "outcome",
+							"x": 480,
+							"y": 320,
+							"text": "Lieferung in 24 Stunden"
+						},
+						{
+							"id": "rq",
+							"type": "requirement",
+							"x": 480,
+							"y": 460,
+							"text": "Automatische Lagerbuchung"
+						},
+						{
+							"id": "cn",
+							"type": "constraint",
+							"x": 700,
+							"y": 460,
+							"text": "Budget max. 200.000 €"
+						},
+						{
+							"id": "wp",
+							"type": "work-package",
+							"x": 40,
+							"y": 600,
+							"text": "Lagersystem einführen"
+						},
+						{
+							"id": "dl",
+							"type": "deliverable",
+							"x": 260,
+							"y": 600,
+							"text": "Lagersystem"
+						},
+						{
+							"id": "ac",
+							"type": "application-component",
+							"x": 480,
+							"y": 600,
+							"text": "Lagerverwaltung"
+						}
+					],
+					"edges": [
+						{
+							"id": "m1",
+							"sourceId": "sh",
+							"targetId": "dr",
+							"connector": "association"
+						},
+						{
+							"id": "m2",
+							"sourceId": "dr",
+							"targetId": "as",
+							"connector": "association"
+						},
+						{
+							"id": "m3",
+							"sourceId": "as",
+							"targetId": "go",
+							"connector": "influence",
+							"label": "+"
+						},
+						{
+							"id": "m4",
+							"sourceId": "pr",
+							"targetId": "go",
+							"connector": "influence",
+							"label": "+"
+						},
+						{
+							"id": "m5",
+							"sourceId": "go",
+							"targetId": "va",
+							"connector": "association"
+						},
+						{
+							"id": "m6",
+							"sourceId": "oc",
+							"targetId": "go",
+							"connector": "realization"
+						},
+						{
+							"id": "m7",
+							"sourceId": "rq",
+							"targetId": "oc",
+							"connector": "realization"
+						},
+						{
+							"id": "m8",
+							"sourceId": "cn",
+							"targetId": "rq",
+							"connector": "association"
+						},
+						{
+							"id": "m9",
+							"sourceId": "ac",
+							"targetId": "rq",
+							"connector": "realization"
+						},
+						{
+							"id": "m10",
+							"sourceId": "dl",
+							"targetId": "ac",
+							"connector": "realization"
+						},
+						{
+							"id": "m11",
+							"sourceId": "wp",
+							"targetId": "dl",
+							"connector": "realization"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "sh",
+							"type": "stakeholder",
+							"x": 40,
+							"y": 40,
+							"text": "Head of sales"
+						},
+						{
+							"id": "dr",
+							"type": "driver",
+							"x": 260,
+							"y": 40,
+							"text": "Customer satisfaction"
+						},
+						{
+							"id": "as",
+							"type": "assessment",
+							"x": 480,
+							"y": 40,
+							"text": "Delivery times too long"
+						},
+						{
+							"id": "pr",
+							"type": "principle",
+							"x": 260,
+							"y": 180,
+							"text": "Automation over manual work"
+						},
+						{
+							"id": "go",
+							"type": "goal",
+							"x": 480,
+							"y": 180,
+							"text": "Shorten delivery time"
+						},
+						{
+							"id": "va",
+							"type": "value",
+							"x": 700,
+							"y": 180,
+							"text": "Fast delivery"
+						},
+						{
+							"id": "oc",
+							"type": "outcome",
+							"x": 480,
+							"y": 320,
+							"text": "Delivery within 24 hours"
+						},
+						{
+							"id": "rq",
+							"type": "requirement",
+							"x": 480,
+							"y": 460,
+							"text": "Automatic stock booking"
+						},
+						{
+							"id": "cn",
+							"type": "constraint",
+							"x": 700,
+							"y": 460,
+							"text": "Budget max. €200,000"
+						},
+						{
+							"id": "wp",
+							"type": "work-package",
+							"x": 40,
+							"y": 600,
+							"text": "Introduce warehouse system"
+						},
+						{
+							"id": "dl",
+							"type": "deliverable",
+							"x": 260,
+							"y": 600,
+							"text": "Warehouse system"
+						},
+						{
+							"id": "ac",
+							"type": "application-component",
+							"x": 480,
+							"y": 600,
+							"text": "Warehouse management"
+						}
+					],
+					"edges": [
+						{
+							"id": "m1",
+							"sourceId": "sh",
+							"targetId": "dr",
+							"connector": "association"
+						},
+						{
+							"id": "m2",
+							"sourceId": "dr",
+							"targetId": "as",
+							"connector": "association"
+						},
+						{
+							"id": "m3",
+							"sourceId": "as",
+							"targetId": "go",
+							"connector": "influence",
+							"label": "+"
+						},
+						{
+							"id": "m4",
+							"sourceId": "pr",
+							"targetId": "go",
+							"connector": "influence",
+							"label": "+"
+						},
+						{
+							"id": "m5",
+							"sourceId": "go",
+							"targetId": "va",
+							"connector": "association"
+						},
+						{
+							"id": "m6",
+							"sourceId": "oc",
+							"targetId": "go",
+							"connector": "realization"
+						},
+						{
+							"id": "m7",
+							"sourceId": "rq",
+							"targetId": "oc",
+							"connector": "realization"
+						},
+						{
+							"id": "m8",
+							"sourceId": "cn",
+							"targetId": "rq",
+							"connector": "association"
+						},
+						{
+							"id": "m9",
+							"sourceId": "ac",
+							"targetId": "rq",
+							"connector": "realization"
+						},
+						{
+							"id": "m10",
+							"sourceId": "dl",
+							"targetId": "ac",
+							"connector": "realization"
+						},
+						{
+							"id": "m11",
+							"sourceId": "wp",
+							"targetId": "dl",
+							"connector": "realization"
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "migration",
+			"name": {
+				"de": "ArchiMate (Migration)",
+				"en": "ArchiMate (migration)"
+			},
+			"description": {
+				"de": "Plateaus, Lücken und Arbeitspakete",
+				"en": "Plateaus, gaps and work packages"
+			},
+			"document": {
+				"de": {
+					"shapes": [
+						{
+							"id": "p1",
+							"type": "plateau",
+							"x": 40,
+							"y": 60,
+							"text": "Ist-Architektur"
+						},
+						{
+							"id": "p2",
+							"type": "plateau",
+							"x": 360,
+							"y": 60,
+							"text": "Übergangsarchitektur"
+						},
+						{
+							"id": "p3",
+							"type": "plateau",
+							"x": 680,
+							"y": 60,
+							"text": "Ziel-Architektur"
+						},
+						{
+							"id": "g1",
+							"type": "gap",
+							"x": 200,
+							"y": 200,
+							"text": "Lücke: Lager"
+						},
+						{
+							"id": "g2",
+							"type": "gap",
+							"x": 520,
+							"y": 200,
+							"text": "Lücke: Versand"
+						},
+						{
+							"id": "w1",
+							"type": "work-package",
+							"x": 40,
+							"y": 340,
+							"text": "Lagersystem einführen"
+						},
+						{
+							"id": "w2",
+							"type": "work-package",
+							"x": 680,
+							"y": 340,
+							"text": "Versand automatisieren"
+						},
+						{
+							"id": "e1",
+							"type": "implementation-event",
+							"x": 360,
+							"y": 340,
+							"text": "Lager in Betrieb"
+						},
+						{
+							"id": "d1",
+							"type": "deliverable",
+							"x": 40,
+							"y": 480,
+							"text": "Lagersystem"
+						}
+					],
+					"edges": [
+						{
+							"id": "t1",
+							"sourceId": "p1",
+							"targetId": "p2",
+							"connector": "triggering"
+						},
+						{
+							"id": "t2",
+							"sourceId": "p2",
+							"targetId": "p3",
+							"connector": "triggering"
+						},
+						{
+							"id": "t3",
+							"sourceId": "g1",
+							"targetId": "p1",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t4",
+							"sourceId": "g1",
+							"targetId": "p2",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t5",
+							"sourceId": "g2",
+							"targetId": "p2",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t6",
+							"sourceId": "g2",
+							"targetId": "p3",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t7",
+							"sourceId": "w1",
+							"targetId": "e1",
+							"connector": "triggering"
+						},
+						{
+							"id": "t8",
+							"sourceId": "e1",
+							"targetId": "w2",
+							"connector": "triggering"
+						},
+						{
+							"id": "t9",
+							"sourceId": "w1",
+							"targetId": "d1",
+							"connector": "realization"
+						}
+					]
+				},
+				"en": {
+					"shapes": [
+						{
+							"id": "p1",
+							"type": "plateau",
+							"x": 40,
+							"y": 60,
+							"text": "Baseline architecture"
+						},
+						{
+							"id": "p2",
+							"type": "plateau",
+							"x": 360,
+							"y": 60,
+							"text": "Transition architecture"
+						},
+						{
+							"id": "p3",
+							"type": "plateau",
+							"x": 680,
+							"y": 60,
+							"text": "Target architecture"
+						},
+						{
+							"id": "g1",
+							"type": "gap",
+							"x": 200,
+							"y": 200,
+							"text": "Gap: warehouse"
+						},
+						{
+							"id": "g2",
+							"type": "gap",
+							"x": 520,
+							"y": 200,
+							"text": "Gap: shipping"
+						},
+						{
+							"id": "w1",
+							"type": "work-package",
+							"x": 40,
+							"y": 340,
+							"text": "Introduce warehouse system"
+						},
+						{
+							"id": "w2",
+							"type": "work-package",
+							"x": 680,
+							"y": 340,
+							"text": "Automate shipping"
+						},
+						{
+							"id": "e1",
+							"type": "implementation-event",
+							"x": 360,
+							"y": 340,
+							"text": "Warehouse live"
+						},
+						{
+							"id": "d1",
+							"type": "deliverable",
+							"x": 40,
+							"y": 480,
+							"text": "Warehouse system"
+						}
+					],
+					"edges": [
+						{
+							"id": "t1",
+							"sourceId": "p1",
+							"targetId": "p2",
+							"connector": "triggering"
+						},
+						{
+							"id": "t2",
+							"sourceId": "p2",
+							"targetId": "p3",
+							"connector": "triggering"
+						},
+						{
+							"id": "t3",
+							"sourceId": "g1",
+							"targetId": "p1",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t4",
+							"sourceId": "g1",
+							"targetId": "p2",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t5",
+							"sourceId": "g2",
+							"targetId": "p2",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t6",
+							"sourceId": "g2",
+							"targetId": "p3",
+							"connector": "association",
+							"routing": "straight"
+						},
+						{
+							"id": "t7",
+							"sourceId": "w1",
+							"targetId": "e1",
+							"connector": "triggering"
+						},
+						{
+							"id": "t8",
+							"sourceId": "e1",
+							"targetId": "w2",
+							"connector": "triggering"
+						},
+						{
+							"id": "t9",
+							"sourceId": "w1",
+							"targetId": "d1",
+							"connector": "realization"
+						}
+					]
+				}
+			}
+		}
+	]
+}

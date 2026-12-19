@@ -169,6 +169,7 @@ private int arrowCode(ArrowHead h) @safe
 	case ArrowHead.open: return 1;
 	case ArrowHead.diamond: return 11;
 	case ArrowHead.circle: return 20;
+	case ArrowHead.dot: return 10; // filled circle
 	case ArrowHead.triangle: return 14; // hollow triangle
 	case ArrowHead.diamondOpen: return 22; // hollow diamond
 	// crow's foot: approximated (Visio's ER line ends are not in the standard set)

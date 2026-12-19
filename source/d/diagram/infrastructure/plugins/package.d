@@ -457,7 +457,7 @@ unittest
 	foreach (ref p; all)
 		ids ~= p.id;
 	sort(ids);
-	assert(ids == ["bpmn", "c4", "erd", "ishikawa", "mindmap", "uml", "venn"], ids[0]);
+	assert(ids == ["archimate", "bpmn", "c4", "erd", "ishikawa", "mindmap", "uml", "venn"], ids[0]);
 	registerPlugins(all);
 	scope (exit)
 		registerPlugins(null);

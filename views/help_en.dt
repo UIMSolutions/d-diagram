@@ -57,7 +57,7 @@ p
 h2#plugins Diagram types (plugins)
 p
 	| Diagram types are provided as plugins. Built in are <strong>UML</strong>, <strong>BPMN 2.0</strong>,
-	| <strong>entity-relationship</strong> (crow's foot and Chen), the <strong>C4 model</strong>,
+	| <strong>entity-relationship</strong> (crow's foot and Chen), the <strong>C4 model</strong>, <strong>ArchiMate</strong>,
 	| <strong>Venn diagrams</strong>, <strong>mind maps</strong> and <strong>Ishikawa</strong> (fishbone) diagrams.
 	| A plugin brings shapes, connector styles and example templates.
 ul

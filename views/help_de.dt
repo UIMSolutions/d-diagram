@@ -60,7 +60,7 @@ p
 h2#plugins Diagrammarten (Plugins)
 p
 	| Diagrammarten werden als Plugins bereitgestellt. Mitgeliefert sind <strong>UML</strong>, <strong>BPMN 2.0</strong>,
-	| <strong>Entity-Relationship</strong> (Krähenfuß und Chen), das <strong>C4-Modell</strong>,
+	| <strong>Entity-Relationship</strong> (Krähenfuß und Chen), das <strong>C4-Modell</strong>, <strong>ArchiMate</strong>,
 	| <strong>Venn-Diagramme</strong>, <strong>Mindmaps</strong> und <strong>Ishikawa</strong>-Diagramme (Fischgräte).
 	| Ein Plugin bringt Formen, Verbinder-Stile und Beispielvorlagen mit.
 ul

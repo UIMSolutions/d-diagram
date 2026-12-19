@@ -423,11 +423,12 @@
       case "open": shape = '<path d="M0 0L10 5L0 10" fill="none" stroke="' + color + '" stroke-width="1.5"/>'; break;
       case "diamond": shape = '<path d="M0 5L5 0L10 5L5 10Z" fill="' + color + '"/>'; break;
       case "circle": shape = '<circle cx="5" cy="5" r="4" fill="#ffffff" stroke="' + color + '" stroke-width="1.5"/>'; break;
+      case "dot": shape = '<circle cx="5" cy="5" r="3.5" fill="' + color + '"/>'; break;
       case "triangle": shape = '<path d="M1 1L10 5L1 9Z" fill="#ffffff" stroke="' + color + '" stroke-width="1.2"/>'; break;
       case "diamondOpen": shape = '<path d="M0.5 5L5 1L9.5 5L5 9Z" fill="#ffffff" stroke="' + color + '" stroke-width="1.2"/>'; break;
       default: return "";
     }
-    return '<marker id="' + markerId(kind, color, start) + '" viewBox="0 0 10 10" refX="' + (kind === "circle" ? 5 : kind === "diamondOpen" ? 9.5 : 9) +
+    return '<marker id="' + markerId(kind, color, start) + '" viewBox="0 0 10 10" refX="' + (kind === "circle" || kind === "dot" ? 5 : kind === "diamondOpen" ? 9.5 : 9) +
       '" refY="5" markerWidth="9" markerHeight="9" orient="' + (start ? "auto-start-reverse" : "auto") + '" markerUnits="userSpaceOnUse">' + shape + "</marker>";
   }
   function markersMarkup(edges) {

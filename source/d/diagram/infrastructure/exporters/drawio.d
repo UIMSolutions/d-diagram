@@ -172,6 +172,7 @@ private string arrowStyle(ArrowHead h, string side) @safe
 	case ArrowHead.open: return side ~ "Arrow=open;" ~ side ~ "Fill=0;";
 	case ArrowHead.diamond: return side ~ "Arrow=diamond;" ~ side ~ "Fill=1;";
 	case ArrowHead.circle: return side ~ "Arrow=oval;" ~ side ~ "Fill=0;";
+	case ArrowHead.dot: return side ~ "Arrow=oval;" ~ side ~ "Fill=1;";
 	case ArrowHead.triangle: return side ~ "Arrow=block;" ~ side ~ "Fill=0;";
 	case ArrowHead.diamondOpen: return side ~ "Arrow=diamondThin;" ~ side ~ "Fill=0;";
 	case ArrowHead.erOne: return side ~ "Arrow=ERone;" ~ side ~ "Fill=0;";
