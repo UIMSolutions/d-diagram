@@ -50,7 +50,8 @@ html(lang=ctx.lang)
 				input#autosave.form-check-input(type="checkbox", checked)
 				span.form-check-label.small.ms-1 #{ctx.t("ed.autosave")}
 			.dropdown
-				button.btn.btn-ghost-secondary(data-bs-toggle="dropdown")
+				//- fixed strategy: the toolbar scrolls horizontally (overflow) and would clip the menu
+				button.btn.btn-ghost-secondary(data-bs-toggle="dropdown", data-bs-popper-config='{"strategy":"fixed"}')
 					i.ti.ti-download.me-1
 					| #{ctx.t("action.export")}
 				.dropdown-menu.dropdown-menu-end
@@ -63,6 +64,16 @@ html(lang=ctx.lang)
 					button.dropdown-item(data-cmd="exportJson")
 						i.ti.ti-file-code.me-2
 						| #{ctx.t("ed.exportJson")}
+					.dropdown-divider
+					button.dropdown-item(data-cmd="exportDrawio")
+						i.ti.ti-chart-dots-3.me-2
+						| #{ctx.t("ed.exportDrawio")}
+					button.dropdown-item(data-cmd="exportPptx")
+						i.ti.ti-presentation.me-2
+						| #{ctx.t("ed.exportPptx")}
+					button.dropdown-item(data-cmd="exportVsdx")
+						i.ti.ti-sitemap.me-2
+						| #{ctx.t("ed.exportVsdx")}
 					.dropdown-divider
 					button.dropdown-item(data-cmd="importJson")
 						i.ti.ti-upload.me-2

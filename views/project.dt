@@ -10,9 +10,17 @@ block actions
 	button.btn(type="button", data-bs-toggle="collapse", data-bs-target="#drawioBox")
 		i.ti.ti-upload.me-1
 		| #{ctx.t("diagram.importDrawio")}
-	a.btn(href="/projects/#{p.id}/export.json")
-		i.ti.ti-download.me-1
-		| #{ctx.t("action.export")}
+	.dropdown
+		button.btn.dropdown-toggle(type="button", data-bs-toggle="dropdown")
+			i.ti.ti-download.me-1
+			| #{ctx.t("action.export")}
+		.dropdown-menu.dropdown-menu-end
+			a.dropdown-item(href="/projects/#{p.id}/export.json")
+				i.ti.ti-file-code.me-2
+				| #{ctx.t("project.exportJson")}
+			a.dropdown-item(href="/projects/#{p.id}/export.drawio")
+				i.ti.ti-chart-dots-3.me-2
+				| #{ctx.t("project.exportDrawio")}
 	a.btn(href="/projects/#{p.id}/edit")
 		i.ti.ti-pencil.me-1
 		| #{ctx.t("action.edit")}

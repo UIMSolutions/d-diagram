@@ -24,7 +24,8 @@ UI in German and English, built-in help, runs in a browser or as a WebView deskt
   - Format-Panel: Füllung, Linie, Strichart, Schrift, Deckkraft, Position/Größe, Link, Hintergrund
   - Rückgängig/Wiederholen, Kopieren/Einfügen/Duplizieren (auch zwischen Diagrammen), Reihenfolge
   - Speichern (automatisch oder Strg+S) mit Revisionsprüfung – keine stillen Überschreibungen
-  - Export als PNG, SVG und JSON; Import von JSON und draw.io (`.drawio`, `.xml`, `.drawio.svg`)
+  - Export als PNG, SVG, JSON, draw.io, PowerPoint (`.pptx`) und Visio (`.vsdx`);
+    Import von JSON und draw.io (`.drawio`, `.xml`, `.drawio.svg`)
 - **Projekte**: Name, Kürzel (eindeutig), Beschreibung, Status, Zeitraum, Leitung, Team; Suche und
   Statusfilter (htmx), Projekt-Export/-Import als JSON (inkl. Diagramme und Personen)
 - **Personen**: Titel, Name, Funktion, Organisation, Kontakt, Notizen; Personenseite mit allen
@@ -81,6 +82,7 @@ source/uim/diagramm/
 │                    Beispieldaten), DTOs
 ├── ports/           usecases, services (treibend) · repositories, storages, messaging, gateways (getrieben)
 ├── infrastructure/  configuration, logging, security (Header, CSRF-Origin-Check, API-Token), drawio (Import),
+│                    exporters (draw.io, PowerPoint, Visio),
 │                    monitoring, workers (Event-Bus), serialization, clients
 ├── persistence/     repositories (Memory, File), storages (JSON-Dateien, Memory), mappers, records
 ├── presentation/    web (Diet + tabler.io + htmx, i18n), rest (vibe.d REST-Interface), http
@@ -91,9 +93,10 @@ public/              CSS, JS (app.js, editor.js), Bilder, vendor (tabler, icons,
 ```
 
 Abhängigkeiten zeigen nur nach innen: `presentation`/`persistence`/`infrastructure` → `application`/`ports`
-→ `domain`. Die Domäne kennt weder vibe.d noch JSON. Die Formgeometrie existiert zweimal –
-`domain/services/geometry.d` (Server-SVG für Vorschau und Export) und `public/js/editor.js`
-(Browser); beide müssen gemeinsam geändert werden.
+→ `domain`. Die Domäne kennt weder vibe.d noch JSON. Die Formgeometrie existiert dreimal –
+`domain/services/geometry.d` (Server-SVG für Vorschau und Export), `domain/services/shapepaths.d`
+(Pfadsegmente für PowerPoint/Visio) und `public/js/editor.js` (Browser); alle müssen gemeinsam
+geändert werden.
 
 Weitere Dokumentation: [docs/naf.md](docs/naf.md) (NAF-v4-Beschreibung), [docs/uml.md](docs/uml.md)
 (Klassen- und Komponentendiagramme).
@@ -110,6 +113,7 @@ Weitere Dokumentation: [docs/naf.md](docs/naf.md) (NAF-v4-Beschreibung), [docs/u
 
 - Kein Mehrbenutzer-Login; gedacht für lokale bzw. vertrauenswürdige Umgebungen
 - Verbindungen haben keine frei setzbaren Stützpunkte (Routing automatisch)
-- In der Desktop-App lösen Browser-Downloads (PNG/SVG/JSON-Export) je nach WebKitGTK-Version
-  keinen Speichern-Dialog aus; die Exporte über die Diagrammkarten stehen im Browserbetrieb zur Verfügung
+- PowerPoint- und Visio-Export: Verbindungen in PowerPoint sind nicht an die Formen angeklebt;
+  Visio-Beschriftungen von Verbindern haben keinen Hintergrund. Getestet mit LibreOffice, nicht mit
+  Microsoft Office.
 - `uim-framework 26.12.1` ist lokal nicht verfügbar und wird daher nicht eingebunden

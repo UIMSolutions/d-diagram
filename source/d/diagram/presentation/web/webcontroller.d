@@ -73,6 +73,11 @@ class WebController
 		r.get("/diagrams/:id/preview.svg", wrap(&previewSvg));
 		r.get("/diagrams/:id/export.svg", wrap(&exportSvg));
 		r.get("/diagrams/:id/export.json", wrap(&exportDiagramJson));
+		r.get("/diagrams/:id/export.drawio", wrap(&exportDiagramFile!"drawio"));
+		r.get("/diagrams/:id/export.pptx", wrap(&exportDiagramFile!"pptx"));
+		r.get("/diagrams/:id/export.vsdx", wrap(&exportDiagramFile!"vsdx"));
+		r.post("/diagrams/:id/export/:format", wrap(&exportEditorContent));
+		r.get("/projects/:id/export.drawio", wrap(&exportProjectDrawio));
 	}
 
 	// ---------------------------------------------------------------- helpers
@@ -557,6 +562,7 @@ class WebController
 		payload["revision"] = d.revision;
 		payload["document"] = serializeToJson(d.document);
 		payload["saveUrl"] = "/diagrams/" ~ d.id ~ "/content";
+		payload["exportUrl"] = "/diagrams/" ~ d.id ~ "/export/";
 		auto diagramJson = scriptSafeJson(payload.toString);
 		auto i18nJson = scriptSafeJson(serializeToJson(ctx.t.withPrefix("ed.", "shape.", "error.", "action.")).toString);
 		res.render!("editor.dt", ctx, d, p, diagramJson, i18nJson);
@@ -595,6 +601,68 @@ class WebController
 		auto d = app.diagrams.getDiagram(req.params["id"]);
 		res.headers["Content-Disposition"] = `attachment; filename="` ~ safeFileName(d.name) ~ `.svg"`;
 		res.writeBody(`<?xml version="1.0" encoding="UTF-8"?>` ~ "\n" ~ app.renderer.toSvg(d), "image/svg+xml; charset=utf-8");
+	}
+
+	/// Saved diagram as draw.io, PowerPoint or Visio file.
+	void exportDiagramFile(string format)(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto d = app.diagrams.getDiagram(req.params["id"]);
+		sendExport(res, format, d.name, d.document);
+	}
+
+	/// Editor export of the current (possibly unsaved) content: body {"document": {...}}.
+	void exportEditorContent(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto d = app.diagrams.getDiagram(req.params["id"]);
+		auto body_ = req.json;
+		if (body_.type != Json.Type.object || body_["document"].type != Json.Type.object)
+			throw new HTTPStatusException(HTTPStatus.badRequest, "error.badRequest");
+		auto doc = fromJsonLenient!DiagramDocument(body_["document"]);
+		try
+			doc.validate();
+		catch (ValidationException e)
+			throw new HTTPStatusException(HTTPStatus.unprocessableEntity, e.key);
+		sendExport(res, req.params["format"], d.name, doc);
+	}
+
+	/// All diagrams of a project as one draw.io file, one page per diagram.
+	void exportProjectDrawio(HTTPServerRequest req, HTTPServerResponse res)
+	{
+		auto p = app.projects.getProject(req.params["id"]);
+		string[] names;
+		DiagramDocument[] docs;
+		foreach (d; app.diagrams.listDiagrams(p.id))
+		{
+			names ~= d.name;
+			docs ~= d.document;
+		}
+		res.headers["Content-Disposition"] = `attachment; filename="` ~ safeFileName(p.code.length ? p.code : p.name) ~ `.drawio"`;
+		res.writeBody(writeDrawio(names, docs), "application/vnd.jgraph.mxfile; charset=utf-8");
+	}
+
+	private static void sendExport(HTTPServerResponse res, string format, string name, const ref DiagramDocument doc)
+	{
+		ubyte[] data;
+		string mime;
+		switch (format)
+		{
+		case "drawio":
+			data = cast(ubyte[]) writeDrawio(name, doc).dup;
+			mime = "application/vnd.jgraph.mxfile; charset=utf-8";
+			break;
+		case "pptx":
+			data = writePptx(name, doc);
+			mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+			break;
+		case "vsdx":
+			data = writeVsdx(name, doc);
+			mime = "application/vnd.ms-visio.drawing";
+			break;
+		default:
+			throw new HTTPStatusException(HTTPStatus.notFound, "error.notFound");
+		}
+		res.headers["Content-Disposition"] = `attachment; filename="` ~ safeFileName(name) ~ "." ~ format ~ `"`;
+		res.writeBody(data, mime);
 	}
 
 	void exportDiagramJson(HTTPServerRequest req, HTTPServerResponse res)

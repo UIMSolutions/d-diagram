@@ -118,6 +118,14 @@ ul
 	li <strong>PNG</strong> – Rastergrafik in doppelter Auflösung, z.&nbsp;B. für Präsentationen
 	li <strong>SVG</strong> – Vektorgrafik, verlustfrei skalierbar
 	li <strong>JSON</strong> – der vollständige Inhalt; kann über <em>Importieren (JSON, draw.io)</em> in ein anderes Diagramm geladen werden
+	li <strong>draw.io</strong> – zum Weiterbearbeiten in draw.io / diagrams.net
+	li <strong>PowerPoint</strong> – eine Folie mit bearbeitbaren Formen; große Diagramme erhalten eine Folie in Diagrammgröße
+	li <strong>Visio</strong> – ein Zeichenblatt; Verbinder sind an ihren Formen angeklebt
+p
+	| Im Editor wird der aktuelle Inhalt exportiert (auch ungespeicherte Änderungen), über das Menü einer
+	| Diagrammkarte der gespeicherte Stand. Auf der Projektseite exportiert <em>Exportieren → Alle Diagramme als draw.io</em>
+	| alle Diagramme eines Projekts als eine draw.io-Datei mit einer Seite je Diagramm.
+	| In der Desktop-App fragt ein Dialog, wo die Datei gespeichert werden soll.
 p Ganze Projekte exportieren und importieren Sie auf der Projektseite bzw. in der Projektliste.
 h3 draw.io-Dateien
 p

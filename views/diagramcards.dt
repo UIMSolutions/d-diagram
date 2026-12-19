@@ -34,6 +34,15 @@
 							a.dropdown-item(href="/diagrams/#{d.id}/export.json")
 								i.ti.ti-file-code.me-2
 								| #{ctx.t("diagram.exportJson")}
+							a.dropdown-item(href="/diagrams/#{d.id}/export.drawio")
+								i.ti.ti-chart-dots-3.me-2
+								| #{ctx.t("diagram.exportDrawio")}
+							a.dropdown-item(href="/diagrams/#{d.id}/export.pptx")
+								i.ti.ti-presentation.me-2
+								| #{ctx.t("diagram.exportPptx")}
+							a.dropdown-item(href="/diagrams/#{d.id}/export.vsdx")
+								i.ti.ti-sitemap.me-2
+								| #{ctx.t("diagram.exportVsdx")}
 							.dropdown-divider
 							button.dropdown-item.text-danger(hx-post="/diagrams/#{d.id}/delete?card=1", hx-confirm=ctx.t("confirm.deleteDiagram"), hx-target="closest .col-sm-6", hx-swap="outerHTML")
 								i.ti.ti-trash.me-2

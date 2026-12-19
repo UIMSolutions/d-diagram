@@ -111,6 +111,13 @@ ul
 	li <strong>PNG</strong> – raster image at double resolution, e.g. for presentations
 	li <strong>SVG</strong> – vector graphic, scales without loss
 	li <strong>JSON</strong> – the complete content; load it into another diagram with <em>Import (JSON, draw.io)</em>
+	li <strong>draw.io</strong> – to continue in draw.io / diagrams.net
+	li <strong>PowerPoint</strong> – one slide with editable shapes; large diagrams get a slide in the diagram's size
+	li <strong>Visio</strong> – one drawing page; connectors are glued to their shapes
+p
+	| The editor exports the current content (including unsaved changes), the menu of a diagram card the saved
+	| version. On the project page, <em>Export → All diagrams as draw.io</em> exports all diagrams of a project as one
+	| draw.io file with one page per diagram. In the desktop app, a dialog asks where to save the file.
 p Whole projects are exported and imported on the project page and in the project list.
 h3 draw.io files
 p

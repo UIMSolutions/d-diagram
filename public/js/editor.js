@@ -1009,6 +1009,9 @@
       download(JSON.stringify({ format: "diagramm-diagram/1", name: data.name, document: doc }, null, 2), "application/json", fileName("json"));
     },
     exportPng: exportPng,
+    exportDrawio: function () { exportServer("drawio"); },
+    exportPptx: function () { exportServer("pptx"); },
+    exportVsdx: function () { exportServer("vsdx"); },
     importJson: function () { document.getElementById("importFile").click(); }
   };
   document.querySelectorAll("[data-cmd]").forEach(function (b) {
@@ -1031,6 +1034,17 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  /// draw.io / PowerPoint / Visio: converted on the server from the current content.
+  function exportServer(format) {
+    fetch(data.exportUrl + format, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ document: doc })
+    })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (blob) { download(blob, blob.type, fileName(format)); })
+      .catch(function () { window.alert(t("ed.exportFailed")); });
   }
   function exportPng() {
     var svgText = exportSvgString();
