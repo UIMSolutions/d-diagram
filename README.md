@@ -1,4 +1,4 @@
-# Diagramm
+# D-Diagram
 
 A draw.io-style diagram editor with a **D / vibe.d 0.10.7** backend (clean/hexagonal architecture), **tabler.io + htmx** UI, and optional native **WebView** desktop window. Manage projects and people, draw and export diagrams in German or English, and extend shape libraries via JSON plugins.
 
